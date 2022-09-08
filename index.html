@@ -6,6 +6,7 @@
         input {
             width: 100px;
         }
+
         td {
             padding-right: 20px;
 
@@ -21,115 +22,127 @@
 <body>
     <div class="container">
         <h1>My Spirograph</h1>
-        <table>
-            <tr>
-                <td>
-                    <table>
-                        <tr>
-                            <td>
-                                <label for="r1">radius 1:</label>
-                            </td>
-                            <td>
-                                <input type="text" class="form-control" name="r1" id="r1" value="200">
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <label for="r2">radius 2:</label>
-                            </td>
-                            <td>
-                                <input type="text" class="form-control" name="r2" id="r2" value="80">
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <label for="r3">radius 3:</label>
-                            </td>
-                            <td>
-                                <input type="text" class="form-control" name="r3" id="r3" value="20">
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <label for="s1">speed 2:</label>
-                            </td>
-                            <td>
-                                <input type="text" class="form-control" name="s1" id="s1" value="500">
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <label for="s2">speed 3:</label>
-                            </td>
-                            <td>
-                                <input type="text" class="form-control" name="s2" id="s2" value="5">
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <label for="step">step:</label>
-                            </td>
-                            <td>
-                                <input type="text" class="form-control" name="step" id="step" value="0.01">
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <label for="rounds">rounds:</label>
-                            </td>
-                            <td>
-                                <input type="text" class="form-control" name="rounds" id="rounds" value="2">
-                            </td>
-                        </tr>
-                        <tr>
-                            <td><br></td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <label for="color1">color1:</label>
-                            </td>
-                            <td>
-                                <input type="text" class="form-control" name="color1" id="color1" value="magenta">
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <label for="color2">color2:</label>
-                            </td>
-                            <td>
-                                <input type="text" class="form-control" name="color2" id="color2" value="blue">
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <label for="color3">color3:</label>
-                            </td>
-                            <td>
-                                <input type="text" class="form-control" name="color3" id="color3" value="red">
-                            </td>
-                        </tr>
 
-                        <tr>
-                            <td><br></td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <button onclick="draw()" class="btn btn-secondary">Draw add</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <button onclick="cleanup();draw()" class="btn btn-primary">Draw new</button>
-                            </td>
-                        </tr>
-                    </table>
-                </td>
-                <td>
-                    <canvas id="myCanvas" width="600" height="600" style="border: 1px solid #d3d3d3">
-                        Your browser does not support the HTML5 canvas tag.</canvas>
-                </td>
-            </tr>
-        </table>
+        <div class="row">
+            <div class="col">
+                <table>
+                    <tr>
+                        <td>
+                            <table>
+                                <tr>
+                                    <td>
+                                        <label for="r1">radius 1:</label>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control" name="r1" id="r1" value="200">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <label for="r2">radius 2:</label>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control" name="r2" id="r2" value="80">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <label for="r3">radius 3:</label>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control" name="r3" id="r3" value="20">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <label for="s1">speed 2:</label>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control" name="s1" id="s1" value="500">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <label for="s2">speed 3:</label>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control" name="s2" id="s2" value="5">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <label for="step">step:</label>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control" name="step" id="step" value="0.01">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <label for="rounds">rounds:</label>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control" name="rounds" id="rounds" value="2">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><br></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <label for="color1">color1:</label>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control" name="color1" id="color1"
+                                            value="magenta">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <label for="color2">color2:</label>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control" name="color2" id="color2" value="blue">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <label for="color3">color3:</label>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control" name="color3" id="color3" value="red">
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td><br></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <button onclick="draw()" class="btn btn-secondary">Draw add</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <button onclick="cleanup();draw()" class="btn btn-primary">Draw new</button>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+
+
+            </div>
+            <div class="col">
+                <canvas id="myCanvas" width="600" height="600" style="border: 1px solid #d3d3d3">
+                    Your browser does not support the HTML5 canvas tag.</canvas>
+
+            </div>
+        </div>
+
+
+
 
     </div>
 
