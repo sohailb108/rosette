@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        input {
+            width: 100px;
+        }
+        td {
+            padding-right: 20px;
+
+        }
+    </style>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <h1>My Spirograph</h1>
+        <table>
+            <tr>
+                <td>
+                    <table>
+                        <tr>
+                            <td>
+                                <label for="r1">radius 1:</label>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" name="r1" id="r1" value="200">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <label for="r2">radius 2:</label>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" name="r2" id="r2" value="80">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <label for="r3">radius 3:</label>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" name="r3" id="r3" value="20">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <label for="s1">speed 2:</label>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" name="s1" id="s1" value="500">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <label for="s2">speed 3:</label>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" name="s2" id="s2" value="5">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <label for="step">step:</label>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" name="step" id="step" value="0.01">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <label for="rounds">rounds:</label>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" name="rounds" id="rounds" value="2">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><br></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <label for="color1">color1:</label>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" name="color1" id="color1" value="magenta">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <label for="color2">color2:</label>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" name="color2" id="color2" value="blue">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <label for="color3">color3:</label>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" name="color3" id="color3" value="red">
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td><br></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <button onclick="draw()" class="btn btn-secondary">Draw add</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <button onclick="cleanup();draw()" class="btn btn-primary">Draw new</button>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td>
+                    <canvas id="myCanvas" width="600" height="600" style="border: 1px solid #d3d3d3">
+                        Your browser does not support the HTML5 canvas tag.</canvas>
+                </td>
+            </tr>
+        </table>
+
+    </div>
+
+    <script>
+        var c = document.getElementById("myCanvas");
+        var ctx = c.getContext("2d");
+        ctx.fillStyle = "lightgray";
+        ctx.fillRect(0, 0, 600, 600);
+        draw();
+
+        function cleanup() {
+            // ctx.fillStyle = "lightgray";
+            ctx.fillRect(0, 0, 600, 600);
+            // ctx.clearRect(0, 0, 600, 600);
+        }
+
+        function draw() {
+            var r1 = +document.getElementById("r1").value;
+            var r2 = +document.getElementById("r2").value;
+            var r3 = +document.getElementById("r3").value;
+            var s1 = +document.getElementById("s1").value;
+            var s2 = +document.getElementById("s2").value;
+            var step = +document.getElementById("step").value;
+            var rounds = +document.getElementById("rounds").value;
+
+            var color1 = document.getElementById("color1").value;
+            var color2 = document.getElementById("color2").value;
+            var color3 = document.getElementById("color3").value;
+
+
+            console.log("r1: ", r1);
+            console.log("r2: ", r2);
+            console.log("r3: ", r3);
+            console.log("s1: ", s1);
+            console.log("s2: ", s2);
+            console.log("step: ", step);
+            console.log("rounds: ", rounds);
+
+
+            var gradient = ctx.createLinearGradient(0, 0, 600, 600);
+            gradient.addColorStop("0", color1);
+            gradient.addColorStop("0.5", color2);
+            gradient.addColorStop("1.0", color3);
+
+            // Fill with gradient
+            ctx.strokeStyle = gradient;
+            ctx.lineWidth = 1;
+            // ctx.strokeStyle = "#FF0000";
+
+
+            DrawCircles(600, 600, r1, r2, r3, s1, s2, step, rounds);
+            // DrawCircles(600, 600, 200, 100, 20, 500, 5, 0.01, 2);
+
+            var _continue = true;
+
+            function DrawCircles(w, h, r1, r2, r3, speed_ratio1, speed_ratio2, step, rounds) {
+                ctx.beginPath();
+                old_x = r1 + r2 + r3 + w / 2;
+                old_y = h / 2;
+                ctx.moveTo(old_x, old_y);
+
+                // Pen p = new Pen(Color.DarkCyan, 1);
+                for (a = 0; a < rounds * Math.PI; a += step) {
+                    b = a * speed_ratio1;
+                    c = a * speed_ratio2;
+                    x = r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(c) + w / 2;
+                    y = r1 * Math.sin(a) + r2 * Math.sin(b) + r3 * Math.sin(c) + h / 2;
+                    ctx.lineTo(x, y);
+
+                    old_x = x;
+                    old_y = y;
+                }
+
+                ctx.stroke();
+            }
+        }
+    </script>
+
+</body>
+
+</html>
