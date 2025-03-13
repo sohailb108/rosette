@@ -23,8 +23,10 @@
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="lib/bootstrap/bootstrap.min.css">
+    <script src="lib/bootstrap/bootstrap.bundle.min.js"></script>
+    <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/js/bootstrap.bundle.min.js"></script> -->
 </head>
 
 <body class="bg-dark text-light">
@@ -64,27 +66,32 @@
                                 </tr>
                                 <tr>
                                     <td>step:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="step" value="0.005">
+                                    <td><input type="text" class="form-control bg-dark text-light" id="step"
+                                            value="0.005">
                                     </td>
                                 </tr>
                                 <tr>
                                     <td>rounds:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="rounds" value="2"></td>
+                                    <td><input type="text" class="form-control bg-dark text-light" id="rounds"
+                                            value="2"></td>
                                 </tr>
                                 <tr>
                                     <td><br></td>
                                 </tr>
                                 <tr>
                                     <td>color1:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="color1" value="magenta"></td>
+                                    <td><input type="text" class="form-control bg-dark text-light" id="color1"
+                                            value="magenta"></td>
                                 </tr>
                                 <tr>
                                     <td>color2:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="color2" value="yellow"></td>
+                                    <td><input type="text" class="form-control bg-dark text-light" id="color2"
+                                            value="yellow"></td>
                                 </tr>
                                 <tr>
                                     <td>color3:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="color3" value="red"></td>
+                                    <td><input type="text" class="form-control bg-dark text-light" id="color3"
+                                            value="red"></td>
                                 </tr>
                                 <tr>
                                     <td><br></td>
@@ -92,13 +99,14 @@
                                 <tr>
                                     <td>Animate</td>
                                     <td>
-                                        <input class="form-check-input" type="checkbox" value="" id="animate">
+                                        <input class="form-check-input" type="checkbox" value="" id="animate" checked>
                                     </td>
                                 </tr>
                                 <tr>
                                     <td>Interval:</td>
                                     <td>
-                                        <input type="text" class="form-control bg-dark text-light" id="pause" value="10">
+                                        <input type="text" class="form-control bg-dark text-light" id="pause"
+                                            value="7">
                                     </td>
                                 </tr>
                                 <tr>
@@ -106,8 +114,10 @@
                                 </tr>
                                 <tr>
                                     <td colspan="2">
-                                        <button onclick="draw(true)" class="btn btn-primary bg-dark text-light">Draw New</button>
-                                        <button onclick="draw(false)" class="btn btn-secondary bg-dark text-light">Draw Add</button>
+                                        <button onclick="draw(true)" class="btn btn-primary bg-dark text-light">Draw
+                                            New</button>
+                                        <button onclick="draw(false)" class="btn btn-secondary bg-dark text-light">Draw
+                                            Add</button>
                                     </td>
                                 </tr>
                             </table>
@@ -213,29 +223,49 @@
                     clearInterval(window.interval);
                 }
 
+                let busy = false;
+
                 let interval = setInterval(() => {
-                    if (a > rounds * Math.PI) {
-                        clearInterval(interval);
-                        i = window.intervals.indexOf(interval);
-                        if (i > -1)
-                            window.intervals.splice(i, 1);
+
+                    if (busy)
                         return;
+                    busy = true;
+
+                    let n = 1;
+                    if (pause < 10)
+                        n = 100 - (pause * 10);
+                    // if (pause < 1)
+                    //     n = 100 * (1 - pause);
+                    // else if (pause < 10)
+                    //     n = 10 - pause;
+
+                    for (; n > 0; n--) {
+
+                        if (a > rounds * Math.PI) {
+                            clearInterval(interval);
+                            i = window.intervals.indexOf(interval);
+                            if (i > -1)
+                                window.intervals.splice(i, 1);
+                            busy = false;
+                            return;
+                        }
+
+                        ctx.beginPath();
+                        ctx.moveTo(old_x, old_y);
+
+                        b = a * speed_ratio1;
+                        c = a * speed_ratio2;
+                        x = r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(c) + w / 2;
+                        y = r1 * Math.sin(a) + r2 * Math.sin(b) + r3 * Math.sin(c) + h / 2;
+
+                        ctx.lineTo(x, y);
+                        ctx.stroke();
+
+                        old_x = x;
+                        old_y = y;
+                        a += step;
                     }
-
-                    ctx.beginPath();
-                    ctx.moveTo(old_x, old_y);
-
-                    b = a * speed_ratio1;
-                    c = a * speed_ratio2;
-                    x = r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(c) + w / 2;
-                    y = r1 * Math.sin(a) + r2 * Math.sin(b) + r3 * Math.sin(c) + h / 2;
-
-                    ctx.lineTo(x, y);
-                    ctx.stroke();
-
-                    old_x = x;
-                    old_y = y;
-                    a += step;
+                    busy = false;
                 }, pause);
 
                 window.intervals.push(interval);
