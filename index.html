@@ -31,7 +31,7 @@
                             <table>
                                 <tr>
                                     <td>
-                                        <label for="r1">radius 1:</label>
+                                        radius 1:
                                     </td>
                                     <td>
                                         <input type="text" class="form-control" name="r1" id="r1" value="200">
@@ -142,10 +142,10 @@
 
                                 <tr>
                                     <td>
-                                        <button onclick="cleanup();draw();" class="btn btn-primary">Clear and Draw</button>
+                                        <button onclick="draw(true)" class="btn btn-primary">Clear and Draw</button>
                                     </td>
                                     <td>
-                                        <button onclick="draw()" class="btn btn-secondary">Draw Add</button>
+                                        <button onclick="draw(false)" class="btn btn-secondary">Draw Add</button>
                                     </td>
                                 </tr>
                             </table>
@@ -168,6 +168,14 @@
     </div>
 
     <script>
+        let didClear = false;
+        document.getElementsByTagName("body")[0].addEventListener("keyup", function (event) {
+            event.preventDefault();
+            if (event.keyCode === 13) {
+                draw(didClear);
+            }
+        });
+
         var c = document.getElementById("myCanvas");
         var ctx = c.getContext("2d");
         ctx.fillStyle = "lightgray";
@@ -187,7 +195,11 @@
             // ctx.clearRect(0, 0, 600, 600);
         }
 
-        function draw() {
+        function draw(doClear) {
+            didClear = doClear;
+            if (doClear)
+                cleanup();
+
             var r1 = +document.getElementById("r1").value;
             var r2 = +document.getElementById("r2").value;
             var r3 = +document.getElementById("r3").value;
