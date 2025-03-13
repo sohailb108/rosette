@@ -44,94 +44,81 @@
             <div class="col-xl-2 col-md-4 col-sm-12">
                 <table class="my-3">
                     <tr>
+                        <td>radius 1:</td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="r1" value="200">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>radius 2:</td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="r2" value="100">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>radius 3:</td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="r3" value="20">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>speed 2:</td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="s1" value="500">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>speed 3:</td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="s2" value="5">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>step:</td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="step" value="0.005">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>rounds:</td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="rounds" value="2"></td>
+                    </tr>
+                    <tr>
+                        <td><br></td>
+                    </tr>
+                    <tr>
+                        <td>color1:</td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="color1" value="magenta"></td>
+                    </tr>
+                    <tr>
+                        <td>color2:</td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="color2" value="yellow"></td>
+                    </tr>
+                    <tr>
+                        <td>color3:</td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="color3" value="red"></td>
+                    </tr>
+                    <tr>
+                        <td><br></td>
+                    </tr>
+                    <tr>
+                        <td>Animate</td>
                         <td>
-                            <table>
-                                <tr>
-                                    <td>radius 1:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="r1" value="200">
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>radius 2:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="r2" value="100">
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>radius 3:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="r3" value="20">
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>speed 2:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="s1" value="500">
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>speed 3:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="s2" value="5">
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>step:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="step"
-                                            value="0.005">
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>rounds:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="rounds"
-                                            value="2"></td>
-                                </tr>
-                                <tr>
-                                    <td><br></td>
-                                </tr>
-                                <tr>
-                                    <td>color1:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="color1"
-                                            value="magenta"></td>
-                                </tr>
-                                <tr>
-                                    <td>color2:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="color2"
-                                            value="yellow"></td>
-                                </tr>
-                                <tr>
-                                    <td>color3:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="color3"
-                                            value="red"></td>
-                                </tr>
-                                <tr>
-                                    <td><br></td>
-                                </tr>
-                                <tr>
-                                    <td>Animate</td>
-                                    <td>
-                                        <input class="form-check-input" type="checkbox" value="" id="animate" checked>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Interval:</td>
-                                    <td>
-                                        <input type="text" class="form-control bg-dark text-light" id="pause" value="7">
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><br></td>
-                                </tr>
-                                <tr>
-                                    <td colspan="2">
-                                        <button onclick="draw(true)" class="btn btn-primary bg-dark text-light">Draw
-                                            New</button>
-                                        <button onclick="draw(false)" class="btn btn-secondary bg-dark text-light">Draw
-                                            Add</button>
-                                    </td>
-                                </tr>
-                            </table>
+                            <input class="form-check-input" type="checkbox" value="" id="animate" checked>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Interval:</td>
+                        <td>
+                            <input type="text" class="form-control bg-dark text-light" id="pause" value="7">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><br></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <button onclick="draw(true)" class="btn btn-primary bg-dark text-light">Draw
+                                New</button>
+                            <button onclick="draw(false)" class="btn btn-secondary bg-dark text-light">Draw
+                                Add</button>
                         </td>
                     </tr>
                 </table>
-
-
             </div>
         </div>
 
