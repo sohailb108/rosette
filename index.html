@@ -41,7 +41,10 @@
         <h1>Spirograph</h1>
         <p>Three interconnected circles rotate, each with its center positioned at the end of the previous circle's
             radius. "Speed 2" and "Speed 3" represent the rotational speeds of the second and third circles relative to the
-            first circle.</p>
+            first circle. "Step" is the increment of the angle in radians. "Rounds" is the number of full rotations of the
+            first circle. The "Animate" checkbox will animate the drawing. 
+            The "Interval" is the delay between each line drawn. Press Enter to draw.
+        </p>
 
         <div class="row">
             <div class="col-xl-10 col-md-8 col-sm-12" id="canvasContainer">
@@ -67,6 +70,9 @@
                         </td>
                     </tr>
                     <tr>
+                        <td><br></td>
+                    </tr>
+                    <tr>
                         <td>Speed 2:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="s1" value="500">
                         </td>
@@ -75,6 +81,9 @@
                         <td>Speed 3:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="s2" value="5">
                         </td>
+                    </tr>
+                    <tr>
+                        <td><br></td>
                     </tr>
                     <tr>
                         <td>Step:</td>
@@ -268,9 +277,9 @@
                         ctx.moveTo(old_x, old_y);
 
                         b = a * speed_ratio1;
-                        canvas = a * speed_ratio2;
-                        x = r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(canvas) + w / 2;
-                        y = r1 * Math.sin(a) + r2 * Math.sin(b) + r3 * Math.sin(canvas) + h / 2;
+                        c = a * speed_ratio2;
+                        x = r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(c) + w / 2;
+                        y = r1 * Math.sin(a) + r2 * Math.sin(b) + r3 * Math.sin(c) + h / 2;
 
                         ctx.lineTo(x, y);
                         ctx.stroke();
@@ -294,9 +303,9 @@
                 // Pen p = new Pen(Color.DarkCyan, 1);
                 for (a = 0; a < rounds * Math.PI; a += step) {
                     b = a * speed_ratio1;
-                    canvas = a * speed_ratio2;
-                    x = r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(canvas) + w / 2;
-                    y = r1 * Math.sin(a) + r2 * Math.sin(b) + r3 * Math.sin(canvas) + h / 2;
+                    c = a * speed_ratio2;
+                    x = r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(c) + w / 2;
+                    y = r1 * Math.sin(a) + r2 * Math.sin(b) + r3 * Math.sin(c) + h / 2;
                     ctx.lineTo(x, y);
 
                     old_x = x;
