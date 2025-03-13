@@ -36,36 +36,45 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/js/bootstrap.bundle.min.js"></script> -->
 </head>
 
-<body class="bg-dark text-light">
+<body class="bg-dark text-light fst-italic">
     <div class="container-fluid my-5">
         <h1>Spirograph</h1>
         <p>Three interconnected circles rotate, each with its center positioned at the end of the previous circle's
-            radius. "Speed 2" and "Speed 3" represent the rotational speeds of the second and third circles relative to the
-            first circle. "Step" is the increment of the angle in radians. "Rounds" is the number of full rotations of the
-            first circle. The "Animate" checkbox will animate the drawing. 
-            The "Interval" is the delay between each line drawn. Press Enter to draw.
+            radius. "Speed2" and "Speed3" represent the rotational speeds of the second and third circles relative to
+            the first circle. "Step" is the increment of the angle in radians. "Rounds" is the number of full rotations
+            of the first circle. The "Animate" checkbox will animate the drawing. The "Interval" is the delay between
+            each line drawn. Press Enter to draw.
         </p>
 
         <div class="row">
-            <div class="col-xl-10 col-md-8 col-sm-12" id="canvasContainer">
+            <div class="col-xl-9 col-md-7 col-sm-12" id="canvasContainer">
                 <canvas id="myCanvas">
                     Your browser does not support the HTML5 canvas tag.</canvas>
             </div>
 
-            <div class="col-xl-2 col-md-4 col-sm-12">
+            <div class="col-xl-3 col-md-3 col-sm-12">
                 <table class="my-3">
                     <tr>
-                        <td>Radius 1:</td>
+                        <td colspan="2">
+                            <button onclick="draw(true)" class="btn btn-primary bg-dark text-light">Draw New</button>
+                            <button onclick="draw(false)" class="btn btn-secondary bg-dark text-light">Draw Over</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><br></td>
+                    </tr>
+                    <tr>
+                        <td>Radius1:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="r1" value="200">
                         </td>
                     </tr>
                     <tr>
-                        <td>Radius 2:</td>
+                        <td>Radius2:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="r2" value="100">
                         </td>
                     </tr>
                     <tr>
-                        <td>Radius 3:</td>
+                        <td>Radius3:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="r3" value="20">
                         </td>
                     </tr>
@@ -73,12 +82,12 @@
                         <td><br></td>
                     </tr>
                     <tr>
-                        <td>Speed 2:</td>
+                        <td>Speed2:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="s1" value="500">
                         </td>
                     </tr>
                     <tr>
-                        <td>Speed 3:</td>
+                        <td>Speed3:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="s2" value="5">
                         </td>
                     </tr>
@@ -126,14 +135,6 @@
                     </tr>
                     <tr>
                         <td><br></td>
-                    </tr>
-                    <tr>
-                        <td colspan="2">
-                            <button onclick="draw(true)" class="btn btn-primary bg-dark text-light">Draw
-                                New</button>
-                            <button onclick="draw(false)" class="btn btn-secondary bg-dark text-light">Draw
-                                Add</button>
-                        </td>
                     </tr>
                 </table>
             </div>
