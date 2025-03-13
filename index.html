@@ -25,7 +25,7 @@
 
         <div class="row">
             <div class="col">
-                <table>
+                <table class="my-3">
                     <tr>
                         <td>
                             <table>
@@ -117,14 +117,35 @@
                                 <tr>
                                     <td><br></td>
                                 </tr>
+
+
                                 <tr>
                                     <td>
-                                        <button onclick="draw()" class="btn btn-secondary">Draw add</button>
+                                        <label class="form-check-label" for="animate">Animate</label>
+                                    </td>
+                                    <td>
+                                        <input class="form-check-input" type="checkbox" value="" id="animate" checked>
                                     </td>
                                 </tr>
                                 <tr>
                                     <td>
-                                        <button onclick="cleanup();draw()" class="btn btn-primary">Draw new</button>
+                                        <label for="color3">Interval:</label>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control" name="pause" id="pause" value="5">
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td><br></td>
+                                </tr>
+
+                                <tr>
+                                    <td>
+                                        <button onclick="cleanup();draw();" class="btn btn-primary">Clear and Draw</button>
+                                    </td>
+                                    <td>
+                                        <button onclick="draw()" class="btn btn-secondary">Draw Add</button>
                                     </td>
                                 </tr>
                             </table>
@@ -151,9 +172,16 @@
         var ctx = c.getContext("2d");
         ctx.fillStyle = "lightgray";
         ctx.fillRect(0, 0, 600, 600);
+
+        window.intervals = [];
+
         draw();
 
         function cleanup() {
+            for (let i of window.intervals)
+                clearInterval(i);
+            window.intervals = [];
+
             // ctx.fillStyle = "lightgray";
             ctx.fillRect(0, 0, 600, 600);
             // ctx.clearRect(0, 0, 600, 600);
@@ -172,6 +200,8 @@
             var color2 = document.getElementById("color2").value;
             var color3 = document.getElementById("color3").value;
 
+            var animate = document.getElementById("animate").checked;
+            var pause = +document.getElementById("pause").value;
 
             console.log("r1: ", r1);
             console.log("r2: ", r2);
@@ -192,11 +222,50 @@
             ctx.lineWidth = 1;
             // ctx.strokeStyle = "#FF0000";
 
+            if (animate)
+                DrawCirclesDelayed(600, 600, r1, r2, r3, s1, s2, step, rounds);
+            else
+                DrawCircles(600, 600, r1, r2, r3, s1, s2, step, rounds);
 
-            DrawCircles(600, 600, r1, r2, r3, s1, s2, step, rounds);
             // DrawCircles(600, 600, 200, 100, 20, 500, 5, 0.01, 2);
 
-            var _continue = true;
+
+            function DrawCirclesDelayed(w, h, r1, r2, r3, speed_ratio1, speed_ratio2, step, rounds) {
+                let old_x = r1 + r2 + r3 + w / 2;
+                let old_y = h / 2;
+                let a = 0;
+
+                if (window.interval) {
+                    clearInterval(window.interval);
+                }
+
+                let interval = setInterval(() => {
+                    if (a > rounds * Math.PI) {
+                        clearInterval(interval);
+                        i = window.intervals.indexOf(interval);
+                        if (i > -1)
+                            window.intervals.splice(i, 1);
+                        return;
+                    }
+
+                    ctx.beginPath();
+                    ctx.moveTo(old_x, old_y);
+
+                    b = a * speed_ratio1;
+                    c = a * speed_ratio2;
+                    x = r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(c) + w / 2;
+                    y = r1 * Math.sin(a) + r2 * Math.sin(b) + r3 * Math.sin(c) + h / 2;
+
+                    ctx.lineTo(x, y);
+                    ctx.stroke();
+
+                    old_x = x;
+                    old_y = y;
+                    a += step;
+                }, pause);
+
+                window.intervals.push(interval);
+            }
 
             function DrawCircles(w, h, r1, r2, r3, speed_ratio1, speed_ratio2, step, rounds) {
                 ctx.beginPath();
@@ -218,6 +287,8 @@
 
                 ctx.stroke();
             }
+
+
         }
     </script>
 
