@@ -138,7 +138,7 @@
     </div>
 
     <script>
-        let didClear = true;
+        var didClear = true;
         document.getElementsByTagName("body")[0].addEventListener("keyup", function (event) {
             event.preventDefault();
             if (event.keyCode === 13) {
@@ -161,17 +161,19 @@
         canvas.width = canvasContainer.getClientRects()[0].width;
         canvas.height = canvasContainer.getClientRects()[0].height;
 
-        console.log("canvas.width: ", canvas.width);
-        console.log("canvas.height: ", canvas.height);
+        var cw = canvas.width;
+        var ch = canvas.height;
+
+        console.log("canvas: ", cw, ch);
 
         ctx.fillStyle = "black";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, cw, ch);
 
         document.getElementById("r1").value = roundTo5(220 / (800 / canvas.height));
         document.getElementById("r2").value = roundTo5(110 / (800 / canvas.height));
         document.getElementById("r3").value = roundTo5(22 / (800 / canvas.height));
 
-        draw();
+        draw(true);
 
         function cleanup() {
             for (let i of intervals)
@@ -179,7 +181,7 @@
             intervals = [];
 
             // ctx.fillStyle = "lightgray";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillRect(0, 0, cw, ch);
             // ctx.clearRect(0, 0, 800, 800);
         }
 
@@ -211,7 +213,7 @@
             // console.log("step: ", step);
             // console.log("rounds: ", rounds);
 
-            var gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            var gradient = ctx.createLinearGradient(0, 0, cw, ch);
             gradient.addColorStop("0", color1);
             gradient.addColorStop("0.5", color2);
             gradient.addColorStop("1.0", color3);
@@ -222,9 +224,9 @@
             // ctx.strokeStyle = "#FF0000";
 
             if (animate)
-                DrawCirclesDelayed(canvas.width, canvas.height, r1, r2, r3, s1, s2, step, rounds);
+                DrawCirclesDelayed(cw, ch, r1, r2, r3, s1, s2, step, rounds);
             else
-                DrawCircles(canvas.width, canvas.height, r1, r2, r3, s1, s2, step, rounds);
+                DrawCircles(cw, ch, r1, r2, r3, s1, s2, step, rounds);
 
             // DrawCircles(800, 800, 200, 100, 20, 500, 5, 0.01, 2);
 
