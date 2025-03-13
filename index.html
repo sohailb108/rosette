@@ -1,7 +1,12 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spirograph</title>
+
+
     <style>
         body {
             background-color: black;
@@ -33,7 +38,10 @@
 
 <body class="bg-dark text-light">
     <div class="container-fluid my-5">
-        <!-- <h1>Spirograph</h1> -->
+        <h1>Spirograph</h1>
+        <p>Three interconnected circles rotate, each with its center positioned at the end of the previous circle's
+            radius. "Speed 2" and "Speed 3" represent the rotational speeds of the second and third circles relative to the
+            first circle.</p>
 
         <div class="row">
             <div class="col-xl-10 col-md-8 col-sm-12" id="canvasContainer">
@@ -44,52 +52,52 @@
             <div class="col-xl-2 col-md-4 col-sm-12">
                 <table class="my-3">
                     <tr>
-                        <td>radius 1:</td>
+                        <td>Radius 1:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="r1" value="200">
                         </td>
                     </tr>
                     <tr>
-                        <td>radius 2:</td>
+                        <td>Radius 2:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="r2" value="100">
                         </td>
                     </tr>
                     <tr>
-                        <td>radius 3:</td>
+                        <td>Radius 3:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="r3" value="20">
                         </td>
                     </tr>
                     <tr>
-                        <td>speed 2:</td>
+                        <td>Speed 2:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="s1" value="500">
                         </td>
                     </tr>
                     <tr>
-                        <td>speed 3:</td>
+                        <td>Speed 3:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="s2" value="5">
                         </td>
                     </tr>
                     <tr>
-                        <td>step:</td>
+                        <td>Step:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="step" value="0.005">
                         </td>
                     </tr>
                     <tr>
-                        <td>rounds:</td>
+                        <td>Rounds:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="rounds" value="2"></td>
                     </tr>
                     <tr>
                         <td><br></td>
                     </tr>
                     <tr>
-                        <td>color1:</td>
+                        <td>Color1:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="color1" value="magenta"></td>
                     </tr>
                     <tr>
-                        <td>color2:</td>
+                        <td>Color2:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="color2" value="yellow"></td>
                     </tr>
                     <tr>
-                        <td>color3:</td>
+                        <td>Color3:</td>
                         <td><input type="text" class="form-control bg-dark text-light" id="color3" value="red"></td>
                     </tr>
                     <tr>
