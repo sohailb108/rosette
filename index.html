@@ -44,7 +44,7 @@
                                 </tr>
                                 <tr>
                                     <td>radius 2:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="r2" value="80">
+                                    <td><input type="text" class="form-control bg-dark text-light" id="r2" value="100">
                                     </td>
                                 </tr>
                                 <tr>
@@ -64,7 +64,7 @@
                                 </tr>
                                 <tr>
                                     <td>step:</td>
-                                    <td><input type="text" class="form-control bg-dark text-light" id="step" value="0.01">
+                                    <td><input type="text" class="form-control bg-dark text-light" id="step" value="0.005">
                                     </td>
                                 </tr>
                                 <tr>
@@ -92,7 +92,7 @@
                                 <tr>
                                     <td>Animate</td>
                                     <td>
-                                        <input class="form-check-input bg-dark text-light" type="checkbox" value="" id="animate" checked>
+                                        <input class="form-check-input" type="checkbox" value="" id="animate">
                                     </td>
                                 </tr>
                                 <tr>
@@ -118,7 +118,7 @@
 
             </div>
             <div class="col">
-                <canvas id="myCanvas" width="600" height="600">
+                <canvas id="myCanvas" width="800" height="800">
                     Your browser does not support the HTML5 canvas tag.</canvas>
 
             </div>
@@ -141,7 +141,7 @@
         var c = document.getElementById("myCanvas");
         var ctx = c.getContext("2d");
         ctx.fillStyle = "black";
-        ctx.fillRect(0, 0, 600, 600);
+        ctx.fillRect(0, 0, 800, 800);
 
         window.intervals = [];
 
@@ -153,8 +153,8 @@
             window.intervals = [];
 
             // ctx.fillStyle = "lightgray";
-            ctx.fillRect(0, 0, 600, 600);
-            // ctx.clearRect(0, 0, 600, 600);
+            ctx.fillRect(0, 0, 800, 800);
+            // ctx.clearRect(0, 0, 800, 800);
         }
 
         function draw(doClear) {
@@ -186,7 +186,7 @@
             console.log("rounds: ", rounds);
 
 
-            var gradient = ctx.createLinearGradient(0, 0, 600, 600);
+            var gradient = ctx.createLinearGradient(0, 0, 800, 800);
             gradient.addColorStop("0", color1);
             gradient.addColorStop("0.5", color2);
             gradient.addColorStop("1.0", color3);
@@ -197,11 +197,11 @@
             // ctx.strokeStyle = "#FF0000";
 
             if (animate)
-                DrawCirclesDelayed(600, 600, r1, r2, r3, s1, s2, step, rounds);
+                DrawCirclesDelayed(800, 800, r1, r2, r3, s1, s2, step, rounds);
             else
-                DrawCircles(600, 600, r1, r2, r3, s1, s2, step, rounds);
+                DrawCircles(800, 800, r1, r2, r3, s1, s2, step, rounds);
 
-            // DrawCircles(600, 600, 200, 100, 20, 500, 5, 0.01, 2);
+            // DrawCircles(800, 800, 200, 100, 20, 500, 5, 0.01, 2);
 
 
             function DrawCirclesDelayed(w, h, r1, r2, r3, speed_ratio1, speed_ratio2, step, rounds) {
