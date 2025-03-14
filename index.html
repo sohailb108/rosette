@@ -32,8 +32,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="lib/bootstrap/bootstrap.min.css">
     <script src="lib/bootstrap/bootstrap.bundle.min.js"></script>
-    <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/js/bootstrap.bundle.min.js"></script> -->
+    <script src="lib/CanvasRecorder.js"></script>
 </head>
 
 <body class="bg-dark text-light fst-italic">
@@ -57,7 +56,9 @@
                     <tr>
                         <td colspan="2">
                             <button onclick="draw(true)" class="btn btn-primary bg-dark text-light">Draw New</button>
-                            <button onclick="draw(false)" class="btn btn-secondary bg-dark text-light">Draw Over</button>
+                            <button onclick="draw(false)" class="btn btn-secondary bg-dark text-light">Draw
+                                Over</button>
+                            <button onclick="save()" class="btn btn-danger bg-dark text-light">Save</button>
                         </td>
                     </tr>
                     <tr>
@@ -130,7 +131,7 @@
                     <tr>
                         <td>Interval:</td>
                         <td>
-                            <input type="text" class="form-control bg-dark text-light" id="pause" value="7">
+                            <input type="text" class="form-control bg-dark text-light" id="pause" value="9">
                         </td>
                     </tr>
                     <tr>
@@ -177,6 +178,8 @@
         document.getElementById("r1").value = roundTo5(220 / (800 / canvas.height));
         document.getElementById("r2").value = roundTo5(110 / (800 / canvas.height));
         document.getElementById("r3").value = roundTo5(22 / (800 / canvas.height));
+
+        var recorder = new CanvasRecorder(canvas);
 
         draw(true);
 
@@ -230,8 +233,9 @@
             ctx.lineWidth = 1;
             // ctx.strokeStyle = "#FF0000";
 
-            if (animate)
+            if (animate) {
                 DrawCirclesDelayed(cw, ch, r1, r2, r3, s1, s2, step, rounds);
+            }
             else
                 DrawCircles(cw, ch, r1, r2, r3, s1, s2, step, rounds);
 
@@ -242,6 +246,8 @@
                 let old_x = r1 + r2 + r3 + w / 2;
                 let old_y = h / 2;
                 let a = 0;
+
+                recorder.start();
 
                 let busy = false;
 
@@ -266,7 +272,12 @@
                             i = intervals.indexOf(interval);
                             if (i > -1)
                                 intervals.splice(i, 1);
+
                             busy = false;
+
+                            setTimeout(() => {
+                                recorder.stop();
+                            }, 1000);
                             return;
                         }
 
@@ -311,6 +322,10 @@
 
                 ctx.stroke();
             }
+        }
+
+        function save() {
+            recorder.save('spirograph.webm');
         }
 
         function roundTo5(x) {
