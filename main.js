@@ -71,7 +71,7 @@ function draw(doClear) {
     if (doClear)
         cleanup();
 
-    readInput();
+    readInputs();
     addText();
 
     var gradient = ctx.createLinearGradient(0, 0, cw, ch);
@@ -208,7 +208,7 @@ function addText() {
 
 function loadParams() {
     ({ r1, r2, r3, s1, s2, step, turns, color1, color2, color3, animate, pause } = JSON.parse(localStorage.getItem("Params")));
-    writeInput();
+    writeInputs();
 }
 
 function saveParams() {
@@ -225,11 +225,11 @@ function toClipboard() {
 function fromClipboard() {
     navigator.clipboard.readText().then(text => {
         ({ r1, r2, r3, s1, s2, step, turns, color1, color2, color3, animate, pause } = JSON.parse(text));
-        writeInput();
+        writeInputs();
     });
 }
 
-function readInput() {
+function readInputs() {
     r1 = +document.getElementById("txtRadius1").value;
     r2 = +document.getElementById("txtRadius2").value;
     r3 = +document.getElementById("txtRadius3").value;
@@ -237,16 +237,14 @@ function readInput() {
     s2 = +document.getElementById("txtSpeed2").value;
     step = +document.getElementById("txtStep").value;
     turns = +document.getElementById("txtTurns").value;
-
     color1 = document.getElementById("txtColor1").value;
     color2 = document.getElementById("color2").value;
     color3 = document.getElementById("txtColor3").value;
-
     doAnimate = document.getElementById("chkAnimate").checked;
     pauseDuration = +document.getElementById("txtPause").value;
 }
 
-function writeInput() {
+function writeInputs() {
     document.getElementById("txtRadius1").value = r1;
     document.getElementById("txtRadius2").value = r2;
     document.getElementById("txtRadius3").value = r3;
