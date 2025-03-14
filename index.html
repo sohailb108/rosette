@@ -24,7 +24,6 @@
 
         td {
             padding-right: 20px;
-
         }
     </style>
 
@@ -36,14 +35,18 @@
 </head>
 
 <body class="bg-dark text-light fst-italic">
-    <div class="container-fluid my-5">
-        <h1>Spirograph</h1>
-        <p>Three interconnected circles rotate, each with its center positioned at the end of the previous circle's
-            radius. "Speed2" and "Speed3" represent the rotational speeds of the second and third circles relative to
-            the first circle. "Step" is the increment of the angle in radians. "Rounds" is the number of full rotations
-            of the first circle. The "Animate" checkbox will animate the drawing. The "Interval" is the delay between
-            each line drawn. Press Enter to draw.
-        </p>
+
+    <div class="container px-5 py-5">
+
+        <div class="row">
+            <h1>Spirograph</h1>
+            <p>Three interconnected circles rotate, each with its center positioned at the end of the previous circle's
+                radius. "Speed2" and "Speed3" represent the rotational speeds of the second and third circles relative to
+                the first circle. "Step" is the increment of the angle in radians. "Turns" is the number of full rotations
+                of the first circle. The "Animate" checkbox will animate the drawing. The "Interval" is the delay between
+                each line drawn. Press Enter to draw.
+            </p>
+        </div>
 
         <div class="row">
             <div class="col-xl-9 col-md-7 col-sm-12" id="canvasContainer">
@@ -51,21 +54,18 @@
                     Your browser does not support the HTML5 canvas tag.</canvas>
             </div>
 
-            <div class="col-xl-3 col-md-3 col-sm-12">
-                <table class="my-3">
-                    <tr>
-                        <td colspan="2">
-                            <div class="row">
-                                <button onclick="draw(true)" class="col btn btn-warning bg-dark text-light fst-italic my-1 mx-1">Draw New</button>
-                                <button onclick="draw(false)" class="col btn btn-primary bg-dark text-light fst-italic my-1 mx-1">Draw Over</button>
-                            </div>
-                            <div class="row">
-                                <a href="#" onclick="saveImage()" download="spirograph.png" class="col btn btn-success bg-dark text-light my-1 mx-1" id="saveImage">Save Image</a>
-                                <button onclick="saveVideo()" class="col btn btn-success bg-dark text-light fst-italic my-1 mx-1" id="saveVideo">Save Video</button>
-                            </div>
+            <div class="col-xl-3 col-md-5 col-sm-12">
 
-                        </td>
-                    </tr>
+                <div class="row mt-1">
+                    <button onclick="draw(true)" class="col btn btn-warning bg-dark text-light fst-italic mx-1">Draw New</button>
+                    <button onclick="draw(false)" class="col btn btn-primary bg-dark text-light fst-italic mx-1">Draw Over</button>
+                </div>
+                <div class="row mt-1">
+                    <a href="#" onclick="saveImage()" download="spirograph.png" class="col btn btn-success bg-dark text-light mx-1" id="saveImage">Save Image</a>
+                    <button onclick="saveVideo()" class="col btn btn-success bg-dark text-light fst-italic mx-1" id="saveVideo">Save Video</button>
+                </div>
+
+                <table class="w-100">
                     <tr>
                         <td><br></td>
                     </tr>
@@ -100,8 +100,8 @@
                         <td><input type="text" class="form-control bg-dark text-light" id="step" value="0.005"></td>
                     </tr>
                     <tr>
-                        <td>Rounds:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="rounds" value="2"></td>
+                        <td>Turns:</td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="turns" value="2"></td>
                     </tr>
                     <tr>
                         <td><br></td>
@@ -133,9 +133,11 @@
                         <td><br></td>
                     </tr>
                 </table>
+
+                <br><br><br><br><br>
+
             </div>
         </div>
-
     </div>
 
     <script>
@@ -146,6 +148,9 @@
                 draw(didClear);
             }
         });
+
+        var videoBtn = document.getElementById("saveVideo");
+        var imageBtn = document.getElementById("saveImage");
 
         var canvas = document.getElementById("myCanvas");
         var canvasContainer = document.getElementById("canvasContainer");
@@ -201,7 +206,7 @@
             var s1 = +document.getElementById("s1").value;
             var s2 = +document.getElementById("s2").value;
             var step = +document.getElementById("step").value;
-            var rounds = +document.getElementById("rounds").value;
+            var turns = +document.getElementById("turns").value;
 
             var color1 = document.getElementById("color1").value;
             var color2 = document.getElementById("color2").value;
@@ -210,16 +215,7 @@
             var animate = document.getElementById("animate").checked;
             var pause = +document.getElementById("pause").value;
 
-            var videoBtn = document.getElementById("saveVideo");
-            var imageBtn = document.getElementById("saveImage");
-
-            // console.log("r1: ", r1);
-            // console.log("r2: ", r2);
-            // console.log("r3: ", r3);
-            // console.log("s1: ", s1);
-            // console.log("s2: ", s2);
-            // console.log("step: ", step);
-            // console.log("rounds: ", rounds);
+            addText(r1, r2, r3, s1, s2, step, turns, color1, color2, color3);
 
             var gradient = ctx.createLinearGradient(0, 0, cw, ch);
             gradient.addColorStop("0", color1);
@@ -234,19 +230,19 @@
             if (animate) {
                 imageBtn.classList.add("disabled");
                 videoBtn.disabled = true;
-                DrawCirclesDelayed(cw, ch, r1, r2, r3, s1, s2, step, rounds, () => {
+                DrawCirclesDelayed(cw, ch, r1, r2, r3, s1, s2, step, turns, () => {
                     console.log("done");
                     videoBtn.disabled = false;
                     imageBtn.classList.remove("disabled");
                 });
             }
             else
-                DrawCircles(cw, ch, r1, r2, r3, s1, s2, step, rounds);
+                DrawCircles(cw, ch, r1, r2, r3, s1, s2, step, turns);
 
             // DrawCircles(800, 800, 200, 100, 20, 500, 5, 0.01, 2);
 
 
-            function DrawCirclesDelayed(w, h, r1, r2, r3, speed_ratio1, speed_ratio2, step, rounds, callback) {
+            function DrawCirclesDelayed(w, h, r1, r2, r3, speed_ratio1, speed_ratio2, step, turns, callback) {
                 let old_x = r1 + r2 + r3 + w / 2;
                 let old_y = h / 2;
                 let a = 0;
@@ -271,7 +267,7 @@
 
                     for (; n > 0; n--) {
 
-                        if (a > rounds * Math.PI) {
+                        if (a > turns * Math.PI) {
                             clearInterval(interval);
                             i = intervals.indexOf(interval);
                             if (i > -1)
@@ -310,14 +306,14 @@
                 intervals.push(interval);
             }
 
-            function DrawCircles(w, h, r1, r2, r3, speed_ratio1, speed_ratio2, step, rounds) {
+            function DrawCircles(w, h, r1, r2, r3, speed_ratio1, speed_ratio2, step, turns) {
                 ctx.beginPath();
                 old_x = r1 + r2 + r3 + w / 2;
                 old_y = h / 2;
                 ctx.moveTo(old_x, old_y);
 
                 // Pen p = new Pen(Color.DarkCyan, 1);
-                for (a = 0; a < rounds * Math.PI; a += step) {
+                for (a = 0; a < turns * Math.PI; a += step) {
                     b = a * speed_ratio1;
                     c = a * speed_ratio2;
                     x = r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(c) + w / 2;
@@ -340,6 +336,14 @@
             var link = document.getElementById('saveImage');
             // link.href = canvas.toDataURL("image/png").replace(/^data:image\/[^;]/, 'data:application/octet-stream');
             link.href = canvas.toDataURL();
+        }
+
+
+        function addText(r1, r2, r3, s1, s2, step, turns, color1, color2, color3) {
+            ctx.font = "10pt Tahoma";
+            ctx.fillStyle = "gray";
+            ctx.fillText(`R1=${r1}, R2=${r2}, R3=${r3}, S1=${s1}, S2=${s2}, P=${step}, T=${turns}, Colors: ${color1}, ${color2}, ${color3}`, 10, ch - 10);
+            ctx.fillStyle = "black";
         }
 
         function roundTo5(x) {
