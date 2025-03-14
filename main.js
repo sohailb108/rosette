@@ -1,11 +1,3 @@
-var didClear = true;
-document.getElementsByTagName("body")[0].addEventListener("keyup", function (event) {
-    event.preventDefault();
-    if (event.keyCode === 13) {
-        draw(didClear);
-    }
-});
-
 var r1 = null;
 var r2 = null;
 var r3 = null;
@@ -13,16 +5,11 @@ var s1 = null;
 var s2 = null;
 var step = null;
 var turns = null;
-
 var color1 = null;
 var color2 = null;
 var color3 = null;
-
 var doAnimate = null;
 var pauseDuration = null;
-
-
-
 
 var videoBtn = document.getElementById("saveVideo");
 var imageBtn = document.getElementById("saveImage");
@@ -30,7 +17,18 @@ var imageBtn = document.getElementById("saveImage");
 var canvas = document.getElementById("myCanvas");
 var canvasContainer = document.getElementById("canvasContainer");
 var ctx = canvas.getContext("2d");
+
+var didClear = true;
+var isRecording = false;
 var intervals = [];
+
+document.getElementsByTagName("body")[0].addEventListener("keyup", function (event) {
+    event.preventDefault();
+    if (event.keyCode === 13) {
+        draw(didClear);
+    }
+});
+
 
 if (window.matchMedia("(orientation: portrait)").matches) {
     canvasContainer.style.height = canvasContainer.getClientRects()[0].width + 'px';
@@ -44,13 +42,7 @@ canvas.height = canvasContainer.getClientRects()[0].height;
 
 var cw = canvas.width;
 var ch = canvas.height;
-
-var isRecording = false;
-
 console.log("canvas: ", cw, ch);
-
-ctx.fillStyle = "black";
-ctx.fillRect(0, 0, cw, ch);
 
 document.getElementById("txtRadius1").value = roundTo5(220 / (800 / canvas.height));
 document.getElementById("txtRadius2").value = roundTo5(110 / (800 / canvas.height));
@@ -60,12 +52,14 @@ var recorder = new CanvasRecorder(canvas);
 
 draw(true);
 
+//-----------------------------------------------------------------------------
+
 function cleanup() {
     for (let i of intervals)
         clearInterval(i);
     intervals = [];
 
-    // ctx.fillStyle = "lightgray";
+    ctx.fillStyle = "black";
     ctx.fillRect(0, 0, cw, ch);
     // ctx.clearRect(0, 0, 800, 800);
 }
@@ -210,7 +204,6 @@ function addText() {
     ctx.font = "10pt Tahoma";
     ctx.fillStyle = "gray";
     ctx.fillText(`R1=${r1}, R2=${r2}, R3=${r3}, S1=${s1}, S2=${s2}, P=${step}, T=${turns}, Colors: ${color1}, ${color2}, ${color3}`, 10, ch - 10);
-    ctx.fillStyle = "black";
 }
 
 function loadParams() {
