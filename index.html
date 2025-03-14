@@ -55,10 +55,15 @@
                 <table class="my-3">
                     <tr>
                         <td colspan="2">
-                            <button onclick="draw(true)" class="btn btn-primary bg-dark text-light">Draw New</button>
-                            <button onclick="draw(false)" class="btn btn-secondary bg-dark text-light">Draw
-                                Over</button>
-                            <button onclick="save()" class="btn btn-danger bg-dark text-light">Save</button>
+                            <div class="row">
+                                <button onclick="draw(true)" class="col btn btn-warning bg-dark text-light fst-italic my-1 mx-1">Draw New</button>
+                                <button onclick="draw(false)" class="col btn btn-primary bg-dark text-light fst-italic my-1 mx-1">Draw Over</button>
+                            </div>
+                            <div class="row">
+                                <a href="#" onclick="saveImage()" download="spirograph.png" class="col btn btn-success bg-dark text-light my-1 mx-1" id="saveImage">Save Image</a>
+                                <button onclick="saveVideo()" class="col btn btn-success bg-dark text-light fst-italic my-1 mx-1" id="saveVideo">Save Video</button>
+                            </div>
+
                         </td>
                     </tr>
                     <tr>
@@ -66,39 +71,33 @@
                     </tr>
                     <tr>
                         <td>Radius1:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="r1" value="200">
-                        </td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="r1" value="200"></td>
                     </tr>
                     <tr>
                         <td>Radius2:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="r2" value="100">
-                        </td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="r2" value="100"></td>
                     </tr>
                     <tr>
                         <td>Radius3:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="r3" value="20">
-                        </td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="r3" value="20"></td>
                     </tr>
                     <tr>
                         <td><br></td>
                     </tr>
                     <tr>
                         <td>Speed2:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="s1" value="500">
-                        </td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="s1" value="500"></td>
                     </tr>
                     <tr>
                         <td>Speed3:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="s2" value="5">
-                        </td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="s2" value="5"></td>
                     </tr>
                     <tr>
                         <td><br></td>
                     </tr>
                     <tr>
                         <td>Step:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="step" value="0.005">
-                        </td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="step" value="0.005"></td>
                     </tr>
                     <tr>
                         <td>Rounds:</td>
@@ -124,15 +123,11 @@
                     </tr>
                     <tr>
                         <td>Animate</td>
-                        <td>
-                            <input class="form-check-input" type="checkbox" value="" id="animate" checked>
-                        </td>
+                        <td><input class="form-check-input" type="checkbox" value="" id="animate" checked></td>
                     </tr>
                     <tr>
                         <td>Interval:</td>
-                        <td>
-                            <input type="text" class="form-control bg-dark text-light" id="pause" value="9">
-                        </td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="pause" value="9"></td>
                     </tr>
                     <tr>
                         <td><br></td>
@@ -215,6 +210,9 @@
             var animate = document.getElementById("animate").checked;
             var pause = +document.getElementById("pause").value;
 
+            var videoBtn = document.getElementById("saveVideo");
+            var imageBtn = document.getElementById("saveImage");
+
             // console.log("r1: ", r1);
             // console.log("r2: ", r2);
             // console.log("r3: ", r3);
@@ -234,7 +232,13 @@
             // ctx.strokeStyle = "#FF0000";
 
             if (animate) {
-                DrawCirclesDelayed(cw, ch, r1, r2, r3, s1, s2, step, rounds);
+                imageBtn.classList.add("disabled");
+                videoBtn.disabled = true;
+                DrawCirclesDelayed(cw, ch, r1, r2, r3, s1, s2, step, rounds, () => {
+                    console.log("done");
+                    videoBtn.disabled = false;
+                    imageBtn.classList.remove("disabled");
+                });
             }
             else
                 DrawCircles(cw, ch, r1, r2, r3, s1, s2, step, rounds);
@@ -242,7 +246,7 @@
             // DrawCircles(800, 800, 200, 100, 20, 500, 5, 0.01, 2);
 
 
-            function DrawCirclesDelayed(w, h, r1, r2, r3, speed_ratio1, speed_ratio2, step, rounds) {
+            function DrawCirclesDelayed(w, h, r1, r2, r3, speed_ratio1, speed_ratio2, step, rounds, callback) {
                 let old_x = r1 + r2 + r3 + w / 2;
                 let old_y = h / 2;
                 let a = 0;
@@ -278,6 +282,10 @@
                             setTimeout(() => {
                                 recorder.stop();
                             }, 1000);
+
+                            if (callback)
+                                callback();
+
                             return;
                         }
 
@@ -324,8 +332,14 @@
             }
         }
 
-        function save() {
+        function saveVideo() {
             recorder.save('spirograph.webm');
+        }
+
+        function saveImage() {
+            var link = document.getElementById('saveImage');
+            // link.href = canvas.toDataURL("image/png").replace(/^data:image\/[^;]/, 'data:application/octet-stream');
+            link.href = canvas.toDataURL();
         }
 
         function roundTo5(x) {
