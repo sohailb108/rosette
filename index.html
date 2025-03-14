@@ -199,6 +199,8 @@
         var cw = canvas.width;
         var ch = canvas.height;
 
+        var isRecording = false;
+
         console.log("canvas: ", cw, ch);
 
         ctx.fillStyle = "black";
@@ -262,7 +264,10 @@
                 let old_y = h / 2;
                 let a = 0;
 
-                recorder.start();
+                if (!isRecording) {
+                    isRecording = true;
+                    recorder.start();
+                }
 
                 let busy = false;
 
@@ -292,6 +297,7 @@
 
                             setTimeout(() => {
                                 recorder.stop();
+                                isRecording = false;
                             }, 1000);
 
                             if (callback)
