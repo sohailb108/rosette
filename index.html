@@ -58,7 +58,7 @@
 
                 <div class="row mt-1">
                     <button onclick="draw(true)" class="col btn btn-warning bg-dark text-light fst-italic mx-1">Draw New</button>
-                    <button onclick="draw(false)" class="col btn btn-primary bg-dark text-light fst-italic mx-1">Draw Over</button>
+                    <button onclick="draw(false)" class="col btn btn-warning bg-dark text-light fst-italic mx-1">Draw Over</button>
                 </div>
                 <div class="row mt-1">
                     <a href="#" onclick="saveImage()" download="spirograph.png" class="col btn btn-success bg-dark text-light mx-1" id="saveImage">Save Image</a>
@@ -71,44 +71,44 @@
                     </tr>
                     <tr>
                         <td>Radius1:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="r1" value="200"></td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="txtRadius1" value="200"></td>
                     </tr>
                     <tr>
                         <td>Radius2:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="r2" value="100"></td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="txtRadius2" value="100"></td>
                     </tr>
                     <tr>
                         <td>Radius3:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="r3" value="20"></td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="txtRadius3" value="20"></td>
                     </tr>
                     <tr>
                         <td><br></td>
                     </tr>
                     <tr>
                         <td>Speed2:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="s1" value="500"></td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="txtSpeed1" value="500"></td>
                     </tr>
                     <tr>
                         <td>Speed3:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="s2" value="5"></td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="txtSpeed2" value="5"></td>
                     </tr>
                     <tr>
                         <td><br></td>
                     </tr>
                     <tr>
                         <td>Step:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="step" value="0.005"></td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="txtStep" value="0.005"></td>
                     </tr>
                     <tr>
                         <td>Turns:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="turns" value="2"></td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="txtTurns" value="2"></td>
                     </tr>
                     <tr>
                         <td><br></td>
                     </tr>
                     <tr>
                         <td>Color1:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="color1" value="magenta"></td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="txtColor1" value="magenta"></td>
                     </tr>
                     <tr>
                         <td>Color2:</td>
@@ -116,25 +116,36 @@
                     </tr>
                     <tr>
                         <td>Color3:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="color3" value="red"></td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="txtColor3" value="red"></td>
                     </tr>
                     <tr>
                         <td><br></td>
                     </tr>
                     <tr>
                         <td>Animate</td>
-                        <td><input class="form-check-input" type="checkbox" value="" id="animate" checked></td>
+                        <td><input class="form-check-input" type="checkbox" value="" id="chkAnimate" checked></td>
                     </tr>
                     <tr>
                         <td>Interval:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="pause" value="9"></td>
+                        <td><input type="text" class="form-control bg-dark text-light" id="txtPause" value="9"></td>
                     </tr>
                     <tr>
                         <td><br></td>
                     </tr>
                 </table>
+                Local Storage:
+                <div class="row mt-1">
+                    <button onclick="saveParams()" class="col btn btn-primary bg-dark text-light fst-italic mx-1">Save</button>
+                    <button onclick="loadParams()" class="col btn btn-primary bg-dark text-light fst-italic mx-1">Load</button>
+                </div>
+                <br>
+                Clipboard:
+                <div class="row mt-1">
+                    <button onclick="toClipboard()" class="col btn btn-primary bg-dark text-light fst-italic mx-1">Copy</button>
+                    <button onclick="fromClipboard()" class="col btn btn-primary bg-dark text-light fst-italic mx-1">Paste</button>
+                </div>
 
-                <br><br><br><br><br>
+                <br><br><br>
 
             </div>
         </div>
@@ -148,6 +159,24 @@
                 draw(didClear);
             }
         });
+
+        var r1 = null;
+        var r2 = null;
+        var r3 = null;
+        var s1 = null;
+        var s2 = null;
+        var step = null;
+        var turns = null;
+
+        var color1 = null;
+        var color2 = null;
+        var color3 = null;
+
+        var doAnimate = null;
+        var pauseDuration = null;
+
+
+
 
         var videoBtn = document.getElementById("saveVideo");
         var imageBtn = document.getElementById("saveImage");
@@ -175,9 +204,9 @@
         ctx.fillStyle = "black";
         ctx.fillRect(0, 0, cw, ch);
 
-        document.getElementById("r1").value = roundTo5(220 / (800 / canvas.height));
-        document.getElementById("r2").value = roundTo5(110 / (800 / canvas.height));
-        document.getElementById("r3").value = roundTo5(22 / (800 / canvas.height));
+        document.getElementById("txtRadius1").value = roundTo5(220 / (800 / canvas.height));
+        document.getElementById("txtRadius2").value = roundTo5(110 / (800 / canvas.height));
+        document.getElementById("txtRadius3").value = roundTo5(22 / (800 / canvas.height));
 
         var recorder = new CanvasRecorder(canvas);
 
@@ -200,22 +229,8 @@
             if (doClear)
                 cleanup();
 
-            var r1 = +document.getElementById("r1").value;
-            var r2 = +document.getElementById("r2").value;
-            var r3 = +document.getElementById("r3").value;
-            var s1 = +document.getElementById("s1").value;
-            var s2 = +document.getElementById("s2").value;
-            var step = +document.getElementById("step").value;
-            var turns = +document.getElementById("turns").value;
-
-            var color1 = document.getElementById("color1").value;
-            var color2 = document.getElementById("color2").value;
-            var color3 = document.getElementById("color3").value;
-
-            var animate = document.getElementById("animate").checked;
-            var pause = +document.getElementById("pause").value;
-
-            addText(r1, r2, r3, s1, s2, step, turns, color1, color2, color3);
+            readInput();
+            addText();
 
             var gradient = ctx.createLinearGradient(0, 0, cw, ch);
             gradient.addColorStop("0", color1);
@@ -227,22 +242,22 @@
             ctx.lineWidth = 1;
             // ctx.strokeStyle = "#FF0000";
 
-            if (animate) {
+            if (doAnimate) {
                 imageBtn.classList.add("disabled");
                 videoBtn.disabled = true;
-                DrawCirclesDelayed(cw, ch, r1, r2, r3, s1, s2, step, turns, () => {
+                DrawCirclesDelayed(cw, ch, () => {
                     console.log("done");
                     videoBtn.disabled = false;
                     imageBtn.classList.remove("disabled");
                 });
             }
             else
-                DrawCircles(cw, ch, r1, r2, r3, s1, s2, step, turns);
+                DrawCircles(cw, ch);
 
             // DrawCircles(800, 800, 200, 100, 20, 500, 5, 0.01, 2);
 
 
-            function DrawCirclesDelayed(w, h, r1, r2, r3, speed_ratio1, speed_ratio2, step, turns, callback) {
+            function DrawCirclesDelayed(w, h, callback) {
                 let old_x = r1 + r2 + r3 + w / 2;
                 let old_y = h / 2;
                 let a = 0;
@@ -258,12 +273,12 @@
                     busy = true;
 
                     let n = 1;
-                    if (pause < 10)
-                        n = 100 - (pause * 10);
-                    // if (pause < 1)
-                    //     n = 100 * (1 - pause);
-                    // else if (pause < 10)
-                    //     n = 10 - pause;
+                    if (pauseDuration < 10)
+                        n = 100 - (pauseDuration * 10);
+                    // if (dur < 1)
+                    //     n = 100 * (1 - dur);
+                    // else if (dur < 10)
+                    //     n = 10 - dur;
 
                     for (; n > 0; n--) {
 
@@ -288,8 +303,8 @@
                         ctx.beginPath();
                         ctx.moveTo(old_x, old_y);
 
-                        b = a * speed_ratio1;
-                        c = a * speed_ratio2;
+                        b = a * s1;
+                        c = a * s2;
                         x = r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(c) + w / 2;
                         y = r1 * Math.sin(a) + r2 * Math.sin(b) + r3 * Math.sin(c) + h / 2;
 
@@ -301,12 +316,12 @@
                         a += step;
                     }
                     busy = false;
-                }, pause);
+                }, pauseDuration);
 
                 intervals.push(interval);
             }
 
-            function DrawCircles(w, h, r1, r2, r3, speed_ratio1, speed_ratio2, step, turns) {
+            function DrawCircles(w, h) {
                 ctx.beginPath();
                 old_x = r1 + r2 + r3 + w / 2;
                 old_y = h / 2;
@@ -314,8 +329,8 @@
 
                 // Pen p = new Pen(Color.DarkCyan, 1);
                 for (a = 0; a < turns * Math.PI; a += step) {
-                    b = a * speed_ratio1;
-                    c = a * speed_ratio2;
+                    b = a * s1;
+                    c = a * s2;
                     x = r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(c) + w / 2;
                     y = r1 * Math.sin(a) + r2 * Math.sin(b) + r3 * Math.sin(c) + h / 2;
                     ctx.lineTo(x, y);
@@ -339,11 +354,66 @@
         }
 
 
-        function addText(r1, r2, r3, s1, s2, step, turns, color1, color2, color3) {
+        function addText() {
             ctx.font = "10pt Tahoma";
             ctx.fillStyle = "gray";
             ctx.fillText(`R1=${r1}, R2=${r2}, R3=${r3}, S1=${s1}, S2=${s2}, P=${step}, T=${turns}, Colors: ${color1}, ${color2}, ${color3}`, 10, ch - 10);
             ctx.fillStyle = "black";
+        }
+
+        function loadParams() {
+            ({ r1, r2, r3, s1, s2, step, turns, color1, color2, color3, animate, pause } = JSON.parse(localStorage.getItem("Params")));
+            writeInput();
+        }
+
+        function saveParams() {
+            var params = { r1, r2, r3, s1, s2, step, turns, color1, color2, color3, animate: doAnimate, pause: pauseDuration };
+            // console.log(params);
+            localStorage.setItem("Params", JSON.stringify(params));
+        }
+
+        function toClipboard() {
+            var params = { r1, r2, r3, s1, s2, step, turns, color1, color2, color3, animate: doAnimate, pause: pauseDuration };
+            navigator.clipboard.writeText(JSON.stringify(params));
+        }
+
+        function fromClipboard() {
+            navigator.clipboard.readText().then(text => {
+                ({ r1, r2, r3, s1, s2, step, turns, color1, color2, color3, animate, pause } = JSON.parse(text));
+                writeInput();
+            });
+        }
+
+        function readInput() {
+            r1 = +document.getElementById("txtRadius1").value;
+            r2 = +document.getElementById("txtRadius2").value;
+            r3 = +document.getElementById("txtRadius3").value;
+            s1 = +document.getElementById("txtSpeed1").value;
+            s2 = +document.getElementById("txtSpeed2").value;
+            step = +document.getElementById("txtStep").value;
+            turns = +document.getElementById("txtTurns").value;
+
+            color1 = document.getElementById("txtColor1").value;
+            color2 = document.getElementById("color2").value;
+            color3 = document.getElementById("txtColor3").value;
+
+            doAnimate = document.getElementById("chkAnimate").checked;
+            pauseDuration = +document.getElementById("txtPause").value;
+        }
+
+        function writeInput() {
+            document.getElementById("txtRadius1").value = r1;
+            document.getElementById("txtRadius2").value = r2;
+            document.getElementById("txtRadius3").value = r3;
+            document.getElementById("txtSpeed1").value = s1;
+            document.getElementById("txtSpeed2").value = s2;
+            document.getElementById("txtStep").value = step;
+            document.getElementById("txtTurns").value = turns;
+            document.getElementById("txtColor1").value = color1;
+            document.getElementById("color2").value = color2;
+            document.getElementById("txtColor3").value = color3;
+            document.getElementById("chkAnimate").checked = doAnimate;
+            document.getElementById("txtPause").value = pauseDuration;
         }
 
         function roundTo5(x) {
