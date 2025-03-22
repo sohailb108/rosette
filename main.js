@@ -127,7 +127,7 @@ function draw(doClear) {
 
             for (; n > 0; n--) {
 
-                if (a > turns * Math.PI) {
+                if (a > turns * 2 * Math.PI) {
                     clearInterval(interval);
                     i = intervals.indexOf(interval);
                     if (i > -1)
@@ -149,17 +149,13 @@ function draw(doClear) {
                 ctx.beginPath();
                 ctx.moveTo(old_x, old_y);
 
-                b = a * s1;
-                c = a * s2;
-                x = r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(c) + w / 2;
-                y = r1 * Math.sin(a) + r2 * Math.sin(b) + r3 * Math.sin(c) + h / 2;
-
+                [x, y] = calcNext(a);
                 ctx.lineTo(x, y);
-                ctx.stroke();
-
                 old_x = x;
                 old_y = y;
+
                 a += step;
+                ctx.stroke();
             }
             busy = false;
         }, pauseDuration);
@@ -174,19 +170,79 @@ function draw(doClear) {
         ctx.moveTo(old_x, old_y);
 
         // Pen p = new Pen(Color.DarkCyan, 1);
-        for (a = 0; a < turns * Math.PI; a += step) {
-            b = a * s1;
-            c = a * s2;
-            x = r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(c) + w / 2;
-            y = r1 * Math.sin(a) + r2 * Math.sin(b) + r3 * Math.sin(c) + h / 2;
+        for (a = 0; a < turns * 2 * Math.PI + step; a += step) {
+            [x, y] = calcNext(a);
             ctx.lineTo(x, y);
-
             old_x = x;
             old_y = y;
         }
 
         ctx.stroke();
     }
+
+    function calcNext(a) {
+        b = a * s1;
+        c = a * s2;
+
+        // x = calcEllipseX(a, r1, r1 / 2) + calcCircleX(b, r2) + calcCircleX(c, r3) + cw / 2;
+        // y = calcEllipseY(a, r1, r1 / 2) + calcCircleY(b, r2) + calcCircleY(c, r3) + ch / 2;
+
+        x = caclSqrX(a, r1) + calcCircleX(b, r2) + calcCircleX(c, r3) + cw / 2;
+        y = caclSqrY(a, r1) + calcCircleY(b, r2) + calcCircleY(c, r3) + ch / 2;
+
+        // x = r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(c) + cw / 2;
+        // y = r1 * Math.sin(a) + r2 * Math.sin(b) + r3 * Math.sin(c) + ch / 2;
+
+        return [x, y];
+    }
+
+    function calcCircleX(a, r) {
+        return r * Math.cos(a);
+    }
+    function calcCircleY(a, r) {
+        return r * Math.sin(a);
+    }
+
+    function caclSqrX(a, r) {
+        let p4 = Math.PI / 4;
+        a = a % (2 * Math.PI);
+        if (a >= 0 && a < p4)
+            return r;
+        else if (a >= p4 && a < 3 * p4)
+            return r * Math.cos(a);
+        else if (a >= 3 * p4 && a < 5 * p4)
+            return -r;
+        else if (a >= 5 * p4 && a < 7 * p4)
+            return r * Math.cos(a);
+        else
+            return r;
+    }
+
+    function caclSqrY(a, r) {
+        let p4 = Math.PI / 4;
+        a = a % (2 * Math.PI);
+        if (a >= 0 && a < p4)
+            return r * Math.sin(a);
+        else if (a >= p4 && a < 3 * p4)
+            return r;
+        else if (a >= 3 * p4 && a < 5 * p4)
+            return r * Math.sin(a);
+        else if (a >= 5 * p4 && a < 7 * p4)
+            return -r;
+        else
+            return r * Math.sin(a);
+    }
+
+    function calcEllipseX(a, r1, r2) {
+        let r = (r1 * r2) / Math.sqrt(r1 * r1 * Math.sin(a) * Math.sin(a) + r2 * r2 * Math.cos(a) * Math.cos(a));
+        return r * Math.cos(a);
+    }
+    function calcEllipseY(a, r1, r2) {
+        let r = (r1 * r2) / Math.sqrt(r1 * r1 * Math.sin(a) * Math.sin(a) + r2 * r2 * Math.cos(a) * Math.cos(a));
+        return r * Math.sin(a);
+    }
+
+
 }
 
 function saveVideo() {
