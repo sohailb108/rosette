@@ -21,6 +21,7 @@ const ACTIONS = {
     saveImage: () => saveImage(),
     saveVideo: () => saveVideo(),
     autoTurns: () => autoTurns(),
+    smoothStep: () => smoothStep(),
     saveParams: () => saveParams(),
     loadParams: () => loadParams(),
     toClipboard: () => toClipboard(),
@@ -48,14 +49,14 @@ document.addEventListener("input", function (event) {
     event.target.classList.remove("is-invalid");
 });
 
-// Shows a short inline message under the Save/Load/Copy/Paste buttons.
-// type is a Bootstrap alert colour: success, warning or danger.
+// Shows a short toast message in the corner.
+// type is a toast colour: success, warning or danger.
 function showMessage(text, type) {
     const el = document.getElementById("message");
-    el.className = `alert alert-${type} py-1 px-2 mt-2 mb-0`;
+    el.className = `toast toast-${type}`;
     el.textContent = text;
     clearTimeout(messageTimer);
-    messageTimer = setTimeout(() => el.classList.add("d-none"), type === "success" ? 2500 : 6000);
+    messageTimer = setTimeout(() => el.classList.add("hidden"), type === "success" ? 2500 : 6000);
 }
 
 function updateAnimationControls() {

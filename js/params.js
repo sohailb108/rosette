@@ -35,7 +35,7 @@ const FIELDS = [
 function validateInputs() {
     const errors = [];
     const el = id => document.getElementById(id);
-    el("message").classList.add("d-none");
+    el("message").classList.add("hidden");
     document.querySelectorAll(".is-invalid").forEach(e => e.classList.remove("is-invalid"));
 
     const bad = (id, msg) => { el(id).classList.add("is-invalid"); errors.push({ id, msg }); };
@@ -136,6 +136,23 @@ function autoTurns() {
         return showMessage(`The curve closes after ${turns.toLocaleString()} turns, which is too many points at this Step.`, "warning");
     document.getElementById("txtTurns").value = turns;
     showMessage(`Turns set to ${turns.toLocaleString()}: the curve closes after that many turns.`, "success");
+}
+
+// Sets Step small enough that the curve is drawn smoothly: the fastest ring then turns
+// about 0.1 rad between two points (well under MAX_SMOOTH_ANGLE), rounded down to 2 digits.
+function smoothStep() {
+    const speeds = ["txtSpeed2", "txtSpeed3"].map(id => Math.abs(+document.getElementById(id).value));
+    if (speeds.some(s => !Number.isFinite(s)))
+        return showMessage("Speed2 and Speed3 must be numbers to work out a smooth Step.", "warning");
+    const fastest = Math.max(1, ...speeds);
+    const raw = 0.1 / fastest;
+    const exp = Math.floor(Math.log10(raw));
+    const step = Math.floor(raw / 10 ** (exp - 1)) * 10 ** (exp - 1);
+    const value = +step.toPrecision(2);
+    if (pointCount({ ...readInputs(), step: value }) > MAX_POINTS)
+        return showMessage(`A smooth Step (${value}) would draw too many points at these Turns. Reduce Turns first.`, "warning");
+    document.getElementById("txtStep").value = value;
+    showMessage(`Step set to ${value}: smooth curve (fastest ring turns about 0.1 rad per point).`, "success");
 }
 
 function loadParams() {

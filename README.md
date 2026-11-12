@@ -45,7 +45,7 @@ Paste with the **Paste** button:
 
 ## Files
 
-- `index.html`, `style.css` – page and styling
+- `index.html`, `style.css` – page and styling (hand-written CSS, no framework)
 - `js/curve.js` – the maths of the curve (points of the rings)
 - `js/params.js` – form fields, validation, save / load / copy / paste / share link, Auto turns
 - `js/ui.js` – buttons, messages, progress bar, keyboard handling
@@ -54,6 +54,6 @@ Paste with the **Paste** button:
 - `js/render.js` – `draw()`, chunked drawing, Pause / Stop
 - `main.js` – start-up
   (plain scripts sharing one global scope, loaded in this order by `index.html`, so the page still works from `file://`)
-- `lib/CanvasRecorder.js` – video recording; `lib/bootstrap/` – Bootstrap CSS
+- `lib/CanvasRecorder.js` – video recording
 - `PROBLEMS.md` – review notes and what was fixed
 - `THIRD_PARTY.md` – licences of bundled code

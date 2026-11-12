@@ -5,190 +5,96 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Spirograph</title>
-
-    <link rel="stylesheet" href="lib/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body class="bg-dark text-light fst-italic">
+<body>
+<div class="app">
 
-    <div class="container-fluid px-3 px-md-5 py-3 py-md-5">
-
-        <div class="row">
-            <div class="col-12">
-                <h1>Spirograph <small class="fs-6 text-secondary" id="appVersion">v2.1.0</small></h1>
-                <p>Three interconnected circles rotate, each with its center positioned at the end of the previous circle's
-                radius. "Speed2" and "Speed3" represent the rotational speeds of the second and third circles relative to
-                the first circle. "Step" is the increment of the angle in radians. "Turns" is the number of full rotations
-                of the first circle. "Line/Dot Width" is the thickness of the line or the size of each dot, and "Use Dots"
-                draws separate dots instead of a connected line. The "Animate" checkbox will animate the drawing, which
-                you can Pause or Stop while it runs. "Speed (points/frame)" is how many
-                points are drawn per animation frame. Press Enter to draw.
-                </p>
-            </div>
+    <header class="topbar">
+        <div class="brand">
+            <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2" opacity=".7"/><circle cx="16" cy="16" r="2.5" fill="currentColor"/></svg>
+            <h1>Spirograph</h1><span class="version" id="appVersion">v2.1.0</span>
         </div>
-
-        <div class="row">
-            <div class="col-xl-9 col-md-7 col-sm-12" id="canvasContainer">
-                <div id="canvasWrap">
-                    <canvas id="myCanvas">
-                        Your browser does not support the HTML5 canvas tag.</canvas>
-                </div>
-            </div>
-
-            <div class="col-xl-3 col-md-5 col-sm-12">
-
-                <div class="row mt-1 g-2">
-                    <button data-action="drawNew" class="col btn btn-outline-warning text-light fst-italic">Draw New</button>
-                    <button data-action="drawOver" class="col btn btn-outline-warning text-light fst-italic">Draw Over</button>
-                </div>
-                <div class="row mt-1 g-2">
-                    <button data-action="togglePause" class="col btn btn-outline-info text-light fst-italic" id="pauseBtn" disabled>Pause</button>
-                    <button data-action="stopAnimation" class="col btn btn-outline-danger text-light fst-italic" id="stopBtn" disabled>Stop</button>
-                </div>
-                <div class="progress mt-2" style="height: 6px;" role="progressbar" aria-label="Animation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
-                    <div class="progress-bar bg-warning" id="progressBar" style="width: 0%; transition: none;"></div>
-                </div>
-                <div class="row mt-1 g-2">
-                    <button data-action="saveImage" class="col btn btn-outline-success text-light fst-italic" id="saveImage">Save Image</button>
-                    <button data-action="saveVideo" class="col btn btn-outline-success text-light fst-italic" id="saveVideo" disabled title="Browsers save WebM files without duration information, so some players cannot seek in them.">Save Video</button>
-                </div>
-
-                <div class="mt-3">
-                    <div class="row mb-1 align-items-center">
-                        <label for="txtRadius1" class="col-6 col-form-label">Radius1:</label>
-                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtRadius1" value="200"></div>
-                    </div>
-                    <div class="row mb-1 align-items-center">
-                        <label for="txtRadius2" class="col-6 col-form-label">Radius2:</label>
-                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtRadius2" value="100"></div>
-                    </div>
-                    <div class="row mb-1 align-items-center">
-                        <label for="txtRadius3" class="col-6 col-form-label">Radius3:</label>
-                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtRadius3" value="20"></div>
-                    </div>
-                    <div class="row mb-1 align-items-center">
-                        <label for="chkFit" class="col-6 form-check-label">Fit to canvas</label>
-                        <div class="col-6"><input class="form-check-input" type="checkbox" id="chkFit" checked></div>
-                    </div>
-                </div>
-                <div class="mt-3">
-                    <div class="row mb-1 align-items-center">
-                        <label for="selShape1" class="col-6 col-form-label">Shape1:</label>
-                        <div class="col-6">
-                            <select class="form-select bg-dark text-light" id="selShape1">
-                                <option value="circle" selected>circle</option>
-                                <option value="square">square</option>
-                                <option value="ellipse">ellipse</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row mb-1 align-items-center">
-                        <label for="selShape2" class="col-6 col-form-label">Shape2:</label>
-                        <div class="col-6">
-                            <select class="form-select bg-dark text-light" id="selShape2">
-                                <option value="circle" selected>circle</option>
-                                <option value="square">square</option>
-                                <option value="ellipse">ellipse</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row mb-1 align-items-center">
-                        <label for="selShape3" class="col-6 col-form-label">Shape3:</label>
-                        <div class="col-6">
-                            <select class="form-select bg-dark text-light" id="selShape3">
-                                <option value="circle" selected>circle</option>
-                                <option value="square">square</option>
-                                <option value="ellipse">ellipse</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row mb-1 align-items-center">
-                        <label for="txtRatio" class="col-6 col-form-label">Ellipse ratio (height / width):</label>
-                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtRatio" value="0.5"></div>
-                    </div>
-                </div>
-                <div class="mt-3">
-                    <div class="row mb-1 align-items-center">
-                        <label for="txtSpeed2" class="col-6 col-form-label">Speed2:</label>
-                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtSpeed2" value="500"></div>
-                    </div>
-                    <div class="row mb-1 align-items-center">
-                        <label for="txtSpeed3" class="col-6 col-form-label">Speed3:</label>
-                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtSpeed3" value="5"></div>
-                    </div>
-                </div>
-                <div class="mt-3">
-                    <div class="row mb-1 align-items-center">
-                        <label for="txtStep" class="col-6 col-form-label">Step:</label>
-                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtStep" value="0.005"></div>
-                    </div>
-                    <div class="row mb-1 align-items-center">
-                        <label for="txtTurns" class="col-6 col-form-label">Turns:</label>
-                        <div class="col-6">
-                            <div class="input-group">
-                                <input type="text" class="form-control bg-dark text-light" id="txtTurns" value="2">
-                                <button type="button" data-action="autoTurns" class="btn btn-outline-secondary text-light fst-italic" title="Set Turns to the number after which the curve closes (from Speed2 and Speed3)">Auto</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="mt-3">
-                    <div class="row mb-1 align-items-center">
-                        <label for="txtColor1" class="col-6 col-form-label">Color1:</label>
-                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtColor1" value="magenta"></div>
-                    </div>
-                    <div class="row mb-1 align-items-center">
-                        <label for="txtColor2" class="col-6 col-form-label">Color2:</label>
-                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtColor2" value="yellow"></div>
-                    </div>
-                    <div class="row mb-1 align-items-center">
-                        <label for="txtColor3" class="col-6 col-form-label">Color3:</label>
-                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtColor3" value="red"></div>
-                    </div>
-                </div>
-                <div class="mt-3">
-                    <div class="row mb-1 align-items-center">
-                        <label for="txtDotSize" class="col-6 col-form-label">Line/Dot Width:</label>
-                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtDotSize" value="2"></div>
-                    </div>
-                    <div class="row mb-1 align-items-center">
-                        <label for="chkDots" class="col-6 form-check-label">Use Dots</label>
-                        <div class="col-6"><input class="form-check-input" type="checkbox" id="chkDots" checked></div>
-                    </div>
-                </div>
-                <div class="mt-3">
-                    <div class="row mb-1 align-items-center">
-                        <label for="chkAnimate" class="col-6 form-check-label">Animate</label>
-                        <div class="col-6"><input class="form-check-input" type="checkbox" id="chkAnimate" checked></div>
-                    </div>
-                    <div class="row mb-1 align-items-center">
-                        <label for="txtPointsPerFrame" class="col-6 col-form-label">Speed (points/frame):</label>
-                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtPointsPerFrame" value="20"></div>
-                    </div>
-                </div>
-                <div class="mt-3"></div>
-                Local Storage:
-                <div class="row mt-1 g-2">
-                    <button data-action="saveParams" class="col btn btn-outline-primary text-light fst-italic">Save</button>
-                    <button data-action="loadParams" class="col btn btn-outline-primary text-light fst-italic">Load</button>
-                </div>
-                <br>
-                Clipboard:
-                <div class="row mt-1 g-2">
-                    <button data-action="toClipboard" class="col btn btn-outline-primary text-light fst-italic">Copy</button>
-                    <button data-action="fromClipboard" class="col btn btn-outline-primary text-light fst-italic">Paste</button>
-                </div>
-                <div class="row mt-1 g-2">
-                    <button data-action="shareLink" class="col btn btn-outline-primary text-light fst-italic" title="Copy a link that opens this page with the current parameters">Copy share link</button>
-                </div>
-                <div id="message" class="alert py-1 px-2 mt-2 mb-0 d-none" role="status" aria-live="polite"></div>
-
-                <br><br><br>
-
-            </div>
+        <div class="actions">
+            <button data-action="drawNew" class="btn primary" title="Clear the canvas and draw (Enter)">Draw New</button>
+            <button data-action="drawOver" class="btn" title="Draw on top of the current picture">Draw Over</button>
+            <span class="sep"></span>
+            <button data-action="togglePause" class="btn" id="pauseBtn" disabled>Pause</button>
+            <button data-action="stopAnimation" class="btn danger" id="stopBtn" disabled>Stop</button>
         </div>
-    </div>
+        <div class="actions">
+            <button data-action="saveImage" class="btn" id="saveImage">Save Image</button>
+            <button data-action="saveVideo" class="btn" id="saveVideo" disabled title="Browsers save WebM files without duration information, so some players cannot seek in them.">Save Video</button>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Animation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </header>
+
+    <main class="stage" id="canvasContainer">
+        <div id="canvasWrap">
+            <canvas id="myCanvas">Your browser does not support the HTML5 canvas tag.</canvas>
+        </div>
+    </main>
+
+    <aside class="panel" aria-label="Parameters">
+
+        <section class="card">
+            <h2>Rings</h2>
+            <p class="lede">Three circles are chained: each one's centre sits at the end of the previous one's radius. The tip of the last one draws the curve. Speeds are relative to ring 1; colors can be any CSS colour.</p>
+            <div class="ring" style="--ring:#ff3df0">
+<div class="ring-head"><span class="dot"></span>Ring 1</div>
+<div class="grid2"><div class="field"><label for="txtRadius1">Radius</label><input type="text" id="txtRadius1" value="200" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="selShape1">Shape</label><select id="selShape1"><option value="circle" selected>Circle</option><option value="square">Square</option><option value="ellipse">Ellipse</option></select></div><div class="field"><label for="txtColor1">Color</label><input type="text" id="txtColor1" value="magenta" autocomplete="off" spellcheck="false" ></div></div>
+</div>
+            <div class="ring" style="--ring:#ffe14d">
+<div class="ring-head"><span class="dot"></span>Ring 2</div>
+<div class="grid2"><div class="field"><label for="txtRadius2">Radius</label><input type="text" id="txtRadius2" value="100" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="selShape2">Shape</label><select id="selShape2"><option value="circle" selected>Circle</option><option value="square">Square</option><option value="ellipse">Ellipse</option></select></div><div class="field"><label for="txtColor2">Color</label><input type="text" id="txtColor2" value="yellow" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="txtSpeed2">Speed</label><input type="text" id="txtSpeed2" value="500" autocomplete="off" spellcheck="false" ></div></div>
+</div>
+            <div class="ring" style="--ring:#ff4d4d">
+<div class="ring-head"><span class="dot"></span>Ring 3</div>
+<div class="grid2"><div class="field"><label for="txtRadius3">Radius</label><input type="text" id="txtRadius3" value="20" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="selShape3">Shape</label><select id="selShape3"><option value="circle" selected>Circle</option><option value="square">Square</option><option value="ellipse">Ellipse</option></select></div><div class="field"><label for="txtColor3">Color</label><input type="text" id="txtColor3" value="red" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="txtSpeed3">Speed</label><input type="text" id="txtSpeed3" value="5" autocomplete="off" spellcheck="false" ></div></div>
+</div>
+            <div class="grid2"><div class="field"><label for="txtRatio">Ellipse ratio</label><input type="text" id="txtRatio" value="0.5" autocomplete="off" spellcheck="false" ><small class="hint">Height / width, for ellipse rings</small></div></div>
+            <label class="switch" for="chkFit"><span>Fit to canvas<small class="hint">Scale radii down so the curve fits</small></span><input type="checkbox" id="chkFit" checked></label>
+        </section>
+
+        <section class="card">
+            <h2>Curve</h2>
+            <div class="grid2">
+                <div class="field"><div class="label-row"><label for="txtStep">Step</label><button type="button" data-action="smoothStep" class="link" title="Set Step small enough for a smooth curve (from the speeds)">Smooth</button></div><input type="text" id="txtStep" value="0.005" autocomplete="off" spellcheck="false"><small class="hint">Angle increment in radians. Smooth picks a value that draws a clean curve.</small></div>
+                <div class="field"><div class="label-row"><label for="txtTurns">Turns</label><button type="button" data-action="autoTurns" class="link" title="Set Turns to the number after which the curve closes (from the speeds)">Auto</button></div>
+                    <input type="text" id="txtTurns" value="2" autocomplete="off" spellcheck="false">
+                    <small class="hint">Full rotations of ring 1. Auto picks the number where the curve closes.</small></div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Style</h2>
+            <div class="grid2"><div class="field"><label for="txtDotSize">Line / dot width</label><input type="text" id="txtDotSize" value="2" autocomplete="off" spellcheck="false"></div></div>
+            <label class="switch" for="chkDots"><span>Use dots<small class="hint">Separate dots instead of a connected line</small></span><input type="checkbox" id="chkDots" checked></label>
+        </section>
+
+        <section class="card">
+            <h2>Animation</h2>
+            <label class="switch" for="chkAnimate"><span>Animate<small class="hint">Pause or stop it while it runs</small></span><input type="checkbox" id="chkAnimate" checked></label>
+            <div class="grid2"><div class="field"><label for="txtPointsPerFrame">Points per frame</label><input type="text" id="txtPointsPerFrame" value="20" autocomplete="off" spellcheck="false" ></div></div>
+        </section>
+
+        <section class="card">
+            <h2>Save &amp; share</h2>
+            <div class="group-label">Local storage</div>
+            <div class="btn-row"><button data-action="saveParams" class="btn">Save</button><button data-action="loadParams" class="btn">Load</button></div>
+            <div class="group-label">Clipboard</div>
+            <div class="btn-row"><button data-action="toClipboard" class="btn">Copy</button><button data-action="fromClipboard" class="btn">Paste</button></div>
+            <button data-action="shareLink" class="btn wide" title="Copy a link that opens this page with the current parameters">Copy share link</button>
+        </section>
+
+    </aside>
+
+    <div id="message" class="toast hidden" role="status" aria-live="polite"></div>
+</div>
+
     <script src="lib/CanvasRecorder.js"></script>
     <script src="js/curve.js"></script>
     <script src="js/params.js"></script>
