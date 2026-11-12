@@ -83,6 +83,7 @@ function draw(doClear) {
 
     // Fill with gradient
     ctx.strokeStyle = gradient;
+    ctx.fillStyle = gradient;
     ctx.lineWidth = dotSize;
     // ctx.strokeStyle = "#FF0000";
 
@@ -157,7 +158,7 @@ function draw(doClear) {
 
                 [x, y] = calcNext(a);
                 if (putDots)
-                    ctx.strokeRect(x, y, 1, 1);
+                    plot(x, y);
                 else
                     ctx.lineTo(x, y);
                 old_x = x;
@@ -185,7 +186,7 @@ function draw(doClear) {
         for (a = 0; a < turns * 2 * Math.PI + step; a += step) {
             [x, y] = calcNext(a);
             if (putDots)
-                ctx.strokeRect(x, y, dotSize, dotSize);
+                plot(x, y);
             else
                 ctx.lineTo(x, y);
             old_x = x;
@@ -193,6 +194,11 @@ function draw(doClear) {
         }
 
         ctx.stroke();
+    }
+
+    // Draws one dot, centred on (x, y); shared by animated and static modes.
+    function plot(x, y) {
+        ctx.fillRect(x - dotSize / 2, y - dotSize / 2, dotSize, dotSize);
     }
 
     function calcNext(a) {

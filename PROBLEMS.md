@@ -12,10 +12,11 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
 - **Fix:** call `ctx.stroke()` after each `lineTo`, i.e. once per tick (or per segment). Do the `beginPath`/`moveTo` once per tick instead of per point, and carry the last point across ticks.
 - **Report (done):** in `DrawCirclesDelayed` the `beginPath`/`moveTo(old_x, old_y)` now run once per tick (the last point is carried across ticks via `old_x/old_y`), and `ctx.stroke()` runs once after each tick's batch of `lineTo`s. A final `stroke()` was also added on the completion path, which returns from inside the loop, so the last batch isn't lost. The unused commented-out `stroke()` was removed. Dot mode is untouched. Not run in a browser.
 
-### A2. Dot size is ignored while animating, and dots look different from the static ones
+### A2. ✅ DONE – Dot size is ignored while animating, and dots look different from the static ones
 - `main.js:158` uses `strokeRect(x, y, 1, 1)`. The static path (`main.js:185`) uses `strokeRect(x, y, dotSize, dotSize)`.
 - `lineWidth = dotSize` also applies to the stroked outline, so the final dot is about `size + dotSize` wide. That is 1+d when animated and 2d when static, so the same params give different pictures. Dots are also anchored at their top-left corner, so they are shifted by half a dot relative to the line.
 - **Fix:** write one `plot(x, y)` helper used by both paths. Use `ctx.fillRect(x - d/2, y - d/2, d, d)` or `arc`, with a gradient `fillStyle`. Don't stroke rectangles.
+- **Report (done):** added a `plot(x, y)` helper in `main.js` that does `ctx.fillRect(x - dotSize/2, y - dotSize/2, dotSize, dotSize)`. Both `DrawCirclesDelayed` and `DrawCircles` now call it instead of `strokeRect`, so animated and static dots have the same size (`dotSize`) and are centred on the point. `draw()` now also sets `ctx.fillStyle = gradient` so dots get the gradient colour. `lineWidth` is unchanged and now only affects line mode. Not run in a browser.
 
 ### A3. "Load" (localStorage) doesn't restore the interval, dot size or dot mode
 - `main.js:278` destructures `pause` into a new implicit global, but `writeInputs()` reads `pauseDuration`. The interval field is never restored.
