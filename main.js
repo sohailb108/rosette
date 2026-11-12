@@ -198,7 +198,9 @@ function draw(doClear) {
 
     // Draws one dot, centred on (x, y); shared by animated and static modes.
     function plot(x, y) {
-        ctx.fillRect(x - dotSize / 2, y - dotSize / 2, dotSize, dotSize);
+        ctx.beginPath();
+        ctx.arc(x, y, dotSize / 2, 0, 2 * Math.PI);
+        ctx.fill();
     }
 
     function calcNext(a) {
