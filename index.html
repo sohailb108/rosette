@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Spirograph</title>
 
-    <script src="lib/bootstrap/bootstrap.bundle.min.js" defer></script>
     <link rel="stylesheet" href="lib/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -40,19 +39,19 @@
             <div class="col-xl-3 col-md-5 col-sm-12">
 
                 <div class="row mt-1 g-2">
-                    <button onclick="draw(true)" class="col btn btn-outline-warning text-light fst-italic">Draw New</button>
-                    <button onclick="draw(false)" class="col btn btn-outline-warning text-light fst-italic">Draw Over</button>
+                    <button data-action="drawNew" class="col btn btn-outline-warning text-light fst-italic">Draw New</button>
+                    <button data-action="drawOver" class="col btn btn-outline-warning text-light fst-italic">Draw Over</button>
                 </div>
                 <div class="row mt-1 g-2">
-                    <button onclick="togglePause()" class="col btn btn-outline-info text-light fst-italic" id="pauseBtn" disabled>Pause</button>
-                    <button onclick="stopAnimation()" class="col btn btn-outline-danger text-light fst-italic" id="stopBtn" disabled>Stop</button>
+                    <button data-action="togglePause" class="col btn btn-outline-info text-light fst-italic" id="pauseBtn" disabled>Pause</button>
+                    <button data-action="stopAnimation" class="col btn btn-outline-danger text-light fst-italic" id="stopBtn" disabled>Stop</button>
                 </div>
                 <div class="progress mt-2" style="height: 6px;" role="progressbar" aria-label="Animation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
                     <div class="progress-bar bg-warning" id="progressBar" style="width: 0%; transition: none;"></div>
                 </div>
                 <div class="row mt-1 g-2">
-                    <button onclick="saveImage()" class="col btn btn-outline-success text-light fst-italic" id="saveImage">Save Image</button>
-                    <button onclick="saveVideo()" class="col btn btn-outline-success text-light fst-italic" id="saveVideo" disabled title="Browsers save WebM files without duration information, so some players cannot seek in them.">Save Video</button>
+                    <button data-action="saveImage" class="col btn btn-outline-success text-light fst-italic" id="saveImage">Save Image</button>
+                    <button data-action="saveVideo" class="col btn btn-outline-success text-light fst-italic" id="saveVideo" disabled title="Browsers save WebM files without duration information, so some players cannot seek in them.">Save Video</button>
                 </div>
 
                 <div class="mt-3">
@@ -129,7 +128,7 @@
                         <div class="col-6">
                             <div class="input-group">
                                 <input type="text" class="form-control bg-dark text-light" id="txtTurns" value="2">
-                                <button type="button" onclick="autoTurns()" class="btn btn-outline-secondary text-light fst-italic" title="Set Turns to the number after which the curve closes (from Speed2 and Speed3)">Auto</button>
+                                <button type="button" data-action="autoTurns" class="btn btn-outline-secondary text-light fst-italic" title="Set Turns to the number after which the curve closes (from Speed2 and Speed3)">Auto</button>
                             </div>
                         </div>
                     </div>
@@ -171,17 +170,17 @@
                 <div class="mt-3"></div>
                 Local Storage:
                 <div class="row mt-1 g-2">
-                    <button onclick="saveParams()" class="col btn btn-outline-primary text-light fst-italic">Save</button>
-                    <button onclick="loadParams()" class="col btn btn-outline-primary text-light fst-italic">Load</button>
+                    <button data-action="saveParams" class="col btn btn-outline-primary text-light fst-italic">Save</button>
+                    <button data-action="loadParams" class="col btn btn-outline-primary text-light fst-italic">Load</button>
                 </div>
                 <br>
                 Clipboard:
                 <div class="row mt-1 g-2">
-                    <button onclick="toClipboard()" class="col btn btn-outline-primary text-light fst-italic">Copy</button>
-                    <button onclick="fromClipboard()" class="col btn btn-outline-primary text-light fst-italic">Paste</button>
+                    <button data-action="toClipboard" class="col btn btn-outline-primary text-light fst-italic">Copy</button>
+                    <button data-action="fromClipboard" class="col btn btn-outline-primary text-light fst-italic">Paste</button>
                 </div>
                 <div class="row mt-1 g-2">
-                    <button onclick="shareLink()" class="col btn btn-outline-primary text-light fst-italic" title="Copy a link that opens this page with the current parameters">Copy share link</button>
+                    <button data-action="shareLink" class="col btn btn-outline-primary text-light fst-italic" title="Copy a link that opens this page with the current parameters">Copy share link</button>
                 </div>
                 <div id="message" class="alert py-1 px-2 mt-2 mb-0 d-none" role="status" aria-live="polite"></div>
 

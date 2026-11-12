@@ -37,9 +37,10 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
 - **Fix:** call `readInputs()` at the start of both functions.
 - **Report (done):** `getParams()` calls `readInputs()` first, and `saveParams` and `toClipboard` both use it, so they serialize what is currently in the form even if you haven't drawn. `applyParams` also calls `readInputs()` first, so keys missing from pasted data fall back to the current form values. `toClipboard` also gets a `.catch()` with an inline message.
 
-### A6. README "Cool Params" can't be pasted correctly
+### A6. ✅ DONE – README "Cool Params" can't be pasted correctly
 - `README.md:4` uses the key `animate`, but the code expects `doAnimate`. It also has no `dotSize` / `putDots`, so pasting leaves the animate checkbox unchanged and `writeInputs` fills in `undefined` for the missing fields.
 - **Fix:** regenerate the README sample with the Copy button, and make `applyParams` accept the legacy `animate` key.
+- **Report (done):** `applyParams` has accepted the legacy `animate` / `pause` / `useDots` keys since A7-A10, and the README sample was regenerated in the current format (with `version`), so it pastes correctly. I checked that pasting it sets the form as expected.
 
 ### A7. ✅ DONE – Starting a new draw while an animation is running breaks state
 - `cleanup()` clears the intervals, so the completion callback never runs:
@@ -203,10 +204,16 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
   - *Versioning:* saved / copied / shared params now carry `"version": 1`; params from a newer version are rejected with a clear message. Older params without a version still load.
   - *Not done:* colouring by progress, `<input type="color">` (colours are already validated, since A9), multiple named presets, and an OffscreenCanvas worker (chunking solves the blocking; a worker is not needed for that).
 
-### F5. Project hygiene
+### F5. ✅ DONE (partly) – Project hygiene
 - No `.gitignore`, and `README.md` has only the sample params. Add a description, usage, a screenshot, and an explanation of each parameter.
 - `CanvasRecorder.js` (third-party, MIT) lacks a license note in the repo.
 - All logic lives in global scope with inline `onclick=` handlers. Consider `type="module"` and `addEventListener`, and split into `render.js`, `params.js`, `ui.js`, `recorder.js` (the "separated files" commit started this).
+- **Report (done):**
+  - Added `.gitignore` (OS and editor files, `node_modules/`, downloaded `spirograph.webm` / `.png`).
+  - Rewrote `README.md`: description, how to use it, a table of every parameter, the corrected sample params, and the file list. No screenshot was added (it needs a real capture; drop one in and link it).
+  - Added `THIRD_PARTY.md` with the licence notes for Bootstrap (MIT, 5.3.3) and CanvasRecorder (MIT, upstream link, noting this copy is modified). It points to the upstream repository for the licence text rather than copying one with an unknown copyright line.
+  - Replaced all 12 inline `onclick=` handlers with `data-action` attributes and one delegated click handler in `main.js`.
+  - *Not done:* `type="module"` and splitting `main.js` into several files. Browsers refuse to load ES modules from `file://`, so the page could then only be opened through a web server. Plain `<script>` files would work without that, but they still share global scope.
 
 ---
 

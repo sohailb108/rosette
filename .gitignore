@@ -1,0 +1,13 @@
+# OS / editor files
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/*
+!.vscode/settings.json
+
+# Node tooling, if added later
+node_modules/
+
+# Files produced by the app when saved into the project folder
+spirograph.webm
+spirograph*.png

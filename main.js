@@ -63,6 +63,19 @@ let didClear = true;
 let videoRecording = false; // the recorder is running (not paused / not started)
 let currentAnimation = null; // { raf } while an animation (or its recording tail) is active
 
+// Buttons are wired by their data-action attribute (no inline handlers in the HTML).
+const ACTIONS = {
+    drawNew: () => draw(true),
+    drawOver: () => draw(false),
+    togglePause, stopAnimation, saveImage, saveVideo, autoTurns,
+    saveParams, loadParams, toClipboard, fromClipboard, shareLink,
+};
+document.addEventListener("click", function (event) {
+    const btn = event.target.closest("[data-action]");
+    if (btn && !btn.disabled)
+        ACTIONS[btn.dataset.action]();
+});
+
 // Enter draws, except when focus is on something that handles Enter itself.
 document.addEventListener("keydown", function (event) {
     if (event.key !== "Enter" || event.repeat)

@@ -1,5 +1,52 @@
-### Cool Params
+# Spirograph
+
+A browser-based Spirograph. Three circles are chained together, each one's centre at the end of the
+previous one's radius, and the tip of the last one traces a curve. Draw it instantly or animate it,
+save the result as a PNG image or a WebM video, and share the parameters with others.
+
+No build step and no server: open `index.html` in a recent Chromium-based browser or Firefox.
+(Saving video needs `MediaRecorder` and `canvas.captureStream`.)
+
+## Using it
+
+- **Draw New** clears the canvas and draws; **Draw Over** draws on top of what is there and adds
+  another caption line (the canvas grows to fit it). Press Enter to draw.
+- Every drawing gets a caption with its parameters, so saved images and videos can be reproduced.
+- **Animate** draws it progressively; **Pause** / **Resume** / **Stop** control it, and the bar under
+  them shows progress. **Save Video** records the animated draws since the last Draw New.
+- **Save / Load** keep the parameters in the browser's local storage; **Copy / Paste** use the
+  clipboard as JSON; **Copy share link** makes a URL that opens the page with the same parameters.
+  The parameters of the last draw are restored automatically on the next visit.
+
+## Parameters
+
+| Field | Meaning |
+|---|---|
+| Radius1-3 | Radius of each circle (0 or more). |
+| Fit to canvas | Scale the radii down so the curve fits; otherwise it is clipped and a warning is shown. |
+| Shape1-3 | Path of each ring: circle, square or ellipse. |
+| Ellipse ratio | Height / width of ellipse rings. |
+| Speed2, Speed3 | Rotation speed of circles 2 and 3 relative to circle 1. |
+| Step | Angle increment in radians per point. A warning appears when Step × fastest speed is over 0.5 (the picture becomes a sampling pattern). |
+| Turns | Full rotations of circle 1. **Auto** sets it to the number after which the curve closes. |
+| Color1-3 | Gradient colours (any CSS colour) across the canvas diagonal. |
+| Line/Dot Width | Line thickness or dot diameter. |
+| Use Dots | Draw separate dots instead of a connected line. |
+| Animate | Animate the drawing. |
+| Speed (points/frame) | Points drawn per animation frame when animating. |
+
+## Cool Params
+
+Paste with the **Paste** button:
 
 ```
-{"r1":230,"r2":115,"r3":25,"s1":7.01,"s2":3.03,"step":0.005,"turns":200,"color1":"magenta","color2":"yellow","color3":"red","animate":true,"pause":5}
+{"version":1,"r1":230,"r2":115,"r3":25,"shape1":"circle","shape2":"circle","shape3":"circle","ratio":0.5,"fit":true,"s1":7.01,"s2":3.03,"step":0.005,"turns":200,"color1":"magenta","color2":"yellow","color3":"red","dotSize":2,"putDots":true,"doAnimate":true,"pointsPerFrame":20}
 ```
+
+## Files
+
+- `index.html`, `style.css` – page and styling
+- `main.js` – drawing, animation, captions, saving, parameters
+- `lib/CanvasRecorder.js` – video recording; `lib/bootstrap/` – Bootstrap CSS
+- `PROBLEMS.md` – review notes and what was fixed
+- `THIRD_PARTY.md` – licences of bundled code
