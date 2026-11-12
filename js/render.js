@@ -75,10 +75,8 @@ function draw(doClear) {
     if (curve.step * fastest > MAX_SMOOTH_ANGLE)
         notes.push(`Step \u00d7 fastest speed is ${+(curve.step * fastest).toPrecision(3)} rad per point (over ${MAX_SMOOTH_ANGLE}), so this will look like a sampling pattern rather than a smooth curve. For a smooth curve use Step \u2264 ${+(MAX_SMOOTH_ANGLE / fastest).toPrecision(2)}.`);
 
-    const gradient = ctx.createLinearGradient(0, 0, cw, plotH);
-    gradient.addColorStop(0, curve.color1);
-    gradient.addColorStop(0.5, curve.color2);
-    gradient.addColorStop(1, curve.color3);
+    curve.paint = makePaint(ctx, curve, cw, plotH);
+    curve.bucket = -1; // the palette colour in use ("curve" mode)
 
     // Only after validation: cancel any running animation, then optionally clear.
     stopAnimation();
@@ -87,8 +85,8 @@ function draw(doClear) {
     didClear = doClear;
     addCaption(captionFor(curve), doClear);
 
-    ctx.strokeStyle = gradient;
-    ctx.fillStyle = gradient;
+    if (curve.paint.style)
+        ctx.strokeStyle = ctx.fillStyle = curve.paint.style;
     ctx.lineWidth = curve.dotSize;
     if (notes.length)
         showMessage(notes.join(" "), "warning");
@@ -112,7 +110,7 @@ function plot(x, y, size) {
 // Animated: `pointsPerFrame` points per frame (fractions accumulate), recorded to the video.
 // Static: as many points as fit in ~12 ms per frame, not recorded.
 function drawCurve(p) {
-    const n = pointCount(p);
+    const n = p.n = pointCount(p);
     const animate = p.doAnimate;
     let i = 0;
     let budget = 0;
@@ -152,11 +150,11 @@ function drawCurve(p) {
             let count = Math.floor(budget);
             budget -= count;
             for (; count > 0 && i <= n; count--, i++)
-                last = addPoint(p, i);
+                last = addPoint(p, i, last);
         } else {
             const t0 = performance.now();
             while (i <= n && (i & 255 || performance.now() - t0 < 12)) {
-                last = addPoint(p, i);
+                last = addPoint(p, i, last);
                 i++;
             }
         }
@@ -177,8 +175,22 @@ function drawCurve(p) {
 }
 
 // Adds point i to the current path (line mode) or paints it (dot mode); returns its position.
-function addPoint(p, i) {
+// `last` is the previous point. In "curve" colour mode the colour changes along the way:
+// a line path is stroked and restarted from `last` whenever the palette colour changes.
+function addPoint(p, i, last) {
     const pt = pointAt(p, i);
+    if (p.paint.lut) {
+        const b = bucketOf(i, p.n);
+        if (b !== p.bucket) {
+            if (!p.putDots && p.bucket >= 0) {
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(last.x, last.y);
+            }
+            ctx.strokeStyle = ctx.fillStyle = p.paint.lut[b];
+            p.bucket = b;
+        }
+    }
     if (p.putDots)
         plot(pt.x, pt.y, p.dotSize);
     else

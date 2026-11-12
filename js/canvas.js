@@ -104,7 +104,11 @@ function captionFor(p) {
     const mode = p.putDots ? `dots ${p.dotSize}px` : `lines ${p.dotSize}px`;
     const shapes = p.rings.map((ring, k) => ring.shape === "circle" ? "" : `, shape${k + 1}=${ring.shape}`).join("");
     const ratio = p.rings.some(ring => ring.shape === "ellipse") ? `, ratio=${p.ratio}` : "";
-    return `R1=${p.r1}, R2=${p.r2}, R3=${p.r3}${shapes}${ratio}, S1=${p.s1}, S2=${p.s2}, P=${p.step}, T=${p.turns}, ${mode}, Colors: ${p.color1}, ${p.color2}, ${p.color3}`;
+    const colors = p.stops.map(s => s[1]).join(", ");
+    const colorText = p.colorMode === "solid" ? `Color: ${p.stops[0][1]}`
+        : p.colorMode === "curve" ? `Colors along the curve: ${colors}`
+        : `Colors (gradient ${p.colorAngle}\u00b0): ${colors}`;
+    return `R1=${p.r1}, R2=${p.r2}, R3=${p.r3}${shapes}${ratio}, S1=${p.s1}, S2=${p.s2}, P=${p.step}, T=${p.turns}, ${mode}, ${colorText}`;
 }
 
 // Splits text into lines that fit the canvas width, breaking on spaces.

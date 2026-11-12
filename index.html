@@ -54,18 +54,18 @@
 
         <section class="card">
             <h2>Rings</h2>
-            <p class="lede">Three circles are chained: each one's centre sits at the end of the previous one's radius. The tip of the last one draws the curve. Speeds are relative to ring 1; colors can be any CSS colour.</p>
+            <p class="lede">Three circles are chained: each one's centre sits at the end of the previous one's radius. The tip of the last one draws the curve. Speeds are relative to ring 1.</p>
             <div class="ring" style="--ring:#ff3df0">
 <div class="ring-head"><span class="dot"></span>Ring 1</div>
-<div class="grid2"><div class="field"><label for="txtRadius1">Radius</label><input type="text" id="txtRadius1" value="200" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="selShape1">Shape</label><select id="selShape1"><option value="circle" selected>Circle</option><option value="square">Square</option><option value="ellipse">Ellipse</option></select></div><div class="field"><label for="txtColor1">Color</label><input type="text" id="txtColor1" value="magenta" autocomplete="off" spellcheck="false" ></div></div>
+<div class="grid2"><div class="field"><label for="txtRadius1">Radius</label><input type="text" id="txtRadius1" value="200" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="selShape1">Shape</label><select id="selShape1"><option value="circle" selected>Circle</option><option value="square">Square</option><option value="ellipse">Ellipse</option></select></div></div>
 </div>
             <div class="ring" style="--ring:#ffe14d">
 <div class="ring-head"><span class="dot"></span>Ring 2</div>
-<div class="grid2"><div class="field"><label for="txtRadius2">Radius</label><input type="text" id="txtRadius2" value="100" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="selShape2">Shape</label><select id="selShape2"><option value="circle" selected>Circle</option><option value="square">Square</option><option value="ellipse">Ellipse</option></select></div><div class="field"><label for="txtColor2">Color</label><input type="text" id="txtColor2" value="yellow" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="txtSpeed2">Speed</label><input type="text" id="txtSpeed2" value="500" autocomplete="off" spellcheck="false" ></div></div>
+<div class="grid2"><div class="field"><label for="txtRadius2">Radius</label><input type="text" id="txtRadius2" value="100" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="selShape2">Shape</label><select id="selShape2"><option value="circle" selected>Circle</option><option value="square">Square</option><option value="ellipse">Ellipse</option></select></div><div class="field"><label for="txtSpeed2">Speed</label><input type="text" id="txtSpeed2" value="500" autocomplete="off" spellcheck="false" ></div></div>
 </div>
             <div class="ring" style="--ring:#ff4d4d">
 <div class="ring-head"><span class="dot"></span>Ring 3</div>
-<div class="grid2"><div class="field"><label for="txtRadius3">Radius</label><input type="text" id="txtRadius3" value="20" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="selShape3">Shape</label><select id="selShape3"><option value="circle" selected>Circle</option><option value="square">Square</option><option value="ellipse">Ellipse</option></select></div><div class="field"><label for="txtColor3">Color</label><input type="text" id="txtColor3" value="red" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="txtSpeed3">Speed</label><input type="text" id="txtSpeed3" value="5" autocomplete="off" spellcheck="false" ></div></div>
+<div class="grid2"><div class="field"><label for="txtRadius3">Radius</label><input type="text" id="txtRadius3" value="20" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="selShape3">Shape</label><select id="selShape3"><option value="circle" selected>Circle</option><option value="square">Square</option><option value="ellipse">Ellipse</option></select></div><div class="field"><label for="txtSpeed3">Speed</label><input type="text" id="txtSpeed3" value="5" autocomplete="off" spellcheck="false" ></div></div>
 </div>
             <div class="grid2"><div class="field hidden" id="ratioField"><label for="txtRatio">Ellipse ratio</label><input type="text" id="txtRatio" value="0.5" autocomplete="off" spellcheck="false" ><small class="hint">Height / width, for ellipse rings</small></div></div>
             <label class="switch" for="chkFit"><span>Fit to canvas<small class="hint">Scale radii down so the curve fits</small></span><input type="checkbox" id="chkFit" checked></label>
@@ -86,6 +86,20 @@
             <h2>Style</h2>
             <div class="grid2"><div class="field"><label for="txtDotSize">Line / dot width</label><input type="text" id="txtDotSize" value="2" autocomplete="off" spellcheck="false"></div></div>
             <label class="switch" for="chkDots"><span>Use dots<small class="hint">Separate dots instead of a connected line</small></span><input type="checkbox" id="chkDots" checked></label>
+        </section>
+
+        <section class="card" id="colorCard">
+            <h2>Color</h2>
+            <input type="hidden" id="txtStops" value='[[0,"#ff3df0"],[0.5,"#ffe14d"],[1,"#ff4d4d"]]'>
+            <div class="field"><label for="selColorMode">Mode</label>
+                <select id="selColorMode"><option value="gradient">Gradient</option><option value="curve" selected>Along curve</option><option value="solid">Solid</option></select>
+                <small class="hint" id="colorModeHint"></small></div>
+            <div class="gbar-wrap" id="gradBarWrap"><div class="gbar" id="gradBar" title="Click to add a color stop"></div></div>
+            <div class="stop-edit" id="stopEdit">
+                <div class="color-wrap"><input type="color" id="stopPicker" aria-label="Pick the color of the selected stop"><input type="text" id="stopText" autocomplete="off" spellcheck="false" aria-label="Color of the selected stop (any CSS color)"></div>
+                <button type="button" class="btn" id="stopRemove" title="Remove the selected color stop">Remove</button>
+            </div>
+            <div class="field hidden" id="angleField"><label for="txtColorAngle">Gradient angle</label><input type="text" id="txtColorAngle" value="45" autocomplete="off" spellcheck="false"></div>
         </section>
 
         <section class="card">
@@ -123,6 +137,7 @@
     <script src="js/params.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/controls.js"></script>
+    <script src="js/colors.js"></script>
     <script src="js/gallery.js"></script>
     <script src="js/video.js"></script>
     <script src="js/canvas.js"></script>

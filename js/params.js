@@ -6,7 +6,7 @@ const PARAMS_VERSION = 1; // version of the saved / copied / shared params forma
 const LAST_PARAMS_KEY = "LastParams"; // the params of the last successful draw
 
 // Every form field: params key, element id, type, label (for messages) and numeric limits.
-// Type "color" is a CSS colour string; type "choice" is one of `options`.
+// Type "stops" is a colour gradient (see parseStops); type "choice" is one of `options`.
 // Numbers need `min` (>=) or `gt` (>).
 const SHAPES = ["circle", "square", "ellipse"];
 const FIELDS = [
@@ -22,14 +22,33 @@ const FIELDS = [
     { key: "s2", id: "txtSpeed3", type: "num", label: "Speed3" },
     { key: "step", id: "txtStep", type: "num", label: "Step", gt: 0 },
     { key: "turns", id: "txtTurns", type: "num", label: "Turns", gt: 0 },
-    { key: "color1", id: "txtColor1", type: "color", label: "Color1" },
-    { key: "color2", id: "txtColor2", type: "color", label: "Color2" },
-    { key: "color3", id: "txtColor3", type: "color", label: "Color3" },
+    { key: "stops", id: "txtStops", type: "stops", label: "Colors" },
+    { key: "colorMode", id: "selColorMode", type: "choice", options: COLOR_MODES },
+    { key: "colorAngle", id: "txtColorAngle", type: "num", label: "Gradient angle" },
     { key: "dotSize", id: "txtDotSize", type: "num", label: "Line/Dot Width", gt: 0 },
     { key: "putDots", id: "chkDots", type: "bool" },
     { key: "doAnimate", id: "chkAnimate", type: "bool" },
     { key: "pointsPerFrame", id: "txtPointsPerFrame", type: "num", label: "Speed (points/frame)", gt: 0 },
 ];
+
+// Colour stops: [[position 0..1, CSS colour], ...], 1 to MAX_STOPS of them, sorted by position.
+// Returns null if `a` is not valid.
+function normalizeStops(a) {
+    if (!Array.isArray(a) || !a.length || a.length > MAX_STOPS)
+        return null;
+    const out = [];
+    for (const s of a) {
+        if (!Array.isArray(s) || typeof s[1] !== "string" || !CSS.supports("color", s[1].trim()) ||
+            (typeof s[0] !== "number" && typeof s[0] !== "string") || s[0] === "" || !(+s[0] >= 0 && +s[0] <= 1))
+            return null;
+        out.push([+s[0], s[1].trim()]);
+    }
+    return out.sort((x, y) => x[0] - y[0]);
+}
+
+function parseStops(text) {
+    try { return normalizeStops(JSON.parse(text)); } catch (e) { return null; }
+}
 
 // Checks the form without changing any state. Highlights bad fields (unless `quiet`) and returns a list of messages.
 function validateInputs(quiet = false) {
@@ -52,8 +71,8 @@ function validateInputs(quiet = false) {
                 bad(f.id, `${f.label} must be ${f.min} or more`);
             else if (f.gt !== undefined && v <= f.gt)
                 bad(f.id, `${f.label} must be greater than ${f.gt}`);
-        } else if (f.type === "color" && !CSS.supports("color", raw.trim())) {
-            bad(f.id, `"${raw.trim()}" is not a valid colour`);
+        } else if (f.type === "stops" && !parseStops(raw)) {
+            bad(f.id, "The colors are not valid");
         }
     }
 
@@ -90,8 +109,8 @@ function applyParams(p) {
         const v = src[f.key];
         if (f.type === "num" && (typeof v === "number" || typeof v === "string") && v !== "" && Number.isFinite(+v))
             result[f.key] = +v;
-        else if (f.type === "color" && typeof v === "string" && v !== "")
-            result[f.key] = v;
+        else if (f.type === "stops" && normalizeStops(v))
+            result[f.key] = normalizeStops(v);
         else if (f.type === "choice" && f.options.includes(v))
             result[f.key] = v;
         else if (f.type === "bool" && typeof v === "boolean")
@@ -174,7 +193,8 @@ function readInputs() {
     const p = {};
     for (const f of FIELDS) {
         const el = document.getElementById(f.id);
-        p[f.key] = f.type === "num" ? +el.value : f.type === "bool" ? el.checked : el.value;
+        p[f.key] = f.type === "num" ? +el.value : f.type === "bool" ? el.checked
+            : f.type === "stops" ? parseStops(el.value) || [] : el.value;
     }
     return p;
 }
@@ -184,8 +204,10 @@ function writeInputs(p) {
         const el = document.getElementById(f.id);
         if (f.type === "bool")
             el.checked = p[f.key];
+        else if (f.type === "stops")
+            el.value = JSON.stringify(p[f.key]);
         else
             el.value = p[f.key];
     }
-    sync(); // refresh sliders, colour pickers and shape buttons (js/controls.js)
+    sync(); // refresh sliders, the colour editor and shape buttons (js/controls.js)
 }

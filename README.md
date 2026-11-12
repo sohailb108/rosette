@@ -45,7 +45,8 @@ the first time the gallery is opened and cached afterwards.
 | Speed2, Speed3 | Rotation speed of circles 2 and 3 relative to circle 1. |
 | Step | Angle increment in radians per point. A warning appears when Step × fastest speed is over 0.5 (the picture becomes a sampling pattern). |
 | Turns | Full rotations of circle 1. **Auto** sets it to the number after which the curve closes. |
-| Color1-3 | Gradient colours (any CSS colour) across the canvas diagonal. |
+| Color: Mode | **Gradient** (laid over the canvas at the chosen angle), **Along curve** (the color follows the curve from its first point to its last) or **Solid**. |
+| Color stops | Click the gradient bar to add a stop (up to 8), drag a stop to move it, drag it away from the bar or press Delete to remove it. The selected stop's color can be any CSS color. |
 | Line/Dot Width | Line thickness or dot diameter. |
 | Use Dots | Draw separate dots instead of a connected line. |
 | Animate | Animate the drawing. |
@@ -56,7 +57,7 @@ the first time the gallery is opened and cached afterwards.
 Paste with the **Paste** button:
 
 ```
-{"version":1,"r1":230,"r2":115,"r3":25,"shape1":"circle","shape2":"circle","shape3":"circle","ratio":0.5,"fit":true,"s1":7.01,"s2":3.03,"step":0.005,"turns":200,"color1":"magenta","color2":"yellow","color3":"red","dotSize":2,"putDots":true,"doAnimate":true,"pointsPerFrame":20}
+{"version":1,"r1":230,"r2":115,"r3":25,"shape1":"circle","shape2":"circle","shape3":"circle","ratio":0.5,"fit":true,"s1":7.01,"s2":3.03,"step":0.005,"turns":200,"stops":[[0,"#ff3df0"],[0.5,"#ffe14d"],[1,"#ff4d4d"]],"colorMode":"curve","colorAngle":45,"dotSize":2,"putDots":true,"doAnimate":true,"pointsPerFrame":20}
 ```
 
 ## Files
@@ -67,7 +68,8 @@ Paste with the **Paste** button:
 - `js/ui.js` – buttons, messages, progress bar, keyboard handling
 - `js/preview.js` – the live preview layer
 - `js/gallery.js` – the gallery sheet: presets, saved curves and their cached thumbnails
-- `js/controls.js` – sliders, colour pickers, shape buttons and the export menu (mirror the plain inputs)
+- `js/controls.js` – sliders, shape and mode buttons and the export menu (mirror the plain inputs)
+- `js/colors.js` – the Color card: gradient bar with draggable color stops
 - `js/video.js` – video recording session
 - `js/canvas.js` – canvas size, caption strip, saving the image
 - `js/render.js` – `draw()`, chunked drawing, Pause / Stop

@@ -8,41 +8,41 @@
 
 const GALLERY_KEY = "Gallery";              // [{ id, name, time, params, thumb }]
 const PRESET_THUMBS_KEY = "GalleryPresetThumbs"; // { version, thumbs: { presetId: dataURL } }
-const THUMB_VERSION = 2;  // bump when thumbnail drawing changes, to drop cached preset thumbnails
+const THUMB_VERSION = 3;  // bump when thumbnail drawing changes, to drop cached preset thumbnails
 const THUMB_SIZE = 192;   // pixels (shown at about half that, so it is sharp on HiDPI screens)
 const THUMB_MAX_POINTS = 60000;
 const GALLERY_MAX_ITEMS = 60;
 const BLANK_IMG = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
-const P = (name, o) => ({
+const P = (name, { colors = ["#ff3df0", "#ffe14d", "#ff4d4d"], ...o }) => ({
     id: name.toLowerCase().replace(/\W+/g, "-"), name,
     params: {
         version: PARAMS_VERSION, shape1: "circle", shape2: "circle", shape3: "circle", ratio: 0.5, fit: true,
         step: 0.002, dotSize: 1.5, putDots: false, doAnimate: true, pointsPerFrame: 60,
-        color1: "magenta", color2: "yellow", color3: "red", ...o,
+        colorMode: "curve", colorAngle: 45, stops: colors.map((c, i) => [i / (colors.length - 1), c]), ...o,
     },
 });
 const PRESETS = [
     P("Lace", { r1: 230, r2: 115, r3: 25, s1: 7.01, s2: 3.03, step: 0.005, turns: 100, dotSize: 2, putDots: true, pointsPerFrame: 400 }),
-    P("Star flower", { r1: 200, r2: 90, r3: 40, s1: 6, s2: -9, turns: 1, color1: "#38bdf8", color2: "#a78bfa", color3: "#f472b6" }),
-    P("Fine web", { r1: 200, r2: 70, r3: 30, s1: 17, s2: -23, step: 0.001, turns: 1, dotSize: 1, color1: "#34d399", color2: "#22d3ee", color3: "#818cf8" }),
-    P("Rosette", { r1: 180, r2: 120, r3: 0, s1: 5, s2: 1, turns: 1, dotSize: 2, color1: "#fbbf24", color2: "#f87171", color3: "#c084fc" }),
-    P("Square dance", { r1: 190, r2: 80, r3: 30, s1: 4, s2: -7, shape1: "square", shape2: "circle", shape3: "circle", turns: 1, color1: "#f472b6", color2: "#fb923c", color3: "#facc15" }),
-    P("Ellipse bloom", { r1: 200, r2: 100, r3: 40, s1: 3, s2: 8, shape1: "ellipse", shape2: "ellipse", shape3: "circle", ratio: 0.4, turns: 1, color1: "#60a5fa", color2: "#e879f9", color3: "#fb7185" }),
-    P("Tight knot", { r1: 160, r2: 140, r3: 60, s1: 11, s2: -4, step: 0.001, turns: 1, dotSize: 1, color1: "#ffffff", color2: "#7dd3fc", color3: "#6366f1" }),
-    P("Cogwheel", { r1: 210, r2: 50, r3: 25, s1: 12, s2: 24, turns: 1, color1: "#a3e635", color2: "#2dd4bf", color3: "#38bdf8" }),
-    P("Trefoil", { r1: 220, r2: 60, r3: 0, s1: 3, s2: 1, turns: 1, dotSize: 2.5, color1: "#f472b6", color2: "#c084fc", color3: "#60a5fa" }),
-    P("Orbit", { r1: 150, r2: 100, r3: 50, s1: -2, s2: 5, turns: 1, dotSize: 2, color1: "#fde047", color2: "#fb923c", color3: "#ef4444" }),
-    P("Snowflake", { r1: 200, r2: 70, r3: 35, s1: 6, s2: 12, turns: 1, dotSize: 1.5, color1: "#e0f2fe", color2: "#7dd3fc", color3: "#38bdf8" }),
-    P("Pretzel", { r1: 170, r2: 110, r3: 55, s1: 2, s2: -3, turns: 1, dotSize: 3, color1: "#fdba74", color2: "#f472b6", color3: "#a78bfa" }),
-    P("Moiré", { r1: 200, r2: 90, r3: 30, s1: 29, s2: -31, step: 0.0015, turns: 1, dotSize: 1, color1: "#2dd4bf", color2: "#ffffff", color3: "#f472b6" }),
-    P("Square bloom", { r1: 170, r2: 100, r3: 40, s1: 5, s2: -3, shape1: "square", shape2: "square", shape3: "circle", turns: 1, color1: "#4ade80", color2: "#22d3ee", color3: "#818cf8" }),
-    P("Diamond ring", { r1: 190, r2: 90, r3: 0, s1: 7, s2: 1, shape1: "square", shape2: "circle", shape3: "circle", turns: 1, dotSize: 2, color1: "#fbbf24", color2: "#fb7185", color3: "#e879f9" }),
-    P("Egg", { r1: 200, r2: 80, r3: 40, s1: 4, s2: 9, shape1: "ellipse", shape2: "circle", shape3: "ellipse", ratio: 0.6, turns: 1, color1: "#f9a8d4", color2: "#fde68a", color3: "#86efac" }),
-    P("Flat spiral", { r1: 210, r2: 110, r3: 30, s1: 13, s2: 2, shape1: "ellipse", shape2: "ellipse", shape3: "ellipse", ratio: 0.3, step: 0.002, turns: 1, color1: "#38bdf8", color2: "#34d399", color3: "#fde047" }),
-    P("Crown", { r1: 180, r2: 80, r3: 50, s1: 8, s2: -16, turns: 1, dotSize: 2, color1: "#facc15", color2: "#f97316", color3: "#dc2626" }),
-    P("Dream", { r1: 220, r2: 100, r3: 20, s1: 9.5, s2: 4.5, turns: 2, step: 0.002, dotSize: 1, color1: "#818cf8", color2: "#f0abfc", color3: "#67e8f9" }),
-    P("Spiderweb", { r1: 200, r2: 120, r3: 40, s1: 19, s2: -21, step: 0.001, turns: 1, dotSize: 1, color1: "#d1d5db", color2: "#9ca3af", color3: "#ffffff" }),
+    P("Star flower", { r1: 200, r2: 90, r3: 40, s1: 6, s2: -9, turns: 1, colors: ["#38bdf8", "#a78bfa", "#f472b6"] }),
+    P("Fine web", { r1: 200, r2: 70, r3: 30, s1: 17, s2: -23, step: 0.001, turns: 1, dotSize: 1, colors: ["#34d399", "#22d3ee", "#818cf8"] }),
+    P("Rosette", { r1: 180, r2: 120, r3: 0, s1: 5, s2: 1, turns: 1, dotSize: 2, colors: ["#fbbf24", "#f87171", "#c084fc"] }),
+    P("Square dance", { r1: 190, r2: 80, r3: 30, s1: 4, s2: -7, shape1: "square", shape2: "circle", shape3: "circle", turns: 1, colors: ["#f472b6", "#fb923c", "#facc15"] }),
+    P("Ellipse bloom", { r1: 200, r2: 100, r3: 40, s1: 3, s2: 8, shape1: "ellipse", shape2: "ellipse", shape3: "circle", ratio: 0.4, turns: 1, colors: ["#60a5fa", "#e879f9", "#fb7185"] }),
+    P("Tight knot", { r1: 160, r2: 140, r3: 60, s1: 11, s2: -4, step: 0.001, turns: 1, dotSize: 1, colors: ["#ffffff", "#7dd3fc", "#6366f1"] }),
+    P("Cogwheel", { r1: 210, r2: 50, r3: 25, s1: 12, s2: 24, turns: 1, colors: ["#a3e635", "#2dd4bf", "#38bdf8"] }),
+    P("Trefoil", { r1: 220, r2: 60, r3: 0, s1: 3, s2: 1, turns: 1, dotSize: 2.5, colors: ["#f472b6", "#c084fc", "#60a5fa"] }),
+    P("Orbit", { r1: 150, r2: 100, r3: 50, s1: -2, s2: 5, turns: 1, dotSize: 2, colors: ["#fde047", "#fb923c", "#ef4444"] }),
+    P("Snowflake", { r1: 200, r2: 70, r3: 35, s1: 6, s2: 12, turns: 1, dotSize: 1.5, colors: ["#e0f2fe", "#7dd3fc", "#38bdf8"] }),
+    P("Pretzel", { r1: 170, r2: 110, r3: 55, s1: 2, s2: -3, turns: 1, dotSize: 3, colors: ["#fdba74", "#f472b6", "#a78bfa"] }),
+    P("Moiré", { r1: 200, r2: 90, r3: 30, s1: 29, s2: -31, step: 0.0015, turns: 1, dotSize: 1, colors: ["#2dd4bf", "#ffffff", "#f472b6"] }),
+    P("Square bloom", { r1: 170, r2: 100, r3: 40, s1: 5, s2: -3, shape1: "square", shape2: "square", shape3: "circle", turns: 1, colors: ["#4ade80", "#22d3ee", "#818cf8"] }),
+    P("Diamond ring", { r1: 190, r2: 90, r3: 0, s1: 7, s2: 1, shape1: "square", shape2: "circle", shape3: "circle", turns: 1, dotSize: 2, colors: ["#fbbf24", "#fb7185", "#e879f9"] }),
+    P("Egg", { r1: 200, r2: 80, r3: 40, s1: 4, s2: 9, shape1: "ellipse", shape2: "circle", shape3: "ellipse", ratio: 0.6, turns: 1, colors: ["#f9a8d4", "#fde68a", "#86efac"] }),
+    P("Flat spiral", { r1: 210, r2: 110, r3: 30, s1: 13, s2: 2, shape1: "ellipse", shape2: "ellipse", shape3: "ellipse", ratio: 0.3, step: 0.002, turns: 1, colors: ["#38bdf8", "#34d399", "#fde047"] }),
+    P("Crown", { r1: 180, r2: 80, r3: 50, s1: 8, s2: -16, turns: 1, dotSize: 2, colors: ["#facc15", "#f97316", "#dc2626"] }),
+    P("Dream", { r1: 220, r2: 100, r3: 20, s1: 9.5, s2: 4.5, turns: 2, step: 0.002, dotSize: 1, colors: ["#818cf8", "#f0abfc", "#67e8f9"] }),
+    P("Spiderweb", { r1: 200, r2: 120, r3: 40, s1: 19, s2: -21, step: 0.001, turns: 1, dotSize: 1, colors: ["#d1d5db", "#9ca3af", "#ffffff"] }),
 ];
 
 function loadJson(key, fallback) {

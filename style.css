@@ -337,3 +337,19 @@ dialog#gallery::backdrop { background: rgba(5, 5, 10, .7); backdrop-filter: blur
 .gcard-delete:hover { background: var(--danger); border-color: var(--danger); }
 @keyframes pulse { 50% { opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { .gcard-open img.pending { animation: none; } .gcard-open { transition: none; } }
+
+/* ---------- colour editor (js/colors.js) ---------- */
+.gbar-wrap { position: relative; margin: 14px 10px 12px; }
+.gbar { height: 26px; border-radius: 7px; border: 1px solid var(--border); cursor: copy; touch-action: none; }
+.stop {
+    position: absolute; top: 50%; width: 20px; height: 20px; padding: 0;
+    transform: translate(-50%, -50%);
+    border-radius: 50%; border: 2px solid #fff; background: var(--c);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .5);
+    cursor: grab; touch-action: none;
+}
+.stop:active { cursor: grabbing; }
+.stop[aria-pressed=true] { z-index: 1; border-color: var(--accent-hover); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent-hover); }
+.stop.removing { opacity: .35; }
+.stop-edit { display: flex; gap: 8px; margin-bottom: 10px; }
+.stop-edit .color-wrap { flex: 1; min-width: 0; }

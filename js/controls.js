@@ -1,12 +1,11 @@
 "use strict";
 
-// Enhances the plain form fields: sliders next to some numbers, colour pickers next to the
-// colour fields, icon buttons for the shapes, the export menu. The original inputs stay the
-// source of truth (params.js reads them), so everything here only mirrors their values.
+// Enhances the plain form fields: sliders next to some numbers, icon buttons for the shapes and
+// the colour mode, the export menu. The original inputs stay the source of truth (params.js reads them), so everything here only mirrors their values.
 
 const SLIDER_LIMITS = {
     txtRadius1: [0, 400, 1], txtRadius2: [0, 400, 1], txtRadius3: [0, 400, 1],
-    txtRatio: [0.1, 3, 0.05], txtDotSize: [1, 10, 1], txtPointsPerFrame: [1, 200, 1],
+    txtRatio: [0.1, 3, 0.05], txtColorAngle: [0, 360, 5], txtDotSize: [1, 10, 1], txtPointsPerFrame: [1, 200, 1],
 };
 const SHAPE_ICONS = {
     circle: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>',
@@ -49,21 +48,6 @@ function addSlider(id, [min, max, step]) {
     syncers.push(() => { slider.value = input.value; });
 }
 
-function addColorPicker(id) {
-    const input = document.getElementById(id);
-    const wrap = document.createElement("div");
-    wrap.className = "color-wrap";
-    const picker = document.createElement("input");
-    picker.type = "color";
-    picker.setAttribute("aria-label", input.labels[0].textContent + " picker");
-    input.before(wrap);
-    wrap.append(picker, input);
-    const update = () => { const hex = toHex(input.value); if (hex) picker.value = hex; };
-    picker.addEventListener("input", () => { input.value = picker.value; notifyInput(input); });
-    input.addEventListener("input", update);
-    syncers.push(update);
-}
-
 function addShapeButtons(id) {
     const select = document.getElementById(id);
     const group = document.createElement("div");
@@ -101,7 +85,8 @@ function sync() {
 }
 
 for (const id in SLIDER_LIMITS) addSlider(id, SLIDER_LIMITS[id]);
-for (const n of [1, 2, 3]) { addColorPicker("txtColor" + n); addShapeButtons("selShape" + n); }
+for (const n of [1, 2, 3]) addShapeButtons("selShape" + n);
+addShapeButtons("selColorMode");
 sync();
 
 // Export menu: a <details> that closes after a choice or a click elsewhere.
