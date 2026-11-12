@@ -52,6 +52,7 @@
 
     <aside class="panel" aria-label="Parameters">
 
+        <div class="col">
         <section class="card">
             <h2>Rings</h2>
             <p class="lede">Three circles are chained: each one's centre sits at the end of the previous one's radius. The tip of the last one draws the curve. Speeds are relative to ring 1.</p>
@@ -82,12 +83,9 @@
             <label class="switch" for="chkPreview"><span>Live preview<small class="hint">Show the curve while you change a value, without drawing it</small></span><input type="checkbox" id="chkPreview" checked></label>
         </section>
 
-        <section class="card">
-            <h2>Style</h2>
-            <div class="grid2"><div class="field"><label for="txtDotSize">Line / dot width</label><input type="text" id="txtDotSize" value="2" autocomplete="off" spellcheck="false"></div></div>
-            <label class="switch" for="chkDots"><span>Use dots<small class="hint">Separate dots instead of a connected line</small></span><input type="checkbox" id="chkDots" checked></label>
-        </section>
+        </div>
 
+        <div class="col">
         <section class="card" id="colorCard">
             <h2>Color</h2>
             <input type="hidden" id="txtStops" value='[[0,"#ff3df0"],[0.5,"#ffe14d"],[1,"#ff4d4d"]]'>
@@ -110,10 +108,17 @@
         </section>
 
         <section class="card">
+            <h2>Style</h2>
+            <div class="grid2"><div class="field"><label for="txtDotSize">Line / dot width</label><input type="text" id="txtDotSize" value="2" autocomplete="off" spellcheck="false"></div></div>
+            <label class="switch" for="chkDots"><span>Use dots<small class="hint">Separate dots instead of a connected line</small></span><input type="checkbox" id="chkDots" checked></label>
+        </section>
+
+        <section class="card">
             <h2>Animation</h2>
             <label class="switch" for="chkAnimate"><span>Animate<small class="hint">Pause or stop it while it runs</small></span><input type="checkbox" id="chkAnimate" checked></label>
             <div class="grid2"><div class="field"><label for="txtPointsPerFrame">Points per frame</label><input type="text" id="txtPointsPerFrame" value="20" autocomplete="off" spellcheck="false" ></div></div>
         </section>
+        </div>
 
     </aside>
 
