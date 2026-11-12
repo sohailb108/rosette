@@ -188,13 +188,20 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
 - **Fix:** show a hint or warning when `step * max(s1, s2) > ~0.5`. Optionally add a "Smooth" mode that sets `step = 0.02 / max(1, s1, s2)`.
 - **Report (done):** `draw()` now shows a warning when `step * max(1, |s1|, |s2|) > 0.5` (constant `MAX_SMOOTH_ANGLE`), naming the actual angle per point and the largest Step that would be smooth. It is a hint only; drawing still proceeds, so the default "cool" look is kept. It is combined with the existing clipping warning. I did not add the optional "Smooth" mode.
 
-### F4. Parameter-handling nice-to-haves
+### F4. ✅ DONE (partly) – Parameter-handling nice-to-haves
 - Colour gradient is fixed to the canvas diagonal, not to the curve. Optionally colour by progress (hue from `a / total`). Use `<input type="color">` for colours, or at least validate them.
 - Offer auto "Turns" for closed curves: if `s1` and `s2` are rational, compute the LCM period.
 - Drawing a large static curve blocks the UI thread. Draw in chunks with `requestAnimationFrame`, or use `OffscreenCanvas` and a worker.
 - Persist the last-used params automatically; support multiple named presets; encode params in the URL hash for sharing.
 - `window.scrollTo(0, 0)` on every draw (`main.js:70`) is jarring on mobile when the buttons are below the canvas. Only scroll when the canvas is off-screen.
 - `JSON.stringify(params)` from the clipboard is not versioned. Add a `version` field to handle future format changes.
+- **Report (done):**
+  - *Auto turns:* an "Auto" button next to Turns sets it to the number of turns after which the curve closes. Speeds are read as exact decimals (up to 6 decimals), so 7.01 / 3.03 gives 100 turns and 0.5 / 0.25 gives 4; it refuses if that would exceed the point limit.
+  - *Large static curves:* static drawing now runs in ~12 ms chunks per animation frame, like the animated mode, so the page stays responsive. Stop, Pause and the progress bar work for it too, and Save Image is enabled when it finishes. Both modes share one `drawCurve()`.
+  - *Persistence:* the params of each draw are stored as "last used" and restored on the next visit. A "Copy share link" button copies a URL with the params in the hash (`#p=...`), which is applied when the page opens (it wins over "last used").
+  - *Scrolling:* the page only scrolls to the top on a draw if the canvas is scrolled partly out of view.
+  - *Versioning:* saved / copied / shared params now carry `"version": 1`; params from a newer version are rejected with a clear message. Older params without a version still load.
+  - *Not done:* colouring by progress, `<input type="color">` (colours are already validated, since A9), multiple named presets, and an OffscreenCanvas worker (chunking solves the blocking; a worker is not needed for that).
 
 ### F5. Project hygiene
 - No `.gitignore`, and `README.md` has only the sample params. Add a description, usage, a screenshot, and an explanation of each parameter.

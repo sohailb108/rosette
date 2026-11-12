@@ -2,6 +2,8 @@
 
 const MAX_POINTS = 5000000; // cap on points per drawing
 const TWO_PI = 2 * Math.PI;
+const PARAMS_VERSION = 1; // version of the saved / copied / shared params format
+const LAST_PARAMS_KEY = "LastParams"; // the params of the last successful draw
 const MAX_SMOOTH_ANGLE = 0.5; // largest angle between samples that still follows the curve
 
 // Every form field: params key, element id, type, label (for messages) and numeric limits.
@@ -142,6 +144,7 @@ if (recorder.isSupported()) {
     videoBtn.hidden = true;
 }
 
+restoreParams();
 draw(true);
 
 //-----------------------------------------------------------------------------
@@ -268,7 +271,10 @@ function draw(doClear) {
         return;
     }
 
-    window.scrollTo(0, 0);
+    // Bring the canvas into view only if it is (partly) off-screen.
+    const r = canvas.getBoundingClientRect();
+    if (r.top < 0)
+        window.scrollTo(0, 0);
 
     // `curve` is a snapshot of everything the drawing needs, so editing the form
     // (or saving params) while an animation runs can't change it half way.
@@ -311,15 +317,12 @@ function draw(doClear) {
     if (notes.length)
         showMessage(notes.join(" "), "warning");
 
-    if (curve.doAnimate) {
-        imageBtn.disabled = true;
+    try { localStorage.setItem(LAST_PARAMS_KEY, JSON.stringify(getParams())); } catch (e) { /* storage unavailable */ }
+
+    imageBtn.disabled = true; // the canvas is incomplete until the drawing finishes
+    if (curve.doAnimate)
         videoBtn.disabled = true;
-        drawAnimated(curve);
-    }
-    else {
-        drawStatic(curve);
-        setProgress(1);
-    }
+    drawCurve(curve);
 }
 
 // Number of steps in a drawing. Both modes draw points i = 0..pointCount (inclusive).
@@ -373,33 +376,18 @@ function plot(x, y, size) {
     ctx.fill();
 }
 
-function drawStatic(p) {
+// Draws the curve in chunks over several animation frames, so the page stays responsive.
+// Animated: `pointsPerFrame` points per frame (fractions accumulate), recorded to the video.
+// Static: as many points as fit in ~12 ms per frame, not recorded.
+function drawCurve(p) {
     const n = pointCount(p);
-    const start = pointAt(p, 0);
-
-    if (!p.putDots) {
-        ctx.beginPath();
-        ctx.moveTo(start.x, start.y);
-    }
-    for (let i = 0; i <= n; i++) {
-        const { x, y } = pointAt(p, i);
-        if (p.putDots)
-            plot(x, y, p.dotSize);
-        else
-            ctx.lineTo(x, y);
-    }
-    if (!p.putDots)
-        ctx.stroke();
-}
-
-// Draws `pointsPerFrame` points per animation frame (fractions accumulate).
-function drawAnimated(p) {
-    const n = pointCount(p);
+    const animate = p.doAnimate;
     let i = 0;
     let budget = 0;
     let last = pointAt(p, 0);
 
-    beginVideo();
+    if (animate)
+        beginVideo();
 
     const animation = { raf: 0, paused: false, finished: false, frame: null };
     currentAnimation = animation;
@@ -413,7 +401,7 @@ function drawAnimated(p) {
             captureFrame();
             if (tailStart === null)
                 tailStart = now;
-            if (now - tailStart < 1000) {
+            if (animate && now - tailStart < 1000) {
                 animation.raf = requestAnimationFrame(frame);
                 return;
             }
@@ -423,20 +411,22 @@ function drawAnimated(p) {
             return;
         }
 
-        budget += p.pointsPerFrame;
-        let count = Math.floor(budget);
-        budget -= count;
-
         if (!p.putDots) {
             ctx.beginPath();
             ctx.moveTo(last.x, last.y);
         }
-        for (; count > 0 && i <= n; count--, i++) {
-            last = pointAt(p, i);
-            if (p.putDots)
-                plot(last.x, last.y, p.dotSize);
-            else
-                ctx.lineTo(last.x, last.y);
+        if (animate) {
+            budget += p.pointsPerFrame;
+            let count = Math.floor(budget);
+            budget -= count;
+            for (; count > 0 && i <= n; count--, i++)
+                last = addPoint(p, i);
+        } else {
+            const t0 = performance.now();
+            while (i <= n && (i & 255 || performance.now() - t0 < 12)) {
+                last = addPoint(p, i);
+                i++;
+            }
         }
         if (!p.putDots)
             ctx.stroke();
@@ -452,6 +442,16 @@ function drawAnimated(p) {
     };
     animation.frame = frame;
     animation.raf = requestAnimationFrame(frame);
+}
+
+// Adds point i to the current path (line mode) or paints it (dot mode); returns its position.
+function addPoint(p, i) {
+    const pt = pointAt(p, i);
+    if (p.putDots)
+        plot(pt.x, pt.y, p.dotSize);
+    else
+        ctx.lineTo(pt.x, pt.y);
+    return pt;
 }
 
 function saveVideo() {
@@ -564,7 +564,7 @@ function showMessage(text, type) {
 
 // The current form contents as a params object (the same format that is saved and copied).
 function getParams() {
-    return readInputs();
+    return { version: PARAMS_VERSION, ...readInputs() };
 }
 
 // Applies the keys that are present and valid; missing/invalid keys keep their current value.
@@ -572,6 +572,8 @@ function applyParams(p) {
     if (!p || typeof p !== "object")
         throw new Error("not an object");
 
+    if (typeof p.version === "number" && p.version > PARAMS_VERSION)
+        throw new Error("they were made by a newer version of this app");
     const src = { ...p };
     // Older formats: `useDots`, `animate`, and `pause` (a timer interval in ms).
     if (src.putDots === undefined) src.putDots = src.useDots;
@@ -595,6 +597,46 @@ function applyParams(p) {
             result[f.key] = v;
     }
     writeInputs(result);
+}
+
+// Start with the params from the URL (a shared link), else those of the last draw.
+function restoreParams() {
+    try {
+        const m = /^#p=(.+)$/.exec(location.hash);
+        if (m)
+            return applyParams(JSON.parse(decodeURIComponent(m[1])));
+        const last = localStorage.getItem(LAST_PARAMS_KEY);
+        if (last)
+            applyParams(JSON.parse(last));
+    } catch (e) {
+        showMessage("Could not restore parameters: " + e.message, "warning");
+    }
+}
+
+// Copies a link that opens the app with the current params.
+function shareLink() {
+    const url = location.origin + location.pathname + location.search + "#p=" + encodeURIComponent(JSON.stringify(getParams()));
+    navigator.clipboard.writeText(url)
+        .then(() => showMessage("Link copied.", "success"))
+        .catch(e => showMessage("Could not copy to clipboard: " + e.message, "danger"));
+}
+
+// Sets Turns to the number of turns after which the curve closes. Speeds are read as
+// decimals (e.g. 7.01 = 701/100); the curve repeats after T turns when T * speed is a whole
+// number for both speeds, and the smallest such T is D / gcd(D, a1, a2) for D = 10^decimals.
+function autoTurns() {
+    const speeds = ["txtSpeed2", "txtSpeed3"].map(id => document.getElementById(id).value.trim());
+    const decimals = Math.max(...speeds.map(t => (t.split(".")[1] || "").length));
+    if (speeds.some(t => !/^[+-]?\d+(\.\d+)?$/.test(t)) || decimals > 6)
+        return showMessage("Speed2 and Speed3 must be plain decimal numbers with at most 6 decimals to find the closing turns.", "warning");
+    const D = 10 ** decimals;
+    const gcd = (a, b) => b ? gcd(b, a % b) : a;
+    const g = speeds.map(t => Math.abs(Math.round(+t * D))).reduce(gcd, D);
+    const turns = D / g;
+    if (pointCount({ ...readInputs(), turns }) > MAX_POINTS)
+        return showMessage(`The curve closes after ${turns.toLocaleString()} turns, which is too many points at this Step.`, "warning");
+    document.getElementById("txtTurns").value = turns;
+    showMessage(`Turns set to ${turns.toLocaleString()}: the curve closes after that many turns.`, "success");
 }
 
 function loadParams() {
