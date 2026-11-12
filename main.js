@@ -2,6 +2,7 @@
 
 const MAX_POINTS = 5000000; // cap on points per drawing
 const TWO_PI = 2 * Math.PI;
+const MAX_SMOOTH_ANGLE = 0.5; // largest angle between samples that still follows the curve
 
 // Every form field: params key, element id, type, label (for messages) and numeric limits.
 // Type "color" is a CSS colour string; type "choice" is one of `options`.
@@ -16,12 +17,12 @@ const FIELDS = [
     { key: "shape3", id: "selShape3", type: "choice", options: SHAPES },
     { key: "ratio", id: "txtRatio", type: "num", label: "Ellipse ratio", gt: 0 },
     { key: "fit", id: "chkFit", type: "bool" },
-    { key: "s1", id: "txtSpeed1", type: "num", label: "Speed2" },
-    { key: "s2", id: "txtSpeed2", type: "num", label: "Speed3" },
+    { key: "s1", id: "txtSpeed2", type: "num", label: "Speed2" },
+    { key: "s2", id: "txtSpeed3", type: "num", label: "Speed3" },
     { key: "step", id: "txtStep", type: "num", label: "Step", gt: 0 },
     { key: "turns", id: "txtTurns", type: "num", label: "Turns", gt: 0 },
     { key: "color1", id: "txtColor1", type: "color", label: "Color1" },
-    { key: "color2", id: "color2", type: "color", label: "Color2" },
+    { key: "color2", id: "txtColor2", type: "color", label: "Color2" },
     { key: "color3", id: "txtColor3", type: "color", label: "Color3" },
     { key: "dotSize", id: "txtDotSize", type: "num", label: "Line/Dot Width", gt: 0 },
     { key: "putDots", id: "chkDots", type: "bool" },
@@ -31,6 +32,10 @@ const FIELDS = [
 
 const videoBtn = document.getElementById("saveVideo");
 const imageBtn = document.getElementById("saveImage");
+const pauseBtn = document.getElementById("pauseBtn");
+const stopBtn = document.getElementById("stopBtn");
+const progressEl = document.getElementById("progress");
+const progressBar = document.getElementById("progressBar");
 
 // The canvas is a square drawing area plus a strip below it for the parameter captions,
 // so the captions are part of saved images and videos and the curve never covers them.
@@ -141,6 +146,7 @@ draw(true);
 
 //-----------------------------------------------------------------------------
 
+// Cancels a running (or paused) animation; what has been drawn so far stays on the canvas.
 function stopAnimation() {
     if (!currentAnimation)
         return;
@@ -149,6 +155,40 @@ function stopAnimation() {
 
     pauseVideo();
     imageBtn.disabled = false;
+    updateAnimationControls();
+}
+
+// Pause / Resume button. Pausing also pauses the video, and the image can be saved meanwhile.
+function togglePause() {
+    const a = currentAnimation;
+    if (!a || a.finished)
+        return;
+    if (a.paused) {
+        a.paused = false;
+        beginVideo();
+        imageBtn.disabled = true;
+        videoBtn.disabled = true;
+        a.raf = requestAnimationFrame(a.frame);
+    } else {
+        a.paused = true;
+        cancelAnimationFrame(a.raf);
+        pauseVideo();
+        imageBtn.disabled = false;
+    }
+    updateAnimationControls();
+}
+
+function updateAnimationControls() {
+    const a = currentAnimation;
+    pauseBtn.disabled = !a || a.finished;
+    pauseBtn.textContent = a && a.paused ? "Resume" : "Pause";
+    stopBtn.disabled = !a;
+}
+
+function setProgress(fraction) {
+    const pct = Math.round(Math.min(1, Math.max(0, fraction)) * 100);
+    progressBar.style.width = pct + "%";
+    progressEl.setAttribute("aria-valuenow", pct);
 }
 
 // Video session: started by the first animated draw after "Draw New", paused when an
@@ -235,6 +275,8 @@ function draw(doClear) {
     const curve = { ...readInputs(), scale: 1 };
     curve.rings = ringsOf(curve);
 
+    const notes = []; // shown together after the checks below
+
     // Scale the radii down if they don't fit, or warn that the drawing will be clipped.
     const total = curve.rings.reduce((sum, ring) => sum + ringExtent(ring, curve.ratio), 0);
     const maxTotal = Math.min(cw, plotH) / 2 - curve.dotSize;
@@ -242,8 +284,14 @@ function draw(doClear) {
         if (curve.fit)
             curve.scale = maxTotal / total;
         else
-            showMessage(`The combined size of the three circles (${Math.round(total)}) is larger than the canvas allows (${Math.floor(maxTotal)}), so the drawing will be clipped. Enable "Fit to canvas" to scale it down.`, "warning");
+            notes.push(`The combined size of the three circles (${Math.round(total)}) is larger than the canvas allows (${Math.floor(maxTotal)}), so the drawing will be clipped. Enable "Fit to canvas" to scale it down.`);
     }
+
+    // Sampling check: if a ring turns far more than ~0.5 rad between two samples, the
+    // points no longer follow the curve and the picture is a moiré (aliasing) pattern.
+    const fastest = Math.max(1, Math.abs(curve.s1), Math.abs(curve.s2));
+    if (curve.step * fastest > MAX_SMOOTH_ANGLE)
+        notes.push(`Step \u00d7 fastest speed is ${+(curve.step * fastest).toPrecision(3)} rad per point (over ${MAX_SMOOTH_ANGLE}), so this will look like a sampling pattern rather than a smooth curve. For a smooth curve use Step \u2264 ${+(MAX_SMOOTH_ANGLE / fastest).toPrecision(2)}.`);
 
     const gradient = ctx.createLinearGradient(0, 0, cw, plotH);
     gradient.addColorStop(0, curve.color1);
@@ -260,14 +308,18 @@ function draw(doClear) {
     ctx.strokeStyle = gradient;
     ctx.fillStyle = gradient;
     ctx.lineWidth = curve.dotSize;
+    if (notes.length)
+        showMessage(notes.join(" "), "warning");
 
     if (curve.doAnimate) {
         imageBtn.disabled = true;
         videoBtn.disabled = true;
         drawAnimated(curve);
     }
-    else
+    else {
         drawStatic(curve);
+        setProgress(1);
+    }
 }
 
 // Number of steps in a drawing. Both modes draw points i = 0..pointCount (inclusive).
@@ -349,9 +401,11 @@ function drawAnimated(p) {
 
     beginVideo();
 
-    const animation = { raf: 0 };
+    const animation = { raf: 0, paused: false, finished: false, frame: null };
     currentAnimation = animation;
     let tailStart = null;
+    setProgress(0);
+    updateAnimationControls();
 
     const frame = (now) => {
         if (i > n) {
@@ -365,6 +419,7 @@ function drawAnimated(p) {
             }
             currentAnimation = null;
             pauseVideo();
+            updateAnimationControls();
             return;
         }
 
@@ -387,10 +442,15 @@ function drawAnimated(p) {
             ctx.stroke();
 
         captureFrame();
-        if (i > n)
+        setProgress(i / (n + 1));
+        if (i > n) {
             imageBtn.disabled = false;
+            animation.finished = true; // only the video tail is left, so Pause no longer applies
+            updateAnimationControls();
+        }
         animation.raf = requestAnimationFrame(frame);
     };
+    animation.frame = frame;
     animation.raf = requestAnimationFrame(frame);
 }
 

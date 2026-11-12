@@ -172,18 +172,21 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
 
 ## F. Usability and robustness (improvements)
 
-### F1. Labels don't match the code
+### F1. ✅ DONE – Labels don't match the code
 - Inputs `txtSpeed1` / `txtSpeed2` are labelled "Speed2" / "Speed3", and the colour input has id `color2` while the others are `txtColor1/3`. This invites exactly the kind of mix-ups seen in A3/A4.
 - The help text doesn't mention "Line/Dot Width" or "Use Dots".
 - **Fix:** rename ids consistently (`speed2`, `speed3`, `color2`), and update the help text.
+- **Report (done):** Renamed the ids to `txtSpeed2`, `txtSpeed3` and `txtColor2`, so each id matches its label (the params keys `s1`/`s2` are unchanged, so saved and copied params still load). The help text now also explains "Line/Dot Width", "Use Dots" and the Pause/Stop buttons.
 
-### F2. No Stop / Pause / progress for animation
+### F2. ✅ DONE – No Stop / Pause / progress for animation
 - Once a long animation starts (e.g. 200 turns) the only way to cancel is to start another draw (which triggers A7).
 - **Fix:** add Stop and Pause buttons and a progress bar (`a / (turns*2π)`).
+- **Report (done):** Added Pause/Resume and Stop buttons and a thin progress bar under them. Pause also pauses the video recording and lets you save the image meanwhile; Resume continues from the same point. Stop ends the animation and keeps what is drawn. Pause is disabled once all points are drawn (only the 1 s video tail remains). The bar shows points drawn / total points.
 
-### F3. Sampling aliasing isn't explained or guarded
+### F3. ✅ DONE – Sampling aliasing isn't explained or guarded
 - With defaults `step=0.005` and `s1=500`, the second circle advances 2.5 rad per sample. The picture is a sampling (moiré) pattern rather than a true curve, and line mode looks like noise. That is probably intentional for the "cool" look, but it surprises users.
 - **Fix:** show a hint or warning when `step * max(s1, s2) > ~0.5`. Optionally add a "Smooth" mode that sets `step = 0.02 / max(1, s1, s2)`.
+- **Report (done):** `draw()` now shows a warning when `step * max(1, |s1|, |s2|) > 0.5` (constant `MAX_SMOOTH_ANGLE`), naming the actual angle per point and the largest Step that would be smooth. It is a hint only; drawing still proceeds, so the default "cool" look is kept. It is combined with the existing clipping warning. I did not add the optional "Smooth" mode.
 
 ### F4. Parameter-handling nice-to-haves
 - Colour gradient is fixed to the canvas diagonal, not to the curve. Optionally colour by progress (hue from `a / total`). Use `<input type="color">` for colours, or at least validate them.

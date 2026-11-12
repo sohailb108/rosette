@@ -17,11 +17,13 @@
 
         <div class="row">
             <div class="col-12">
-                <h1>Spirograph</h1>
+                <h1>Spirograph <small class="fs-6 text-secondary" id="appVersion">v2.0.0</small></h1>
                 <p>Three interconnected circles rotate, each with its center positioned at the end of the previous circle's
                 radius. "Speed2" and "Speed3" represent the rotational speeds of the second and third circles relative to
                 the first circle. "Step" is the increment of the angle in radians. "Turns" is the number of full rotations
-                of the first circle. The "Animate" checkbox will animate the drawing. "Speed (points/frame)" is how many
+                of the first circle. "Line/Dot Width" is the thickness of the line or the size of each dot, and "Use Dots"
+                draws separate dots instead of a connected line. The "Animate" checkbox will animate the drawing, which
+                you can Pause or Stop while it runs. "Speed (points/frame)" is how many
                 points are drawn per animation frame. Press Enter to draw.
                 </p>
             </div>
@@ -40,6 +42,13 @@
                 <div class="row mt-1 g-2">
                     <button onclick="draw(true)" class="col btn btn-outline-warning text-light fst-italic">Draw New</button>
                     <button onclick="draw(false)" class="col btn btn-outline-warning text-light fst-italic">Draw Over</button>
+                </div>
+                <div class="row mt-1 g-2">
+                    <button onclick="togglePause()" class="col btn btn-outline-info text-light fst-italic" id="pauseBtn" disabled>Pause</button>
+                    <button onclick="stopAnimation()" class="col btn btn-outline-danger text-light fst-italic" id="stopBtn" disabled>Stop</button>
+                </div>
+                <div class="progress mt-2" style="height: 6px;" role="progressbar" aria-label="Animation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
+                    <div class="progress-bar bg-warning" id="progressBar" style="width: 0%; transition: none;"></div>
                 </div>
                 <div class="row mt-1 g-2">
                     <button onclick="saveImage()" class="col btn btn-outline-success text-light fst-italic" id="saveImage">Save Image</button>
@@ -102,12 +111,12 @@
                 </div>
                 <div class="mt-3">
                     <div class="row mb-1 align-items-center">
-                        <label for="txtSpeed1" class="col-6 col-form-label">Speed2:</label>
-                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtSpeed1" value="500"></div>
+                        <label for="txtSpeed2" class="col-6 col-form-label">Speed2:</label>
+                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtSpeed2" value="500"></div>
                     </div>
                     <div class="row mb-1 align-items-center">
-                        <label for="txtSpeed2" class="col-6 col-form-label">Speed3:</label>
-                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtSpeed2" value="5"></div>
+                        <label for="txtSpeed3" class="col-6 col-form-label">Speed3:</label>
+                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtSpeed3" value="5"></div>
                     </div>
                 </div>
                 <div class="mt-3">
@@ -126,8 +135,8 @@
                         <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtColor1" value="magenta"></div>
                     </div>
                     <div class="row mb-1 align-items-center">
-                        <label for="color2" class="col-6 col-form-label">Color2:</label>
-                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="color2" value="yellow"></div>
+                        <label for="txtColor2" class="col-6 col-form-label">Color2:</label>
+                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtColor2" value="yellow"></div>
                     </div>
                     <div class="row mb-1 align-items-center">
                         <label for="txtColor3" class="col-6 col-form-label">Color3:</label>
