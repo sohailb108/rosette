@@ -67,10 +67,11 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
 - `event.keyCode` is deprecated, and `preventDefault()` runs on every key.
 - **Fix:** use `event.key === 'Enter'`. Ignore the event when the target is a button or link, and only call `preventDefault` when handling Enter. Wrap the inputs in a `<form>` with a submit handler, which gives Enter-to-draw for free.
 
-### A11. "Draw Over" garbles the caption
+### A11. ✅ DONE – "Draw Over" garbles the caption
 - `addText()` runs on every draw, but only `Draw New` clears the canvas. Overlapping gray captions pile up with different parameters.
 - The caption is drawn before the curve, so the curve overdraws it. It omits `dotSize` / `putDots`, and it is clipped on small canvases because the string is long.
 - **Fix:** make the caption optional (a checkbox), draw it only when clearing, or draw it on a separate overlay canvas and composite on save. Wrap or shorten the text, and use a font family that exists on Linux/Mac too (`sans-serif`).
+- **Report (done):** `draw()` now calls `addText()` only when the canvas is cleared (Draw New), so captions no longer pile up under Draw Over. `addText()` wraps the text on word boundaries to the canvas width (so it is no longer clipped on small canvases), uses `sans-serif`, and now includes the dot/line mode and size. The caption is still drawn before the curve, so the curve can cover it; the saved image still includes it (see D1). Not run in a browser.
 
 ---
 

@@ -74,7 +74,8 @@ function draw(doClear) {
         cleanup();
 
     readInputs();
-    addText();
+    if (doClear)
+        addText();
 
     var gradient = ctx.createLinearGradient(0, 0, cw, ch);
     gradient.addColorStop("0", color1);
@@ -279,10 +280,31 @@ function saveImage() {
 }
 
 
+// Draws the parameter caption at the bottom of the canvas. Called only after the
+// canvas is cleared, so captions from "Draw Over" don't pile up. Long text is
+// wrapped on word boundaries to fit the canvas width.
 function addText() {
-    ctx.font = "10pt Tahoma";
+    const size = 12, margin = 10;
+    const mode = putDots ? `dots ${dotSize}px` : `lines ${dotSize}px`;
+    const text = `R1=${r1}, R2=${r2}, R3=${r3}, S1=${s1}, S2=${s2}, P=${step}, T=${turns}, ${mode}, Colors: ${color1}, ${color2}, ${color3}`;
+
+    ctx.font = `${size}px sans-serif`;
     ctx.fillStyle = "gray";
-    ctx.fillText(`R1=${r1}, R2=${r2}, R3=${r3}, S1=${s1}, S2=${s2}, P=${step}, T=${turns}, Colors: ${color1}, ${color2}, ${color3}`, 10, ch - 10);
+
+    const lines = [];
+    let line = "";
+    for (const word of text.split(" ")) {
+        const test = line ? line + " " + word : word;
+        if (line && ctx.measureText(test).width > cw - 2 * margin) {
+            lines.push(line);
+            line = word;
+        } else
+            line = test;
+    }
+    lines.push(line);
+
+    const lineHeight = size * 1.3;
+    lines.forEach((l, k) => ctx.fillText(l, margin, ch - margin - (lines.length - 1 - k) * lineHeight));
 }
 
 var messageTimer;
