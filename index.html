@@ -14,7 +14,7 @@
     <header class="topbar">
         <div class="brand">
             <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2" opacity=".7"/><circle cx="16" cy="16" r="2.5" fill="currentColor"/></svg>
-            <h1>Spirograph</h1><span class="version" id="appVersion">v2.1.0</span>
+            <h1>Spirograph</h1><span class="version" id="appVersion">v3.1.0</span>
         </div>
         <div class="actions">
             <button data-action="drawNew" class="btn primary" title="Clear the canvas and draw (Enter)">Draw New</button>
@@ -23,6 +23,8 @@
             <button data-action="togglePause" class="btn" id="pauseBtn" disabled>Pause</button>
             <button data-action="stopAnimation" class="btn danger" id="stopBtn" disabled>Stop</button>
         </div>
+        <button data-action="openGallery" class="btn" title="Presets and your saved curves">Gallery</button>
+
         <details class="menu" id="exportMenu">
             <summary class="btn">Export &amp; share <span aria-hidden="true">&#9662;</span></summary>
             <div class="menu-list">
@@ -94,6 +96,22 @@
 
     </aside>
 
+
+    <dialog id="gallery" aria-labelledby="galleryTitle">
+        <header class="sheet-head">
+            <h2 id="galleryTitle">Gallery</h2>
+            <button data-action="saveToGallery" class="btn primary" title="Save the current parameters, with a thumbnail">Save current to gallery</button>
+            <button type="button" class="btn icon" data-action="closeGallery" aria-label="Close">&times;</button>
+        </header>
+        <div class="sheet-body">
+            <h3>Presets</h3>
+            <div class="ggrid" id="presetGrid"></div>
+            <h3>My gallery</h3>
+            <p class="hint hidden" id="myEmpty">Nothing saved yet. Set up a curve and press &ldquo;Save current to gallery&rdquo;. Saved curves stay in this browser.</p>
+            <div class="ggrid" id="myGrid"></div>
+        </div>
+    </dialog>
+
     <div id="message" class="toast hidden" role="status" aria-live="polite"></div>
 </div>
 
@@ -102,6 +120,7 @@
     <script src="js/params.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/controls.js"></script>
+    <script src="js/gallery.js"></script>
     <script src="js/video.js"></script>
     <script src="js/canvas.js"></script>
     <script src="js/render.js"></script>

@@ -27,6 +27,9 @@ const ACTIONS = {
     toClipboard: () => toClipboard(),
     fromClipboard: () => fromClipboard(),
     shareLink: () => shareLink(),
+    openGallery: () => openGallery(),
+    closeGallery: () => galleryDialog.close(),
+    saveToGallery: () => saveToGallery(),
 };
 document.addEventListener("click", function (event) {
     const btn = event.target.closest("[data-action]");

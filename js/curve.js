@@ -47,5 +47,6 @@ function pointAt(p, i) {
         x += ring.r * s.x;
         y += ring.r * s.y;
     }
-    return { x: p.scale * x + cw / 2, y: p.scale * y + plotH / 2 };
+    // p.cx / p.cy: optional centre (the gallery thumbnails draw on their own small canvas)
+    return { x: p.scale * x + (p.cx ?? cw / 2), y: p.scale * y + (p.cy ?? plotH / 2) };
 }

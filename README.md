@@ -18,6 +18,14 @@ No build step and no server: open `index.html` in a recent Chromium-based browse
   clipboard as JSON; **Copy share link** makes a URL that opens the page with the same parameters.
   The parameters of the last draw are restored automatically on the next visit.
 
+## Gallery
+
+**Gallery** opens a sheet with built-in presets and the curves you saved with **Save current to
+gallery** (up to 60, kept in this browser's local storage). Click a thumbnail to load and draw it;
+hover a saved curve and press × to delete it. Thumbnails are drawn offscreen at 192 px and stored as
+small JPEGs: a saved curve keeps its thumbnail with its parameters, and the preset thumbnails are made
+the first time the gallery is opened and cached afterwards.
+
 ## Parameters
 
 | Field | Meaning |
@@ -49,6 +57,7 @@ Paste with the **Paste** button:
 - `js/curve.js` – the maths of the curve (points of the rings)
 - `js/params.js` – form fields, validation, save / load / copy / paste / share link, Auto turns
 - `js/ui.js` – buttons, messages, progress bar, keyboard handling
+- `js/gallery.js` – the gallery sheet: presets, saved curves and their cached thumbnails
 - `js/controls.js` – sliders, colour pickers, shape buttons and the export menu (mirror the plain inputs)
 - `js/video.js` – video recording session
 - `js/canvas.js` – canvas size, caption strip, saving the image
