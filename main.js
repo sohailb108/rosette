@@ -127,9 +127,16 @@ function draw(doClear) {
             // else if (dur < 10)
             //     n = 10 - dur;
 
+            if (!putDots) {
+                ctx.beginPath();
+                ctx.moveTo(old_x, old_y);
+            }
+
             for (; n > 0; n--) {
 
                 if (a > turns * 2 * Math.PI) {
+                    if (!putDots)
+                        ctx.stroke();
                     clearInterval(interval);
                     i = intervals.indexOf(interval);
                     if (i > -1)
@@ -148,11 +155,6 @@ function draw(doClear) {
                     return;
                 }
 
-                if (!putDots) {
-                    ctx.beginPath();
-                    ctx.moveTo(old_x, old_y);
-                }
-
                 [x, y] = calcNext(a);
                 if (putDots)
                     ctx.strokeRect(x, y, 1, 1);
@@ -162,8 +164,9 @@ function draw(doClear) {
                 old_y = y;
 
                 a += step;
-                // ctx.stroke();
             }
+            if (!putDots)
+                ctx.stroke();
             busy = false;
         }, pauseDuration);
 
