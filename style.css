@@ -1,8 +1,14 @@
-/* Square drawing area: as wide as the column, but never taller than the viewport. */
+/* Square drawing area plus a caption strip below it. main.js sets --caption-base (one
+   caption line) and --caption-h (the current strip height, which grows with each
+   "Draw Over"). The square is as wide as the column but, with one caption line, never
+   taller than the viewport; extra captions make the page taller instead of shrinking it.
+   The height comes from padding-bottom, because aspect-ratio can't add a fixed amount. */
 #canvasWrap {
+    --w: min(100%, calc(90vh - var(--caption-base, 28px)));
     position: relative;
-    width: min(100%, 90vh);
-    aspect-ratio: 1 / 1;
+    width: var(--w);
+    height: 0;
+    padding-bottom: calc(var(--w) + var(--caption-h, 28px));
 }
 
 canvas {

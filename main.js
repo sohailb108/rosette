@@ -26,12 +26,29 @@ const FIELDS = [
 const videoBtn = document.getElementById("saveVideo");
 const imageBtn = document.getElementById("saveImage");
 
+// The canvas is a square drawing area plus a strip below it for the parameter captions,
+// so the captions are part of saved images and videos and the curve never covers them.
+// "Draw New" starts the strip with one caption; each "Draw Over" makes the canvas taller
+// by the height of its own caption.
+const CAPTION_FONT = 12, CAPTION_LINE_H = CAPTION_FONT * 1.3, CAPTION_PAD = 6, CAPTION_MARGIN = 8;
+const CAPTION_BASE = Math.ceil(2 * CAPTION_PAD + CAPTION_LINE_H); // one-line strip
+let captionH = CAPTION_BASE; // current height of the caption strip
+const wrapEl = document.getElementById("canvasWrap");
+wrapEl.style.setProperty("--caption-base", CAPTION_BASE + "px");
+wrapEl.style.setProperty("--caption-h", captionH + "px");
+
 const canvas = document.getElementById("myCanvas");
 const ctx = canvas.getContext("2d");
 
+// Videos are recorded from a hidden canvas that always holds just the square drawing
+// area (no caption strip). Its size never changes during a session, even though the
+// visible canvas grows with each "Draw Over", so one video can span several draws.
+const recCanvas = document.createElement("canvas");
+const recCtx = recCanvas.getContext("2d");
+
 let didClear = true;
-let isRecording = false;
-let currentAnimation = null; // { raf, stopTimer } while an animation (or its recording tail) is active
+let videoRecording = false; // the recorder is running (not paused / not started)
+let currentAnimation = null; // { raf } while an animation (or its recording tail) is active
 
 // Enter draws, except when focus is on something that handles Enter itself.
 document.addEventListener("keydown", function (event) {
@@ -50,7 +67,7 @@ document.addEventListener("input", function (event) {
 
 
 // Drawing size in CSS pixels. The canvas buffer is scaled by devicePixelRatio so it is sharp on HiDPI screens.
-let cw, ch;
+let cw, ch, plotH; // plotH = height of the square drawing area (= cw); the caption strip is below it
 sizeCanvas();
 
 // Setting the buffer size clears the canvas and resets the context state.
@@ -58,9 +75,36 @@ function sizeCanvas() {
     const dpr = window.devicePixelRatio || 1;
     cw = Math.floor(canvas.clientWidth);
     ch = Math.floor(canvas.clientHeight);
+    plotH = cw;
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const side = Math.round(plotH * dpr);
+    if (recCanvas.width !== side || recCanvas.height !== side) {
+        recCanvas.width = side;
+        recCanvas.height = side;
+    }
+    // Curves are clipped to the square drawing area; the caption strip is only
+    // touched through onFullCanvas().
+    ctx.save();
+    clipToPlot();
+}
+
+function clipToPlot() {
+    ctx.beginPath();
+    ctx.rect(0, 0, cw, plotH);
+    ctx.clip();
+}
+
+// Runs fn with the clip removed, so it can paint the caption strip.
+function onFullCanvas(fn) {
+    ctx.restore();
+    ctx.save();
+    try { fn(); } finally {
+        ctx.restore();
+        ctx.save();
+        clipToPlot();
+    }
 }
 
 // When the layout changes the canvas size, resize the buffer (which clears it) and say so.
@@ -71,16 +115,18 @@ new ResizeObserver(() => {
         if (Math.floor(canvas.clientWidth) === cw && Math.floor(canvas.clientHeight) === ch)
             return;
         stopAnimation();
+        resetVideo(); // the frame size of the video would change
+        setCaptionHeight(CAPTION_BASE);
         sizeCanvas();
         cleanup();
         showMessage("The canvas was resized and cleared. Press Draw New to redraw.", "warning");
     }, 250);
 }).observe(canvas);
 
-const recorder = new CanvasRecorder(canvas);
+const recorder = new CanvasRecorder(recCanvas);
 if (recorder.isSupported()) {
-    // Save Video is only enabled once the recorder has stopped and has data.
-    recorder.onstop = () => { videoBtn.disabled = !recorder.hasData(); };
+    // Save Video is only enabled while the recorder is paused and has delivered its data.
+    recorder.onflush = () => { videoBtn.disabled = videoRecording || !recorder.hasData(); };
 } else {
     videoBtn.hidden = true;
 }
@@ -93,19 +139,49 @@ function stopAnimation() {
     if (!currentAnimation)
         return;
     cancelAnimationFrame(currentAnimation.raf);
-    clearTimeout(currentAnimation.stopTimer);
     currentAnimation = null;
 
-    if (isRecording) {
-        isRecording = false;
-        recorder.stop();
-    }
-    imageBtn.classList.remove("disabled");
+    pauseVideo();
+    imageBtn.disabled = false;
+}
+
+// Video session: started by the first animated draw after "Draw New", paused when an
+// animation ends or is interrupted, and resumed by the next animated "Draw Over".
+function beginVideo() {
+    if (!recorder.isSupported())
+        return;
+    if (recorder.isActive())
+        recorder.resume();
+    else if (!recorder.start())
+        return;
+    videoRecording = true;
+    captureFrame();
+}
+
+function pauseVideo() {
+    if (!videoRecording)
+        return;
+    videoRecording = false;
+    recorder.pause();
+}
+
+// Throws the video away (new canvas, or a canvas of a different size).
+function resetVideo() {
+    videoRecording = false;
+    recorder.reset();
+    videoBtn.disabled = true;
+}
+
+function captureFrame() {
+    if (videoRecording)
+        recCtx.drawImage(canvas, 0, 0, recCanvas.width, recCanvas.height, 0, 0, recCanvas.width, recCanvas.height);
 }
 
 function cleanup() {
-    ctx.fillStyle = "black";
-    ctx.fillRect(0, 0, cw, ch);
+    onFullCanvas(() => {
+        ctx.fillStyle = "black";
+        ctx.fillRect(0, 0, cw, ch);
+    });
 }
 
 // Checks the form without changing any state. Highlights bad fields and returns a list of messages.
@@ -154,7 +230,7 @@ function draw(doClear) {
 
     // Scale the radii down if they don't fit, or warn that the drawing will be clipped.
     const total = curve.r1 + curve.r2 + curve.r3;
-    const maxTotal = Math.min(cw, ch) / 2 - curve.dotSize;
+    const maxTotal = Math.min(cw, plotH) / 2 - curve.dotSize;
     if (total > maxTotal) {
         if (curve.fit)
             curve.scale = maxTotal / total;
@@ -162,25 +238,24 @@ function draw(doClear) {
             showMessage(`Radius1 + Radius2 + Radius3 (${total}) is larger than the canvas allows (${Math.floor(maxTotal)}), so the drawing will be clipped. Enable "Fit to canvas" to scale it down.`, "warning");
     }
 
-    const gradient = ctx.createLinearGradient(0, 0, cw, ch);
+    const gradient = ctx.createLinearGradient(0, 0, cw, plotH);
     gradient.addColorStop(0, curve.color1);
     gradient.addColorStop(0.5, curve.color2);
     gradient.addColorStop(1, curve.color3);
 
     // Only after validation: cancel any running animation, then optionally clear.
     stopAnimation();
+    if (doClear)
+        resetVideo();
     didClear = doClear;
-    if (doClear) {
-        cleanup();
-        addText(curve);
-    }
+    addCaption(captionFor(curve), doClear);
 
     ctx.strokeStyle = gradient;
     ctx.fillStyle = gradient;
     ctx.lineWidth = curve.dotSize;
 
     if (curve.doAnimate) {
-        imageBtn.classList.add("disabled");
+        imageBtn.disabled = true;
         videoBtn.disabled = true;
         drawAnimated(curve);
     }
@@ -206,7 +281,7 @@ function pointAt(p, i) {
 
     return {
         x: p.scale * (p.r1 * Math.cos(a) + p.r2 * Math.cos(b) + p.r3 * Math.cos(c)) + cw / 2,
-        y: p.scale * (p.r1 * Math.sin(a) + p.r2 * Math.sin(b) + p.r3 * Math.sin(c)) + ch / 2,
+        y: p.scale * (p.r1 * Math.sin(a) + p.r2 * Math.sin(b) + p.r3 * Math.sin(c)) + plotH / 2,
     };
 }
 
@@ -243,13 +318,27 @@ function drawAnimated(p) {
     let budget = 0;
     let last = pointAt(p, 0);
 
-    if (!isRecording)
-        isRecording = recorder.isSupported() && recorder.start();
+    beginVideo();
 
-    const animation = { raf: 0, stopTimer: null };
+    const animation = { raf: 0 };
     currentAnimation = animation;
+    let tailStart = null;
 
-    const frame = () => {
+    const frame = (now) => {
+        if (i > n) {
+            // Keep capturing for a second so the last frames are in the video.
+            captureFrame();
+            if (tailStart === null)
+                tailStart = now;
+            if (now - tailStart < 1000) {
+                animation.raf = requestAnimationFrame(frame);
+                return;
+            }
+            currentAnimation = null;
+            pauseVideo();
+            return;
+        }
+
         budget += p.pointsPerFrame;
         let count = Math.floor(budget);
         budget -= count;
@@ -268,21 +357,10 @@ function drawAnimated(p) {
         if (!p.putDots)
             ctx.stroke();
 
-        if (i <= n) {
-            animation.raf = requestAnimationFrame(frame);
-            return;
-        }
-
-        imageBtn.classList.remove("disabled");
-        // Keep recording briefly so the last frames are captured. stopAnimation()
-        // cancels this timer if a new draw starts first.
-        animation.stopTimer = setTimeout(() => {
-            currentAnimation = null;
-            if (isRecording) {
-                isRecording = false;
-                recorder.stop();
-            }
-        }, 1000);
+        captureFrame();
+        if (i > n)
+            imageBtn.disabled = false;
+        animation.raf = requestAnimationFrame(frame);
     };
     animation.raf = requestAnimationFrame(frame);
 }
@@ -334,43 +412,97 @@ function calcEllipseY(a, r1, r2) {
 }
 
 function saveVideo() {
-    if (!recorder.hasData())
+    if (videoRecording || !recorder.hasData())
         return;
     recorder.save('spirograph.webm');
 }
 
 function saveImage() {
-    var link = document.getElementById('saveImage');
-    // link.href = canvas.toDataURL("image/png").replace(/^data:image\/[^;]/, 'data:application/octet-stream');
-    link.href = canvas.toDataURL();
+    if (imageBtn.disabled)
+        return;
+    canvas.toBlob(blob => {
+        if (!blob) {
+            showMessage("Could not create the image.", "danger");
+            return;
+        }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "spirograph.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, "image/png");
 }
 
 
-// Draws the parameter caption at the bottom of the canvas. Called only after the
-// canvas is cleared, so captions from "Draw Over" don't pile up. Long text is
-// wrapped on word boundaries to fit the canvas width.
-function addText(p) {
-    const size = 12, margin = 10;
+// Builds the parameter caption text for a curve.
+function captionFor(p) {
     const mode = p.putDots ? `dots ${p.dotSize}px` : `lines ${p.dotSize}px`;
-    const text = `R1=${p.r1}, R2=${p.r2}, R3=${p.r3}, S1=${p.s1}, S2=${p.s2}, P=${p.step}, T=${p.turns}, ${mode}, Colors: ${p.color1}, ${p.color2}, ${p.color3}`;
+    return `R1=${p.r1}, R2=${p.r2}, R3=${p.r3}, S1=${p.s1}, S2=${p.s2}, P=${p.step}, T=${p.turns}, ${mode}, Colors: ${p.color1}, ${p.color2}, ${p.color3}`;
+}
 
-    ctx.font = `${size}px sans-serif`;
-    ctx.fillStyle = "gray";
-
+// Splits text into lines that fit the canvas width, breaking on spaces.
+function wrapCaption(text) {
+    ctx.font = `${CAPTION_FONT}px sans-serif`;
     const lines = [];
     let line = "";
     for (const word of text.split(" ")) {
         const test = line ? line + " " + word : word;
-        if (line && ctx.measureText(test).width > cw - 2 * margin) {
+        if (line && ctx.measureText(test).width > cw - 2 * CAPTION_MARGIN) {
             lines.push(line);
             line = word;
         } else
             line = test;
     }
     lines.push(line);
+    return lines;
+}
 
-    const lineHeight = size * 1.3;
-    lines.forEach((l, k) => ctx.fillText(l, margin, ch - margin - (lines.length - 1 - k) * lineHeight));
+function setCaptionHeight(h) {
+    captionH = h;
+    wrapEl.style.setProperty("--caption-h", h + "px");
+}
+
+// Adds a caption to the strip below the drawing. With `replace` (Draw New) the strip
+// is cleared and holds only this caption; otherwise (Draw Over) the canvas is made
+// taller and the caption is added below the existing ones, keeping the pixels.
+// Resizing the buffer clears it, so the old pixels are copied back.
+function addCaption(text, replace) {
+    const lines = wrapCaption(text);
+    const h = Math.ceil(2 * CAPTION_PAD + lines.length * CAPTION_LINE_H);
+
+    let old = null, top = plotH;
+    if (replace) {
+        setCaptionHeight(h);
+    } else {
+        old = document.createElement("canvas");
+        old.width = canvas.width;
+        old.height = canvas.height;
+        old.getContext("2d").drawImage(canvas, 0, 0);
+        top = plotH + captionH;
+        setCaptionHeight(captionH + h);
+    }
+
+    sizeCanvas();
+    if (replace)
+        cleanup();
+
+    onFullCanvas(() => {
+        if (old) {
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.drawImage(old, 0, 0);
+            ctx.restore();
+        }
+        ctx.fillStyle = "black";
+        ctx.fillRect(0, top, cw, ch - top);
+        ctx.fillStyle = "gray";
+        ctx.font = `${CAPTION_FONT}px sans-serif`;
+        ctx.textBaseline = "top";
+        lines.forEach((l, k) => ctx.fillText(l, CAPTION_MARGIN, top + CAPTION_PAD + k * CAPTION_LINE_H));
+    });
 }
 
 var messageTimer;

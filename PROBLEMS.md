@@ -145,10 +145,12 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
 
 ## D. Saving images
 
-### D1. "Save Image" implementation is hacky
+### D1. ✅ DONE – "Save Image" implementation is hacky
 - An `<a href="#">` whose `href` is set in its own onclick (`main.js:264-268`) works only because the handler runs before navigation. It uses a huge data URL and has an unused commented line. The "disabled" state is only a CSS class (`pointer-events: none`), so keyboard users can still activate it.
 - The saved PNG includes the gray caption text.
 - **Fix:** use a `<button>` plus `canvas.toBlob()` and `URL.createObjectURL`, with a real `disabled`. Add an option to exclude the caption.
+- **Report (done):** "Save Image" is now a real `<button>` (so `disabled` works, keyboard included) that saves with `canvas.toBlob()` and a temporary object URL, revoked afterwards; the commented-out line is gone. The caption stays on the canvas (so saved images and videos carry their settings) but now lives in a strip below the square drawing area, so the curve always has its full square and is clipped to it. "Draw New" clears the canvas and starts the strip with one caption; each "Draw Over" makes the canvas taller by the height of its own (word-wrapped) caption, copying the existing pixels across, so every parameter set used in the image is listed. There is no cap on the number of captions. The square keeps its size (the page just gets taller). A window resize still clears the canvas and resets the strip. Checked with Chromium screenshots (desktop and phone width, static mode, three captions); the PNG download was not exercised.
+- **Video (follow-up to D1):** the video no longer includes the caption strip and is no longer limited to the last draw. It is recorded from a hidden canvas that always holds only the square drawing area, so its frame size stays fixed while the visible canvas grows. One video session starts at the first animated draw after "Draw New", is paused when an animation ends (the 1 s tail is kept), and resumed by the next animated "Draw Over", so idle time is not recorded. "Draw New" and a window resize discard it. "Save Video" is enabled while paused and saves everything so far. Tested in real-time Chromium (Xvfb): two animated draws with a 3 s idle gap gave one 797x797 video of about 3 s while the visible canvas was 797x853.
 
 ---
 
