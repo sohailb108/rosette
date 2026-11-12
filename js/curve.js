@@ -5,6 +5,7 @@
 
 const MAX_POINTS = 5000000; // cap on points per drawing
 const TWO_PI = 2 * Math.PI;
+const MAX_RINGS = 12; // most rings a curve can have
 const MAX_SMOOTH_ANGLE = 0.5; // largest angle between samples that still follows the curve
 
 // Colours. A curve is coloured by a list of stops [[position 0..1, CSS colour], ...] (sorted)
@@ -133,8 +134,11 @@ function pointCount(p) {
 }
 
 // The rings of a curve: ring k has radius r, rotates at `speed` times the base angle
-// and has the given shape. Ring 1 is the base ring (speed 1).
+// and has the given shape. Ring 1 is the base ring (speed 1). Params from before the rings
+// list (r1..r3, s1, s2, shape1..3, e.g. saved gallery items) are read as three rings.
 function ringsOf(p) {
+    if (Array.isArray(p.rings))
+        return p.rings.map((g, k) => ({ r: +g.r, speed: k ? +g.speed : 1, shape: g.shape }));
     return [
         { r: p.r1, speed: 1, shape: p.shape1 },
         { r: p.r2, speed: p.s1, shape: p.shape2 },

@@ -148,11 +148,11 @@ function exportGallery() {
 
 // The raw field values (also the unparsed ones), to put the form back exactly as it was.
 function snapshotForm() {
-    return FIELDS.map(f => { const el = document.getElementById(f.id); return f.type === "bool" ? el.checked : el.value; });
+    return { fields: FIELDS.map(f => { const el = document.getElementById(f.id); return f.type === "bool" ? el.checked : el.value; }), rings: readRings(false) };
 }
 function restoreForm(state) {
-    FIELDS.forEach((f, i) => { const el = document.getElementById(f.id); if (f.type === "bool") el.checked = state[i]; else el.value = state[i]; });
-    sync();
+    FIELDS.forEach((f, i) => { const el = document.getElementById(f.id); if (f.type === "bool") el.checked = state.fields[i]; else el.value = state.fields[i]; });
+    setRings(state.rings); // also syncs
 }
 const FORM_DEFAULTS = snapshotForm(); // the page's initial values
 

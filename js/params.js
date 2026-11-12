@@ -10,16 +10,8 @@ const LAST_PARAMS_KEY = "LastParams"; // the params of the last successful draw
 // Numbers need `min` (>=) or `gt` (>).
 const SHAPES = ["circle", "square", "ellipse"];
 const FIELDS = [
-    { key: "r1", id: "txtRadius1", type: "num", label: "Radius1", min: 0 },
-    { key: "r2", id: "txtRadius2", type: "num", label: "Radius2", min: 0 },
-    { key: "r3", id: "txtRadius3", type: "num", label: "Radius3", min: 0 },
-    { key: "shape1", id: "selShape1", type: "choice", options: SHAPES },
-    { key: "shape2", id: "selShape2", type: "choice", options: SHAPES },
-    { key: "shape3", id: "selShape3", type: "choice", options: SHAPES },
     { key: "ratio", id: "txtRatio", type: "num", label: "Ellipse ratio", gt: 0 },
     { key: "fit", id: "chkFit", type: "bool" },
-    { key: "s1", id: "txtSpeed2", type: "num", label: "Speed2" },
-    { key: "s2", id: "txtSpeed3", type: "num", label: "Speed3" },
     { key: "step", id: "txtStep", type: "num", label: "Step", gt: 0 },
     { key: "turns", id: "txtTurns", type: "num", label: "Turns", gt: 0 },
     { key: "stops", id: "txtStops", type: "stops", label: "Colors" },
@@ -31,6 +23,40 @@ const FIELDS = [
     { key: "doAnimate", id: "chkAnimate", type: "bool" },
     { key: "pointsPerFrame", id: "txtPointsPerFrame", type: "num", label: "Speed (points/frame)", gt: 0 },
 ];
+
+// The rings are not in FIELDS: there is a variable number of them (1..MAX_RINGS), one row each
+// (js/controls.js), with fields txtRadius<k>, selShape<k> and, from ring 2 on, txtSpeed<k> (k from 1).
+// In params they are `rings: [{ r, shape, speed }, ...]`; ring 1 has speed 1.
+const DEFAULT_RINGS = [
+    { r: 200, shape: "circle", speed: 1 },
+    { r: 100, shape: "circle", speed: 500 },
+    { r: 20, shape: "circle", speed: 5 },
+];
+
+const isNum = v => (typeof v === "number" || typeof v === "string") && v !== "" && Number.isFinite(+v);
+
+// The rings of params `src` as a valid list, or null if it has none. Older params have
+// r1..r3, s1, s2 and shape1..3 instead of `rings`; those keys the params lack come from `current`.
+function ringsFromParams(src, current) {
+    if (Array.isArray(src.rings)) {
+        const list = src.rings.slice(0, MAX_RINGS)
+            .filter(g => g && typeof g === "object" && isNum(g.r) && +g.r >= 0)
+            .map((g, k) => ({ r: +g.r, shape: SHAPES.includes(g.shape) ? g.shape : "circle", speed: k && isNum(g.speed) ? +g.speed : 1 }));
+        return list.length ? list : null;
+    }
+    const legacy = ["r1", "r2", "r3", "s1", "s2", "shape1", "shape2", "shape3"];
+    if (!legacy.some(k => src[k] !== undefined))
+        return null;
+    const keys = [["r1", "shape1"], ["r2", "shape2", "s1"], ["r3", "shape3", "s2"]];
+    return keys.map(([rk, shk, sk], k) => {
+        const cur = current[k] || DEFAULT_RINGS[k];
+        return {
+            r: isNum(src[rk]) && +src[rk] >= 0 ? +src[rk] : cur.r,
+            shape: SHAPES.includes(src[shk]) ? src[shk] : cur.shape,
+            speed: k === 0 ? 1 : sk && isNum(src[sk]) ? +src[sk] : cur.speed,
+        };
+    });
+}
 
 // Colour stops: [[position 0..1, CSS colour], ...], 1 to MAX_STOPS of them, sorted by position.
 // Returns null if `a` is not valid.
@@ -77,6 +103,18 @@ function validateInputs(quiet = false) {
         }
     }
 
+    document.querySelectorAll("#ringList .ring").forEach((row, k) => {
+        const check = (id, label, min) => {
+            const raw = el(id)?.value;
+            if (raw === undefined) return;
+            const v = +raw;
+            if (raw.trim() === "" || !Number.isFinite(v)) bad(id, `${label} ${k + 1} must be a number`);
+            else if (min !== undefined && v < min) bad(id, `${label} ${k + 1} must be ${min} or more`);
+        };
+        check("txtRadius" + (k + 1), "Radius", 0);
+        check("txtSpeed" + (k + 1), "Speed");
+    });
+
     if (!errors.length && pointCount(readInputs()) > MAX_POINTS)
         bad("txtTurns", `Turns / Step would draw more than ${MAX_POINTS.toLocaleString()} points; reduce Turns or increase Step`);
 
@@ -110,6 +148,7 @@ function applyParams(p) {
         src.stops = [[0, src.color1], [0.5, src.color2], [1, src.color3]];
 
     const result = readInputs();
+    result.rings = ringsFromParams(src, result.rings) || result.rings;
     for (const f of FIELDS) {
         const v = src[f.key];
         if (f.type === "num" && (typeof v === "number" || typeof v === "string") && v !== "" && Number.isFinite(+v))
@@ -150,10 +189,10 @@ function shareLink() {
 // decimals (e.g. 7.01 = 701/100); the curve repeats after T turns when T * speed is a whole
 // number for both speeds, and the smallest such T is D / gcd(D, a1, a2) for D = 10^decimals.
 function autoTurns() {
-    const speeds = ["txtSpeed2", "txtSpeed3"].map(id => document.getElementById(id).value.trim());
-    const decimals = Math.max(...speeds.map(t => (t.split(".")[1] || "").length));
+    const speeds = ringSpeedInputs().map(el => el.value.trim());
+    const decimals = Math.max(0, ...speeds.map(t => (t.split(".")[1] || "").length));
     if (speeds.some(t => !/^[+-]?\d+(\.\d+)?$/.test(t)) || decimals > 6)
-        return showMessage("Speed2 and Speed3 must be plain decimal numbers with at most 6 decimals to find the closing turns.", "warning");
+        return showMessage("The speeds must be plain decimal numbers with at most 6 decimals to find the closing turns.", "warning");
     const D = 10 ** decimals;
     const gcd = (a, b) => b ? gcd(b, a % b) : a;
     const g = speeds.map(t => Math.abs(Math.round(+t * D))).reduce(gcd, D);
@@ -167,9 +206,9 @@ function autoTurns() {
 // Sets Step small enough that the curve is drawn smoothly: the fastest ring then turns
 // about 0.1 rad between two points (well under MAX_SMOOTH_ANGLE), rounded down to 2 digits.
 function smoothStep() {
-    const speeds = ["txtSpeed2", "txtSpeed3"].map(id => Math.abs(+document.getElementById(id).value));
+    const speeds = ringSpeedInputs().map(el => Math.abs(+el.value));
     if (speeds.some(s => !Number.isFinite(s)))
-        return showMessage("Speed2 and Speed3 must be numbers to work out a smooth Step.", "warning");
+        return showMessage("The speeds must be numbers to work out a smooth Step.", "warning");
     const fastest = Math.max(1, ...speeds);
     const raw = 0.1 / fastest;
     const exp = Math.floor(Math.log10(raw));
@@ -194,8 +233,13 @@ function fromClipboard() {
         .catch(e => showMessage("Could not paste parameters: " + e.message, "danger"));
 }
 
+// The speed fields of rings 2.. (ring 1 has none: its speed is 1).
+function ringSpeedInputs() {
+    return [...document.querySelectorAll("#ringList [id^=txtSpeed]")];
+}
+
 function readInputs() {
-    const p = {};
+    const p = { rings: readRings() };
     for (const f of FIELDS) {
         const el = document.getElementById(f.id);
         p[f.key] = f.type === "num" ? +el.value : f.type === "bool" ? el.checked
@@ -205,6 +249,7 @@ function readInputs() {
 }
 
 function writeInputs(p) {
+    setRings(p.rings);
     for (const f of FIELDS) {
         const el = document.getElementById(f.id);
         if (f.type === "bool")

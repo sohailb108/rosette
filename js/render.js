@@ -71,7 +71,7 @@ function draw(doClear) {
 
     // Sampling check: if a ring turns far more than ~0.5 rad between two samples, the
     // points no longer follow the curve and the picture is a moiré (aliasing) pattern.
-    const fastest = Math.max(1, Math.abs(curve.s1), Math.abs(curve.s2));
+    const fastest = Math.max(1, ...curve.rings.map(ring => Math.abs(ring.speed)));
     if (curve.step * fastest > MAX_SMOOTH_ANGLE)
         notes.push(`Step \u00d7 fastest speed is ${+(curve.step * fastest).toPrecision(3)} rad per point (over ${MAX_SMOOTH_ANGLE}), so this will look like a sampling pattern rather than a smooth curve. For a smooth curve use Step \u2264 ${+(MAX_SMOOTH_ANGLE / fastest).toPrecision(2)}.`);
 

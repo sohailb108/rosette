@@ -55,19 +55,9 @@
         <div class="col">
         <section class="card">
             <h2>Rings</h2>
-            <p class="lede">Three circles are chained: each one's centre sits at the end of the previous one's radius. The tip of the last one draws the curve. Speeds are relative to ring 1.</p>
-            <div class="ring" style="--ring:#ff3df0">
-<div class="ring-head"><span class="dot"></span>Ring 1</div>
-<div class="grid2"><div class="field"><label for="txtRadius1">Radius</label><input type="text" id="txtRadius1" value="200" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="selShape1">Shape</label><select id="selShape1"><option value="circle" selected>Circle</option><option value="square">Square</option><option value="ellipse">Ellipse</option></select></div></div>
-</div>
-            <div class="ring" style="--ring:#ffe14d">
-<div class="ring-head"><span class="dot"></span>Ring 2</div>
-<div class="grid2"><div class="field"><label for="txtRadius2">Radius</label><input type="text" id="txtRadius2" value="100" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="selShape2">Shape</label><select id="selShape2"><option value="circle" selected>Circle</option><option value="square">Square</option><option value="ellipse">Ellipse</option></select></div><div class="field"><label for="txtSpeed2">Speed</label><input type="text" id="txtSpeed2" value="500" autocomplete="off" spellcheck="false" ></div></div>
-</div>
-            <div class="ring" style="--ring:#ff4d4d">
-<div class="ring-head"><span class="dot"></span>Ring 3</div>
-<div class="grid2"><div class="field"><label for="txtRadius3">Radius</label><input type="text" id="txtRadius3" value="20" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="selShape3">Shape</label><select id="selShape3"><option value="circle" selected>Circle</option><option value="square">Square</option><option value="ellipse">Ellipse</option></select></div><div class="field"><label for="txtSpeed3">Speed</label><input type="text" id="txtSpeed3" value="5" autocomplete="off" spellcheck="false" ></div></div>
-</div>
+            <p class="lede">Add up to 12 rings. They are chained: each one's centre sits at the end of the previous one's radius, and the tip of the last one draws the curve. Speeds are relative to ring 1.</p>
+            <div id="ringList"></div>
+            <button type="button" class="btn ring-add" id="ringAdd">Add ring</button>
             <div class="grid2"><div class="field hidden" id="ratioField"><label for="txtRatio">Ellipse ratio</label><input type="text" id="txtRatio" value="0.5" autocomplete="off" spellcheck="false" ><small class="hint">Height / width, for ellipse rings</small></div></div>
             <label class="switch" for="chkFit"><span>Fit to canvas<small class="hint">Scale radii down so the curve fits</small></span><input type="checkbox" id="chkFit" checked></label>
         </section>

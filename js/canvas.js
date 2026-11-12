@@ -108,7 +108,9 @@ function captionFor(p) {
     const colorText = p.colorMode === "solid" ? `Color: ${p.stops[0][1]}`
         : p.colorMode === "curve" ? `Colors along the curve: ${colors}`
         : `Colors (${p.gradType || "linear"} gradient, ${p.colorAngle}\u00b0): ${colors}`;
-    return `R1=${p.r1}, R2=${p.r2}, R3=${p.r3}${shapes}${ratio}, S1=${p.s1}, S2=${p.s2}, P=${p.step}, T=${p.turns}, ${mode}, ${colorText}`;
+    const radii = p.rings.map((ring, k) => `R${k + 1}=${ring.r}`).join(", ");
+    const speeds = p.rings.slice(1).map((ring, k) => `S${k + 2}=${ring.speed}`).join(", ");
+    return `${radii}${shapes}${ratio}${speeds ? ", " + speeds : ""}, P=${p.step}, T=${p.turns}, ${mode}, ${colorText}`;
 }
 
 // Splits text into lines that fit the canvas width, breaking on spaces.

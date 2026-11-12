@@ -4,7 +4,6 @@
 // the colour mode, the export menu. The original inputs stay the source of truth (params.js reads them), so everything here only mirrors their values.
 
 const SLIDER_LIMITS = {
-    txtRadius1: [0, 400, 1], txtRadius2: [0, 400, 1], txtRadius3: [0, 400, 1],
     txtRatio: [0.1, 3, 0.05], txtColorAngle: [0, 360, 5], txtDotSize: [1, 10, 1], txtPointsPerFrame: [1, 200, 1],
 };
 const SHAPE_ICONS = {
@@ -12,14 +11,16 @@ const SHAPE_ICONS = {
     square: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>',
     ellipse: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5"/></svg>',
 };
+const RING_RADIUS_LIMITS = [0, 400, 1];
 const syncers = [];
+const ringSyncers = []; // the same, for the ring rows (rebuilt whenever the rings change)
 
 // Fires the same event a keystroke would, so the "invalid" highlight is cleared.
 function notifyInput(el) {
     el.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-function addSlider(id, [min, max, step]) {
+function addSlider(id, [min, max, step], list = syncers) {
     const input = document.getElementById(id);
     const slider = document.createElement("input");
     slider.type = "range";
@@ -31,10 +32,10 @@ function addSlider(id, [min, max, step]) {
     });
     input.addEventListener("input", () => { slider.value = input.value; });
     input.after(slider);
-    syncers.push(() => { slider.value = input.value; });
+    list.push(() => { slider.value = input.value; });
 }
 
-function addShapeButtons(id) {
+function addShapeButtons(id, list = syncers) {
     const select = document.getElementById(id);
     const group = document.createElement("div");
     group.className = "segmented";
@@ -52,28 +53,94 @@ function addShapeButtons(id) {
     }
     select.after(group);
     select.classList.add("visually-hidden");
-    syncers.push(() => {
+    list.push(() => {
         for (const b of group.children)
             b.setAttribute("aria-pressed", b.dataset.value === select.value);
     });
 }
 
+// ----- the ring rows -----
+const ringList = document.getElementById("ringList");
+const ringAddBtn = document.getElementById("ringAdd");
+const NEW_RING = { r: 20, shape: "circle", speed: 3 };
+
+function ringColor(k) {
+    return ["#ff3df0", "#ffe14d", "#ff4d4d"][k] || `hsl(${(k * 67 + 20) % 360} 90% 62%)`;
+}
+
+// The ring rows' field values as typed (strings), or numbers with `numbers`: [{ r, shape, speed }, ...]
+function readRings(numbers = true) {
+    return [...ringList.children].map((row, k) => {
+        const n = k + 1, get = id => document.getElementById(id);
+        return {
+            r: numbers ? +get("txtRadius" + n).value : get("txtRadius" + n).value,
+            shape: get("selShape" + n).value,
+            speed: k === 0 ? 1 : numbers ? +get("txtSpeed" + n).value : get("txtSpeed" + n).value,
+        };
+    });
+}
+
+// Rebuilds the ring rows from a list of { r, shape, speed } (1..MAX_RINGS rings).
+function setRings(rings) {
+    rings = (rings?.length ? rings : DEFAULT_RINGS).slice(0, MAX_RINGS);
+    ringSyncers.length = 0;
+    ringList.textContent = "";
+    rings.forEach((g, k) => {
+        const n = k + 1;
+        const row = document.createElement("div");
+        row.className = "ring";
+        row.style.setProperty("--ring", ringColor(k));
+        const speed = k === 0 ? "" : `<div class="field"><label for="txtSpeed${n}">Speed</label><input type="text" id="txtSpeed${n}" autocomplete="off" spellcheck="false"></div>`;
+        row.innerHTML = `<div class="ring-head"><span class="dot"></span>Ring ${n}` +
+            (k === 0 ? "" : `<button type="button" class="link ring-remove" data-ring="${k}" title="Remove ring ${n}">Remove</button>`) + `</div>` +
+            `<div class="grid2"><div class="field"><label for="txtRadius${n}">Radius</label><input type="text" id="txtRadius${n}" autocomplete="off" spellcheck="false"></div>` +
+            `<div class="field"><label for="selShape${n}">Shape</label><select id="selShape${n}">` +
+            SHAPES.map(s => `<option value="${s}">${s[0].toUpperCase() + s.slice(1)}</option>`).join("") + `</select></div>${speed}</div>`;
+        ringList.append(row);
+        row.querySelector(`#txtRadius${n}`).value = g.r;
+        row.querySelector(`#selShape${n}`).value = g.shape;
+        if (k)
+            row.querySelector(`#txtSpeed${n}`).value = g.speed;
+        addSlider("txtRadius" + n, RING_RADIUS_LIMITS, ringSyncers);
+        addShapeButtons("selShape" + n, ringSyncers);
+    });
+    ringAddBtn.disabled = rings.length >= MAX_RINGS;
+    ringAddBtn.title = ringAddBtn.disabled ? `At most ${MAX_RINGS} rings` : "Add another ring";
+    sync();
+}
+
+// Adding or removing a ring changes the curve like any edit: tell the live preview.
+ringAddBtn.addEventListener("click", () => {
+    const rings = readRings(false);
+    if (rings.length >= MAX_RINGS) return;
+    setRings([...rings, NEW_RING]);
+    notifyInput(ringList);
+});
+ringList.addEventListener("click", e => {
+    const b = e.target.closest(".ring-remove");
+    if (!b) return;
+    const rings = readRings(false);
+    rings.splice(+b.dataset.ring, 1);
+    setRings(rings);
+    notifyInput(ringList);
+});
+
 // The ellipse ratio only matters when some ring is an ellipse.
 function syncRatioVisibility() {
-    const any = [1, 2, 3].some(n => document.getElementById("selShape" + n).value === "ellipse");
+    const any = [...ringList.querySelectorAll("select")].some(s => s.value === "ellipse");
     document.getElementById("ratioField").classList.toggle("hidden", !any);
 }
 
 // Re-reads every input; call after the fields were set from code (load, paste, restore, Auto...).
 function sync() {
     syncers.forEach(f => f());
+    ringSyncers.forEach(f => f());
     syncRatioVisibility();
 }
 
 for (const id in SLIDER_LIMITS) addSlider(id, SLIDER_LIMITS[id]);
-for (const n of [1, 2, 3]) addShapeButtons("selShape" + n);
 addShapeButtons("selColorMode");
-sync();
+setRings(DEFAULT_RINGS);
 
 // Export menu: a <details> that closes after a choice or a click elsewhere.
 const exportMenu = document.getElementById("exportMenu");
