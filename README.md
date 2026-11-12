@@ -14,8 +14,7 @@ No build step and no server: open `index.html` in a recent Chromium-based browse
 - Every drawing gets a caption with its parameters, so saved images and videos can be reproduced.
 - **Animate** draws it progressively; **Pause** / **Resume** / **Stop** control it, and the bar under
   them shows progress. **Save Video** records the animated draws since the last Draw New.
-- **Save / Load** keep the parameters in the browser's local storage; **Copy / Paste** use the
-  clipboard as JSON; **Copy share link** makes a URL that opens the page with the same parameters.
+- **Copy / Paste** use the clipboard as JSON (to keep curves in the browser, use the Gallery); **Copy share link** makes a URL that opens the page with the same parameters.
   The parameters of the last draw are restored automatically on the next visit.
 
 ## Gallery
@@ -56,7 +55,7 @@ Paste with the **Paste** button:
 
 - `index.html`, `style.css` – page and styling (hand-written CSS, no framework)
 - `js/curve.js` – the maths of the curve (points of the rings)
-- `js/params.js` – form fields, validation, save / load / copy / paste / share link, Auto turns
+- `js/params.js` – form fields, validation, copy / paste / share link, Auto turns
 - `js/ui.js` – buttons, messages, progress bar, keyboard handling
 - `js/gallery.js` – the gallery sheet: presets, saved curves and their cached thumbnails
 - `js/controls.js` – sliders, colour pickers, shape buttons and the export menu (mirror the plain inputs)

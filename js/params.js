@@ -155,24 +155,6 @@ function smoothStep() {
     showMessage(`Step set to ${value}: smooth curve (fastest ring turns about 0.1 rad per point).`, "success");
 }
 
-function loadParams() {
-    let saved = null;
-    try {
-        saved = JSON.parse(localStorage.getItem("Params"));
-        if (saved === null)
-            return showMessage("No saved parameters found.", "warning");
-        applyParams(saved);
-        showMessage("Parameters loaded.", "success");
-    } catch (e) {
-        showMessage("Could not load saved parameters: " + e.message, "danger");
-    }
-}
-
-function saveParams() {
-    localStorage.setItem("Params", JSON.stringify(getParams()));
-    showMessage("Parameters saved.", "success");
-}
-
 function toClipboard() {
     navigator.clipboard.writeText(JSON.stringify(getParams()))
         .then(() => showMessage("Parameters copied.", "success"))
