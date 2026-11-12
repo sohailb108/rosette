@@ -1,3 +1,6 @@
+const MAX_POINTS = 5000000; // cap on points per drawing
+const COLOR_IDS = ["txtColor1", "color2", "txtColor3"];
+
 var r1 = null;
 var r2 = null;
 var r3 = null;
@@ -11,13 +14,14 @@ var color3 = null;
 var doAnimate = null;
 var pauseDuration = null;
 var putDots = true;
-var dotSize = 3;
+var dotSize = 2;
+var fitToCanvas = true;
+var fitScale = 1; // factor applied to all radii so the drawing fits the canvas
 
 var videoBtn = document.getElementById("saveVideo");
 var imageBtn = document.getElementById("saveImage");
 
 var canvas = document.getElementById("myCanvas");
-var canvasContainer = document.getElementById("canvasContainer");
 var ctx = canvas.getContext("2d");
 
 var didClear = true;
@@ -40,23 +44,33 @@ document.addEventListener("input", function (event) {
 });
 
 
-if (window.matchMedia("(orientation: portrait)").matches) {
-    canvasContainer.style.height = canvasContainer.getClientRects()[0].width + 'px';
-} else {
-    canvasContainer.style.width = canvasContainer.getClientRects()[0].height + 'px';
-    canvasContainer.style.height = canvasContainer.getClientRects()[0].height + 'px';
+// Drawing size in CSS pixels. The canvas buffer is scaled by devicePixelRatio so it is sharp on HiDPI screens.
+var cw, ch;
+sizeCanvas();
+
+// Setting the buffer size clears the canvas and resets the context state.
+function sizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    cw = Math.floor(canvas.clientWidth);
+    ch = Math.floor(canvas.clientHeight);
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-canvas.width = canvasContainer.getClientRects()[0].width;
-canvas.height = canvasContainer.getClientRects()[0].height;
-
-var cw = canvas.width;
-var ch = canvas.height;
-console.log("canvas: ", cw, ch);
-
-document.getElementById("txtRadius1").value = roundTo5(220 / (800 / canvas.height));
-document.getElementById("txtRadius2").value = roundTo5(110 / (800 / canvas.height));
-document.getElementById("txtRadius3").value = roundTo5(22 / (800 / canvas.height));
+// When the layout changes the canvas size, resize the buffer (which clears it) and say so.
+var resizeTimer;
+new ResizeObserver(() => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+        if (Math.floor(canvas.clientWidth) === cw && Math.floor(canvas.clientHeight) === ch)
+            return;
+        stopAnimation();
+        sizeCanvas();
+        cleanup();
+        showMessage("The canvas was resized and cleared. Press Draw New to redraw.", "warning");
+    }, 250);
+}).observe(canvas);
 
 var recorder = new CanvasRecorder(canvas);
 // Save Video is only enabled once the recorder has stopped and has data.
@@ -84,9 +98,6 @@ function cleanup() {
     ctx.fillStyle = "black";
     ctx.fillRect(0, 0, cw, ch);
 }
-
-const MAX_POINTS = 5000000;
-const COLOR_IDS = ["txtColor1", "color2", "txtColor3"];
 
 // Checks the form without changing any state. Highlights bad fields and returns a list of messages.
 function validateInputs() {
@@ -137,6 +148,17 @@ function draw(doClear) {
     window.scrollTo(0, 0);
     readInputs();
 
+    // Scale the radii down if they don't fit, or warn that the drawing will be clipped.
+    fitScale = 1;
+    const total = r1 + r2 + r3;
+    const maxTotal = Math.min(cw, ch) / 2 - dotSize;
+    if (total > maxTotal) {
+        if (fitToCanvas)
+            fitScale = maxTotal / total;
+        else
+            showMessage(`Radius1 + Radius2 + Radius3 (${total}) is larger than the canvas allows (${Math.floor(maxTotal)}), so the drawing will be clipped. Enable "Fit to canvas" to scale it down.`, "warning");
+    }
+
     var gradient = ctx.createLinearGradient(0, 0, cw, ch);
     gradient.addColorStop("0", color1);
     gradient.addColorStop("0.5", color2);
@@ -169,7 +191,7 @@ function draw(doClear) {
 
 
     function DrawCirclesDelayed(w, h, callback) {
-        let old_x = r1 + r2 + r3 + w / 2;
+        let old_x = fitScale * (r1 + r2 + r3) + w / 2;
         let old_y = h / 2;
         let a = 0;
 
@@ -242,7 +264,7 @@ function draw(doClear) {
 
     function DrawCircles(w, h) {
         ctx.beginPath();
-        old_x = r1 + r2 + r3 + w / 2;
+        old_x = fitScale * (r1 + r2 + r3) + w / 2;
         old_y = h / 2;
         if (!putDots)
             ctx.moveTo(old_x, old_y);
@@ -279,8 +301,8 @@ function draw(doClear) {
         // x = caclSqrX(a, r1) + calcCircleX(b, r2) + calcCircleX(c, r3) + cw / 2;
         // y = caclSqrY(a, r1) + calcCircleY(b, r2) + calcCircleY(c, r3) + ch / 2;
 
-        x = r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(c) + cw / 2;
-        y = r1 * Math.sin(a) + r2 * Math.sin(b) + r3 * Math.sin(c) + ch / 2;
+        x = fitScale * (r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(c)) + cw / 2;
+        y = fitScale * (r1 * Math.sin(a) + r2 * Math.sin(b) + r3 * Math.sin(c)) + ch / 2;
 
         return [x, y];
     }
@@ -388,7 +410,7 @@ function showMessage(text, type) {
 
 function getParams() {
     readInputs();
-    return { r1, r2, r3, s1, s2, step, turns, color1, color2, color3, dotSize, putDots, doAnimate, pause: pauseDuration };
+    return { r1, r2, r3, s1, s2, step, turns, color1, color2, color3, dotSize, putDots, fit: fitToCanvas, doAnimate, pause: pauseDuration };
 }
 
 // Applies the keys that are present and valid; missing/invalid keys keep their current value.
@@ -413,6 +435,7 @@ function applyParams(p) {
     color3 = str(p.color3, color3);
     dotSize = num(p.dotSize, dotSize);
     putDots = bool(p.putDots, bool(p.useDots, putDots));
+    fitToCanvas = bool(p.fit, fitToCanvas);
     doAnimate = bool(p.doAnimate, bool(p.animate, doAnimate));
     pauseDuration = num(p.pause, num(p.pauseDuration, pauseDuration));
     writeInputs();
@@ -464,6 +487,7 @@ function readInputs() {
     pauseDuration = +document.getElementById("txtPause").value;
     putDots = document.getElementById("chkDots").checked;
     dotSize = +document.getElementById("txtDotSize").value;
+    fitToCanvas = document.getElementById("chkFit").checked;
 }
 
 function writeInputs() {
@@ -481,8 +505,5 @@ function writeInputs() {
     document.getElementById("txtPause").value = pauseDuration;
     document.getElementById("chkDots").checked = putDots;
     document.getElementById("txtDotSize").value = dotSize;
-}
-
-function roundTo5(x) {
-    return Math.ceil((x + 1) / 5) * 5;
+    document.getElementById("chkFit").checked = fitToCanvas;
 }

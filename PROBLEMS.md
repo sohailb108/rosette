@@ -62,7 +62,7 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
 - `pauseDuration = NaN` makes `n` NaN, so the inner loop never runs and the animation never ends.
 - Empty inputs become `0` (`+""`), and letters become `NaN`, with no feedback. Invalid colours throw a `SyntaxError` from `addColorStop` *after* the canvas was already cleared, and leave the buttons in whatever state they were in.
 - **Fix:** validate in `readInputs()`. Require finite `step > 0`, `turns > 0`, `pause >= 0` and positive radii, and cap the total point count. Highlight the bad field and abort the draw before clearing. Use `<input type="number" min step>`. Validate colours with `CSS.supports('color', value)` or a try/catch around `addColorStop`.
-- **Report (done):** Added `validateInputs()`, called at the start of `draw()` before anything is cleared or stopped. It requires every number field to be non-empty and finite, and Step and Turns > 0, Line/Dot Width > 0, Interval >= 0 and radii >= 0 (0 is allowed so a circle can be switched off). It also rejects `Turns*2π/Step` above 5,000,000 points, and checks colours with `CSS.supports('color', …)`. Bad fields get Bootstrap's `is-invalid` highlight (cleared on edit), the first one is focused, and the reasons are shown with `showMessage`. Not done: switching inputs to `type=number`.
+- **Report (done):** Added `validateInputs()`, called at the start of `draw()` before anything is cleared or stopped. It requires every number field to be non-empty and finite, and Step and Turns > 0, Line/Dot Width > 0, Interval >= 0 and radii >= 0 (0 is allowed so a circle can be switched off). It also rejects `Turns*2π/Step` above 5,000,000 points, and checks colours with `CSS.supports('color', …)`. Bad fields get Bootstrap's `is-invalid` highlight (cleared on edit), the first one is focused, and the reasons are shown with `showMessage`. Not done: switching inputs to `type=number`. While testing in a browser I found and fixed a bug in this change: `MAX_POINTS` / `COLOR_IDS` were declared with `const` below the first `draw(true)` call and threw on load; they are now at the top of `main.js`.
 
 ### A10. ✅ DONE – The Enter shortcut double-fires and misfires
 - The listener is on `keyup` for the whole body (`main.js:27`). Pressing Enter on a focused button fires the button's own click on keydown, then `draw()` again on keyup, so there are two draws.
@@ -81,29 +81,33 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
 
 ## B. Canvas / layout problems
 
-### B1. Canvas size is computed once and depends on a fragile layout trick
+### B1. ✅ DONE – Canvas size is computed once and depends on a fragile layout trick
 - `main.js:35-43` sizes the canvas from the container's `getClientRects()` once at load. There is no `resize` / `orientationchange` handling.
 - In landscape the container's height comes from the stretched sidebar column, so the canvas size depends on how tall the settings panel is. On a phone in landscape (<768px wide, stacked columns) the container has no height source and may collapse to the canvas default (~150px) *(verify)*.
 - The container rect includes the Bootstrap column padding, so the drawing buffer size doesn't match the CSS content box (`style.css:5-9` sets 100% width/height). That causes slight scaling and blur.
 - **Fix:** use a fixed-aspect square wrapper (CSS `aspect-ratio: 1/1; width: min(100%, 90vh)`). Set the canvas buffer size from `canvas.clientWidth` and `clientHeight`. Add a debounced `ResizeObserver` that rescales, or at least warns that the drawing will be cleared.
+- **Report (done):** The canvas now sits in a CSS-sized square wrapper (`#canvasWrap`: `width: min(100%, 90vh); aspect-ratio: 1/1`) and is absolutely positioned to fill it, so its size no longer depends on the sidebar height or on Bootstrap column padding. A new `sizeCanvas()` sets the buffer from `canvas.clientWidth/clientHeight` (the border-box canvas's content box, so no scaling or blur). A debounced (250 ms) `ResizeObserver` stops any animation, resizes and clears the canvas when its size really changes, and shows a warning to press Draw New. Checked in headless Chromium at 1280px and 420px wide (including 2× pixel density).
 
-### B2. No HiDPI support, so the image is blurry on retina screens
+### B2. ✅ DONE – No HiDPI support, so the image is blurry on retina screens
 - The buffer is `cw × ch` CSS pixels, with no `devicePixelRatio` scaling. Saved PNGs and videos are low-res.
 - **Fix:** `canvas.width = cssW * dpr`, `ctx.scale(dpr, dpr)`, and offer an "export size" option for the saved image.
+- **Report (done):** `sizeCanvas()` sets `canvas.width/height` to the CSS size × `devicePixelRatio` and calls `ctx.setTransform(dpr, …)`, so all drawing code keeps using CSS pixels (`cw`, `ch`). Saved PNGs and recorded video are now at device resolution. Not done: a separate "export size" option.
 
-### B3. Default radii are scaled in a strange way and don't match the HTML
+### B3. ✅ DONE – Default radii are scaled in a strange way and don't match the HTML
 - `main.js:49-51` overwrites the HTML defaults (200 / 100 / 20) with scaled values. The HTML values are therefore misleading, and the dot size default differs too (HTML `2`, JS `3`).
 - `roundTo5(x)` = `ceil((x + 1) / 5) * 5` always rounds *up*, and adds 5 when `x` is already a multiple of 5. Use `Math.round(x / 5) * 5`.
 - Nothing warns when `r1 + r2 + r3 > min(cw, ch) / 2`, so the drawing is silently clipped at the canvas edge.
 - **Fix:** one source of defaults, in JS or HTML. Add a "fit to canvas" option that scales all radii so the sum fits.
+- **Report (done):** Removed the JS code that overwrote the radii, and `roundTo5()`. The HTML values are now the only defaults (200 / 100 / 20, dot size 2; the unused JS `dotSize = 3` is now 2). Added a "Fit to canvas" checkbox (on by default, saved and pasted as `fit`): when `r1 + r2 + r3` is larger than `min(cw, ch)/2 - dotSize`, all radii are scaled by `fitScale` while drawing (the inputs are not changed). With it off, the same condition shows a warning that the drawing will be clipped.
 
-### B4. Layout / markup issues
+### B4. ✅ DONE – Layout / markup issues
 - `index.html`: duplicate `<meta charset>` and `<meta viewport>` (lines 5-9). The Bootstrap script is loaded in `<head>` without `defer`.
 - Settings are a `<table>` with `<br>` spacer rows. There are no `<label for>` associations, so clicking a label does nothing, and screen readers get no names. Use Bootstrap form groups with real labels.
 - `class="btn btn-warning bg-dark"`: `bg-dark` overrides the variant, so the colour variants are pointless.
 - Checkboxes have an empty `value=""`. `style.css` sets `input { width: 100px }` for every input, including checkboxes.
 - Container padding `px-5` wastes space on mobile. The `<h1>` is a direct child of `.row` without a column.
 - Redundant `body { background-color: black }`, since `bg-dark` is already set.
+- **Report (done):** `index.html`: removed the duplicate `<meta charset>` / `<meta viewport>`, added `defer` to the Bootstrap script, replaced the `<table>` and `<br>` spacer rows with Bootstrap `row` / `col-6` form rows grouped with `mt-3`, and gave every field a `<label for>` (so clicking a label works and screen readers get names). Buttons use `btn-outline-warning/success/primary` instead of `bg-dark`, so the colour variants show. Removed the empty checkbox `value=""`, and `input { width: 100px }` and the redundant `body` background rule from `style.css`. The container uses `px-3 px-md-5 py-3 py-md-5`, and the `<h1>` and intro are in a `col-12`. Button rows use `g-2` instead of `mx-1` (no horizontal scrollbar on a 420px screen).
 
 ---
 

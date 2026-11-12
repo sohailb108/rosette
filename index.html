@@ -2,137 +2,133 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spirograph</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spirograph</title>
 
-    <script src="lib/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="lib/bootstrap/bootstrap.bundle.min.js" defer></script>
     <link rel="stylesheet" href="lib/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body class="bg-dark text-light fst-italic">
 
-    <div class="container-fluid px-5 py-5">
+    <div class="container-fluid px-3 px-md-5 py-3 py-md-5">
 
         <div class="row">
-            <h1>Spirograph</h1>
-            <p>Three interconnected circles rotate, each with its center positioned at the end of the previous circle's
+            <div class="col-12">
+                <h1>Spirograph</h1>
+                <p>Three interconnected circles rotate, each with its center positioned at the end of the previous circle's
                 radius. "Speed2" and "Speed3" represent the rotational speeds of the second and third circles relative to
                 the first circle. "Step" is the increment of the angle in radians. "Turns" is the number of full rotations
                 of the first circle. The "Animate" checkbox will animate the drawing. The "Interval" is the delay between
                 each line drawn. Press Enter to draw.
-            </p>
+                </p>
+            </div>
         </div>
 
         <div class="row">
             <div class="col-xl-9 col-md-7 col-sm-12" id="canvasContainer">
-                <canvas id="myCanvas">
-                    Your browser does not support the HTML5 canvas tag.</canvas>
+                <div id="canvasWrap">
+                    <canvas id="myCanvas">
+                        Your browser does not support the HTML5 canvas tag.</canvas>
+                </div>
             </div>
 
             <div class="col-xl-3 col-md-5 col-sm-12">
 
-                <div class="row mt-1">
-                    <button onclick="draw(true)" class="col btn btn-warning bg-dark text-light fst-italic mx-1">Draw New</button>
-                    <button onclick="draw(false)" class="col btn btn-warning bg-dark text-light fst-italic mx-1">Draw Over</button>
+                <div class="row mt-1 g-2">
+                    <button onclick="draw(true)" class="col btn btn-outline-warning text-light fst-italic">Draw New</button>
+                    <button onclick="draw(false)" class="col btn btn-outline-warning text-light fst-italic">Draw Over</button>
                 </div>
-                <div class="row mt-1">
-                    <a href="#" onclick="saveImage()" download="spirograph.png" class="col btn btn-success bg-dark text-light mx-1" id="saveImage">Save Image</a>
-                    <button onclick="saveVideo()" class="col btn btn-success bg-dark text-light fst-italic mx-1" id="saveVideo" disabled>Save Video</button>
+                <div class="row mt-1 g-2">
+                    <a href="#" onclick="saveImage()" download="spirograph.png" class="col btn btn-outline-success text-light" id="saveImage">Save Image</a>
+                    <button onclick="saveVideo()" class="col btn btn-outline-success text-light fst-italic" id="saveVideo" disabled>Save Video</button>
                 </div>
 
-                <table class="w-100">
-                    <tr>
-                        <td><br></td>
-                    </tr>
-                    <tr>
-                        <td>Radius1:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="txtRadius1" value="200"></td>
-                    </tr>
-                    <tr>
-                        <td>Radius2:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="txtRadius2" value="100"></td>
-                    </tr>
-                    <tr>
-                        <td>Radius3:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="txtRadius3" value="20"></td>
-                    </tr>
-                    <tr>
-                        <td><br></td>
-                    </tr>
-                    <tr>
-                        <td>Speed2:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="txtSpeed1" value="500"></td>
-                    </tr>
-                    <tr>
-                        <td>Speed3:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="txtSpeed2" value="5"></td>
-                    </tr>
-                    <tr>
-                        <td><br></td>
-                    </tr>
-                    <tr>
-                        <td>Step:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="txtStep" value="0.005"></td>
-                    </tr>
-                    <tr>
-                        <td>Turns:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="txtTurns" value="2"></td>
-                    </tr>
-                    <tr>
-                        <td><br></td>
-                    </tr>
-                    <tr>
-                        <td>Color1:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="txtColor1" value="magenta"></td>
-                    </tr>
-                    <tr>
-                        <td>Color2:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="color2" value="yellow"></td>
-                    </tr>
-                    <tr>
-                        <td>Color3:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="txtColor3" value="red"></td>
-                    </tr>
-                    <tr>
-                        <td><br></td>
-                    </tr>
-                    <tr>
-                        <td>Line/Dot Width:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="txtDotSize" value="2"></td>
-                    </tr>
-                    <tr>
-                        <td>Use Dots</td>
-                        <td><input class="form-check-input" type="checkbox" value="" id="chkDots" checked></td>
-                    </tr>
-                    <tr>
-                        <td><br></td>
-                    </tr>
-                    <tr>
-                        <td>Animate</td>
-                        <td><input class="form-check-input" type="checkbox" value="" id="chkAnimate" checked></td>
-                    </tr>
-                    <tr>
-                        <td>Interval:</td>
-                        <td><input type="text" class="form-control bg-dark text-light" id="txtPause" value="9"></td>
-                    </tr>
-                    <tr>
-                        <td><br></td>
-                    </tr>
-                </table>
+                <div class="mt-3">
+                    <div class="row mb-1 align-items-center">
+                        <label for="txtRadius1" class="col-6 col-form-label">Radius1:</label>
+                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtRadius1" value="200"></div>
+                    </div>
+                    <div class="row mb-1 align-items-center">
+                        <label for="txtRadius2" class="col-6 col-form-label">Radius2:</label>
+                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtRadius2" value="100"></div>
+                    </div>
+                    <div class="row mb-1 align-items-center">
+                        <label for="txtRadius3" class="col-6 col-form-label">Radius3:</label>
+                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtRadius3" value="20"></div>
+                    </div>
+                    <div class="row mb-1 align-items-center">
+                        <label for="chkFit" class="col-6 form-check-label">Fit to canvas</label>
+                        <div class="col-6"><input class="form-check-input" type="checkbox" id="chkFit" checked></div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="row mb-1 align-items-center">
+                        <label for="txtSpeed1" class="col-6 col-form-label">Speed2:</label>
+                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtSpeed1" value="500"></div>
+                    </div>
+                    <div class="row mb-1 align-items-center">
+                        <label for="txtSpeed2" class="col-6 col-form-label">Speed3:</label>
+                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtSpeed2" value="5"></div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="row mb-1 align-items-center">
+                        <label for="txtStep" class="col-6 col-form-label">Step:</label>
+                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtStep" value="0.005"></div>
+                    </div>
+                    <div class="row mb-1 align-items-center">
+                        <label for="txtTurns" class="col-6 col-form-label">Turns:</label>
+                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtTurns" value="2"></div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="row mb-1 align-items-center">
+                        <label for="txtColor1" class="col-6 col-form-label">Color1:</label>
+                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtColor1" value="magenta"></div>
+                    </div>
+                    <div class="row mb-1 align-items-center">
+                        <label for="color2" class="col-6 col-form-label">Color2:</label>
+                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="color2" value="yellow"></div>
+                    </div>
+                    <div class="row mb-1 align-items-center">
+                        <label for="txtColor3" class="col-6 col-form-label">Color3:</label>
+                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtColor3" value="red"></div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="row mb-1 align-items-center">
+                        <label for="txtDotSize" class="col-6 col-form-label">Line/Dot Width:</label>
+                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtDotSize" value="2"></div>
+                    </div>
+                    <div class="row mb-1 align-items-center">
+                        <label for="chkDots" class="col-6 form-check-label">Use Dots</label>
+                        <div class="col-6"><input class="form-check-input" type="checkbox" id="chkDots" checked></div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="row mb-1 align-items-center">
+                        <label for="chkAnimate" class="col-6 form-check-label">Animate</label>
+                        <div class="col-6"><input class="form-check-input" type="checkbox" id="chkAnimate" checked></div>
+                    </div>
+                    <div class="row mb-1 align-items-center">
+                        <label for="txtPause" class="col-6 col-form-label">Interval:</label>
+                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtPause" value="9"></div>
+                    </div>
+                </div>
+                <div class="mt-3"></div>
                 Local Storage:
-                <div class="row mt-1">
-                    <button onclick="saveParams()" class="col btn btn-primary bg-dark text-light fst-italic mx-1">Save</button>
-                    <button onclick="loadParams()" class="col btn btn-primary bg-dark text-light fst-italic mx-1">Load</button>
+                <div class="row mt-1 g-2">
+                    <button onclick="saveParams()" class="col btn btn-outline-primary text-light fst-italic">Save</button>
+                    <button onclick="loadParams()" class="col btn btn-outline-primary text-light fst-italic">Load</button>
                 </div>
                 <br>
                 Clipboard:
-                <div class="row mt-1">
-                    <button onclick="toClipboard()" class="col btn btn-primary bg-dark text-light fst-italic mx-1">Copy</button>
-                    <button onclick="fromClipboard()" class="col btn btn-primary bg-dark text-light fst-italic mx-1">Paste</button>
+                <div class="row mt-1 g-2">
+                    <button onclick="toClipboard()" class="col btn btn-outline-primary text-light fst-italic">Copy</button>
+                    <button onclick="fromClipboard()" class="col btn btn-outline-primary text-light fst-italic">Paste</button>
                 </div>
                 <div id="message" class="alert py-1 px-2 mt-2 mb-0 d-none" role="status" aria-live="polite"></div>
 
