@@ -107,7 +107,7 @@ function captionFor(p) {
     const colors = p.stops.map(s => s[1]).join(", ");
     const colorText = p.colorMode === "solid" ? `Color: ${p.stops[0][1]}`
         : p.colorMode === "curve" ? `Colors along the curve: ${colors}`
-        : `Colors (gradient ${p.colorAngle}\u00b0): ${colors}`;
+        : `Colors (${p.gradType || "linear"} gradient, ${p.colorAngle}\u00b0): ${colors}`;
     return `R1=${p.r1}, R2=${p.r2}, R3=${p.r3}${shapes}${ratio}, S1=${p.s1}, S2=${p.s2}, P=${p.step}, T=${p.turns}, ${mode}, ${colorText}`;
 }
 

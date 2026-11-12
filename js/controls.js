@@ -13,24 +13,10 @@ const SHAPE_ICONS = {
     ellipse: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5"/></svg>',
 };
 const syncers = [];
-const colorProbe = document.createElement("canvas").getContext("2d");
 
 // Fires the same event a keystroke would, so the "invalid" highlight is cleared.
 function notifyInput(el) {
     el.dispatchEvent(new Event("input", { bubbles: true }));
-}
-
-// CSS colour string -> "#rrggbb" for <input type=color>, or null if it isn't a valid colour.
-function toHex(text) {
-    if (!CSS.supports("color", text.trim()))
-        return null;
-    colorProbe.fillStyle = "#000";
-    colorProbe.fillStyle = text.trim();
-    const c = colorProbe.fillStyle; // "#rrggbb", or "rgba(...)" when translucent
-    if (c[0] === "#")
-        return c;
-    const m = c.match(/\d+/g);
-    return "#" + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, "0")).join("");
 }
 
 function addSlider(id, [min, max, step]) {

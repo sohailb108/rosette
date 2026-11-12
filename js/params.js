@@ -24,7 +24,8 @@ const FIELDS = [
     { key: "turns", id: "txtTurns", type: "num", label: "Turns", gt: 0 },
     { key: "stops", id: "txtStops", type: "stops", label: "Colors" },
     { key: "colorMode", id: "selColorMode", type: "choice", options: COLOR_MODES },
-    { key: "colorAngle", id: "txtColorAngle", type: "num", label: "Gradient angle" },
+    { key: "gradType", id: "selGradType", type: "choice", options: GRADIENT_TYPES },
+    { key: "colorAngle", id: "txtColorAngle", type: "num", label: "Angle" },
     { key: "dotSize", id: "txtDotSize", type: "num", label: "Line/Dot Width", gt: 0 },
     { key: "putDots", id: "chkDots", type: "bool" },
     { key: "doAnimate", id: "chkAnimate", type: "bool" },
@@ -103,6 +104,10 @@ function applyParams(p) {
         const perTick = src.pause < 10 ? 100 - src.pause * 10 : 1;
         src.pointsPerFrame = Math.max(1, Math.round(perTick * 16 / Math.max(src.pause, 4)));
     }
+
+    // Older format: three colours `color1..3` instead of a list of stops.
+    if (src.stops === undefined && [src.color1, src.color2, src.color3].every(c => typeof c === "string"))
+        src.stops = [[0, src.color1], [0.5, src.color2], [1, src.color3]];
 
     const result = readInputs();
     for (const f of FIELDS) {

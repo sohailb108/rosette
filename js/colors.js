@@ -19,6 +19,8 @@
     const solidsEl = document.getElementById("solids");
     const text = document.getElementById("stopText");
     const removeBtn = document.getElementById("stopRemove");
+    const gradTypeField = document.getElementById("gradTypeField");
+    const gradTypeSelect = document.getElementById("selGradType");
     const angleField = document.getElementById("angleField");
     const hint = document.getElementById("colorModeHint");
 
@@ -53,6 +55,8 @@
     let drag = null; // { index, removing }
     const handles = [];
 
+    // Solid mode uses the stop with the lowest position, as the drawing does (not the first handle).
+    const solidIndex = () => stops.reduce((m, s, i) => s[0] < stops[m][0] ? i : m, 0);
     const sorted = () => stops.slice().sort((a, b) => a[0] - b[0]);
     const serialize = list => JSON.stringify(list.map(([p, c]) => [+p.toFixed(3), c]));
     const isSolid = () => modeSelect.value === "solid";
@@ -84,17 +88,19 @@
             h.classList.toggle("removing", !!drag && drag.removing && drag.index === i);
         });
         wrap.classList.toggle("hidden", solid);
-        angleField.classList.toggle("hidden", modeSelect.value !== "gradient");
+        const isGradient = modeSelect.value === "gradient";
+        gradTypeField.classList.toggle("hidden", !isGradient);
+        angleField.classList.toggle("hidden", !isGradient || gradTypeSelect.value === "radial");
         hint.textContent = MODE_HINTS[modeSelect.value] || "";
         palettesEl.classList.toggle("hidden", solid);
         solidsEl.classList.toggle("hidden", !solid);
         for (const b of solidsEl.children)
-            b.setAttribute("aria-pressed", b.dataset.color === stops[0][1].toLowerCase());
+            b.setAttribute("aria-pressed", b.dataset.color === stops[solidIndex()][1].toLowerCase());
         tools.classList.toggle("hidden", solid);
         removeBtn.classList.toggle("hidden", solid);
         removeBtn.disabled = stops.length <= MIN_STOPS;
 
-        const sel = stops[solid ? 0 : selected];
+        const sel = stops[solid ? solidIndex() : selected];
         if (document.activeElement !== text)
             text.value = sel[1];
         swatch.style.setProperty("--c", sel[1]);
@@ -170,7 +176,7 @@
     });
 
     function setSelectedColor(css) {
-        stops[isSolid() ? 0 : selected][1] = css;
+        stops[isSolid() ? solidIndex() : selected][1] = css;
         commit();
     }
     text.addEventListener("input", () => { if (CSS.supports("color", text.value.trim())) setSelectedColor(text.value.trim()); });
@@ -279,6 +285,8 @@
     sv.addEventListener("pointerdown", e => { sv.setPointerCapture(e.pointerId); svPoint(e); });
     sv.addEventListener("pointermove", e => { if (sv.hasPointerCapture(e.pointerId)) svPoint(e); });
     hueRange.addEventListener("input", () => { hue = +hueRange.value; pickerChanged(); });
+
+    gradTypeSelect.addEventListener("change", paint);
 
     // The field was changed from code (load, paste, restore, ...): follow it.
     syncers.push(() => {

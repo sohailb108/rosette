@@ -11,10 +11,12 @@ const MAX_SMOOTH_ANGLE = 0.5; // largest angle between samples that still follow
 // in one of three modes: "gradient" (a linear gradient across the canvas at colorAngle degrees),
 // "curve" (the colour follows the progress along the curve) or "solid" (the first stop only).
 const COLOR_MODES = ["gradient", "curve", "solid"];
+const GRADIENT_TYPES = ["linear", "reflected", "radial", "angular"];
 const MAX_STOPS = 8;
 const COLOR_STEPS = 256; // "curve" mode uses this many palette colours, one run of points each
 const DEFAULT_STOPS = [[0, "#ff3df0"], [0.5, "#ffe14d"], [1, "#ff4d4d"]];
 const colorParser = document.createElement("canvas").getContext("2d");
+const pixelProbe = (() => { const c = document.createElement("canvas"); c.width = c.height = 1; return c.getContext("2d", { willReadFrequently: true }); })();
 
 // CSS colour -> [r, g, b, a] (r, g, b: 0..255; a: 0..1)
 function parseColor(text) {
@@ -23,8 +25,16 @@ function parseColor(text) {
     const c = colorParser.fillStyle; // "#rrggbb", or "rgba(...)" when translucent
     if (c[0] === "#")
         return [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)).concat(1);
-    const m = c.match(/[\d.]+/g).map(Number);
-    return [m[0], m[1], m[2], m[3] ?? 1];
+    if (/^rgba?\(/.test(c)) {
+        const m = c.match(/[\d.]+/g).map(Number);
+        return [m[0], m[1], m[2], m[3] ?? 1];
+    }
+    // oklch(), lab(), color() ... come back as written: let the canvas convert them to pixels
+    pixelProbe.clearRect(0, 0, 1, 1);
+    pixelProbe.fillStyle = c;
+    pixelProbe.fillRect(0, 0, 1, 1);
+    const d = pixelProbe.getImageData(0, 0, 1, 1).data;
+    return [d[0], d[1], d[2], d[3] / 255];
 }
 
 // [r, g, b, a] -> "#rrggbb" (or "rgba(...)" when translucent)
@@ -53,10 +63,14 @@ function colorAt(stops, t) {
     return colorCss(mixStops(stops.map(([p, c]) => [p, parseColor(c)]), t));
 }
 
-// COLOR_STEPS colours spread over the stops, from the first to the last.
+// COLOR_STEPS colours that run over the stops from the first to the last and back again, so the
+// end of the curve has the colour of its start and the two merge without a visible seam.
 function paletteLut(stops) {
     const parsed = stops.map(([p, c]) => [p, parseColor(c)]);
-    return Array.from({ length: COLOR_STEPS }, (_, k) => colorCss(mixStops(parsed, k / (COLOR_STEPS - 1))));
+    return Array.from({ length: COLOR_STEPS }, (_, k) => {
+        const u = k / (COLOR_STEPS - 1);
+        return colorCss(mixStops(parsed, 1 - Math.abs(1 - 2 * u)));
+    });
 }
 
 // Which palette colour point i of n belongs to ("curve" mode).
@@ -73,12 +87,44 @@ function makePaint(g, p, w, h) {
         return { style: stops[0][1] };
     if (mode === "curve")
         return { lut: paletteLut(stops) };
+    // The gradient spans the curve itself (not the whole canvas), so all of its colours get used.
+    // "linear": along colorAngle; "reflected": the same, mirrored about the centre line;
+    // "radial": from the centre out to the farthest point; "angular": around the centre, starting
+    // at colorAngle (mirrored, so it has no seam).
+    const type = p.gradType || "linear";
     const a = (p.colorAngle ?? 45) * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a);
-    const half = (Math.abs(w * dx) + Math.abs(h * dy)) / 2; // reaches the corners
-    const gradient = g.createLinearGradient(w / 2 - dx * half, h / 2 - dy * half, w / 2 + dx * half, h / 2 + dy * half);
-    for (const [pos, color] of stops)
+    const pts = samplePoints(p);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, lo = Infinity, hi = -Infinity;
+    for (const { x, y } of pts) {
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+        const t = x * dx + y * dy;
+        lo = Math.min(lo, t); hi = Math.max(hi, t);
+    }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    if (!(hi > lo)) { lo -= 1; hi += 1; } // a single point
+    let gradient, list = stops;
+    if (type === "radial") {
+        const r = Math.max(1, ...pts.map(({ x, y }) => Math.hypot(x - cx, y - cy)));
+        gradient = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+    } else if (type === "angular" && g.createConicGradient)
+        gradient = g.createConicGradient(a, cx, cy);
+    else
+        gradient = g.createLinearGradient(lo * dx, lo * dy, hi * dx, hi * dy);
+    if (type === "reflected" || type === "angular")
+        list = [...stops.map(([pos, c]) => [pos / 2, c]), ...stops.slice().reverse().map(([pos, c]) => [1 - pos / 2, c])];
+    for (const [pos, color] of list)
         gradient.addColorStop(pos, color);
     return { style: gradient };
+}
+
+// Up to ~4000 evenly spread points of the curve, to measure where it goes.
+function samplePoints(p) {
+    const n = pointCount(p), stride = Math.max(1, Math.floor(n / 4000)), pts = [];
+    for (let i = 0; i <= n; i += stride)
+        pts.push(pointAt(p, i));
+    pts.push(pointAt(p, n));
+    return pts;
 }
 
 // Number of steps in a drawing. Both modes draw points i = 0..pointCount (inclusive).
@@ -135,7 +181,7 @@ function paintCurve(g, params, S, mainSize, { maxPoints = 60000, boost = 1 } = {
     const p = { ...params, cx: S / 2, cy: S / 2 };
     p.rings = ringsOf(p);
     const total = p.rings.reduce((sum, ring) => sum + ringExtent(ring, p.ratio), 0);
-    const maxTotal = mainSize / 2 - p.dotSize;
+    const maxTotal = Math.max(1, mainSize / 2 - p.dotSize);
     p.scale = (p.fit && total > maxTotal ? maxTotal / total : 1) * k;
     const coarse = pointCount(p) > maxPoints;
     if (coarse)

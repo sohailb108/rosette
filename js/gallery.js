@@ -19,7 +19,7 @@ const P = (name, { colors = ["#ff3df0", "#ffe14d", "#ff4d4d"], ...o }) => ({
     params: {
         version: PARAMS_VERSION, shape1: "circle", shape2: "circle", shape3: "circle", ratio: 0.5, fit: true,
         step: 0.002, dotSize: 1.5, putDots: false, doAnimate: true, pointsPerFrame: 60,
-        colorMode: "curve", colorAngle: 45, stops: colors.map((c, i) => [i / (colors.length - 1), c]), ...o,
+        colorMode: "curve", colorAngle: 45, gradType: "linear", stops: colors.map((c, i) => [i / (colors.length - 1), c]), ...o,
     },
 });
 const PRESETS = [
@@ -63,7 +63,11 @@ function renderThumb(params) {
 }
 
 // ----- stored curves -----
-let galleryItems = loadJson(GALLERY_KEY, []);
+function loadGallery() {
+    const items = loadJson(GALLERY_KEY, []);
+    return Array.isArray(items) ? items.filter(it => it && typeof it.params === "object" && it.params) : [];
+}
+let galleryItems = loadGallery();
 
 function storeGallery() {
     try {
@@ -119,7 +123,7 @@ function startRename(id, label) {
     let done = false;
     const finish = save => { if (done) return; done = true; save ? renameInGallery(id, input.value) : renderGallery(); };
     input.addEventListener("keydown", e => {
-        if (e.key === "Enter") finish(true);
+        if (e.key === "Enter") { e.stopPropagation(); finish(true); }
         else if (e.key === "Escape") { e.stopPropagation(); finish(false); }
     });
     input.addEventListener("blur", () => finish(true));
@@ -142,6 +146,16 @@ function exportGallery() {
     showMessage(`Exported ${galleryItems.length} curve${galleryItems.length === 1 ? "" : "s"}.`, "success");
 }
 
+// The raw field values (also the unparsed ones), to put the form back exactly as it was.
+function snapshotForm() {
+    return FIELDS.map(f => { const el = document.getElementById(f.id); return f.type === "bool" ? el.checked : el.value; });
+}
+function restoreForm(state) {
+    FIELDS.forEach((f, i) => { const el = document.getElementById(f.id); if (f.type === "bool") el.checked = state[i]; else el.value = state[i]; });
+    sync();
+}
+const FORM_DEFAULTS = snapshotForm(); // the page's initial values
+
 // Adds the curves of an exported file to the gallery (skipping invalid ones and, past the limit, the rest).
 function importGallery(file) {
     if (!file)
@@ -151,13 +165,14 @@ function importGallery(file) {
         if (!data || data.app !== "spirograph-gallery" || !Array.isArray(data.items))
             throw new Error("this is not a Spirograph gallery file");
         const before = galleryItems.slice();
-        const formState = readInputs(); // validating goes through the form fields; put them back after
+        const formState = snapshotForm(); // validating goes through the form fields; put them back after
         const fresh = [];
         let added = 0, skipped = 0;
         for (const raw of data.items) {
             if (galleryItems.length + fresh.length >= GALLERY_MAX_ITEMS || !raw || typeof raw.params !== "object" || !raw.params) { skipped++; continue; }
             try {
                 // run the params through the form's own rules: apply them, read them back, validate
+                restoreForm(FORM_DEFAULTS); // keys the item lacks get defaults, not the previous item's values
                 applyParams(raw.params);
                 if (validateInputs().length) throw new Error("invalid");
                 const params = getParams();
@@ -165,16 +180,17 @@ function importGallery(file) {
                     id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
                     name: String(raw.name || "Imported").slice(0, 40),
                     time: Number.isFinite(raw.time) ? raw.time : Date.now(),
-                    params, thumb: renderThumb(params),
+                    params, thumb: "", // made one per frame below
                 });
                 added++;
             } catch (e) { skipped++; }
         }
-        writeInputs(formState);
+        restoreForm(formState);
         validateInputs(); // clears any highlight left by a rejected curve
         galleryItems = [...fresh, ...galleryItems];
         if (!storeGallery()) galleryItems = before;
         renderGallery();
+        ensureItemThumbs();
         showMessage(`Imported ${added} curve${added === 1 ? "" : "s"}` + (skipped ? `, skipped ${skipped} (invalid or gallery full).` : "."), skipped && !added ? "warning" : "success");
     }).catch(e => showMessage("Could not import: " + e.message, "danger"));
 }
@@ -237,10 +253,33 @@ function renderGallery() {
     presetGrid.replaceChildren(...PRESETS.map(pr =>
         card(pr.name, presetThumbs && presetThumbs[pr.id], () => openFromGallery(pr.params))));
     myGrid.replaceChildren(...galleryItems.map(it => {
-        if (!it.thumb) { try { it.thumb = renderThumb(it.params); } catch (e) { /* keep placeholder */ } }
         return card(it.name, it.thumb, () => openFromGallery(it.params), () => deleteFromGallery(it.id), label => startRename(it.id, label));
     }));
     myEmpty.classList.toggle("hidden", galleryItems.length > 0);
+}
+
+// Makes the missing thumbnails of saved curves (e.g. after an import), one per animation frame.
+let itemThumbsRunning = false;
+function ensureItemThumbs() {
+    if (itemThumbsRunning || !galleryItems.some(it => !it.thumb))
+        return;
+    itemThumbsRunning = true;
+    const failed = new Set();
+    const next = () => {
+        const it = galleryItems.find(x => !x.thumb && !failed.has(x));
+        if (!it) {
+            itemThumbsRunning = false;
+            storeGallery();
+            return;
+        }
+        try {
+            it.thumb = renderThumb(it.params);
+            const img = myGrid.children[galleryItems.indexOf(it)]?.querySelector("img");
+            if (img) { img.src = it.thumb; img.classList.remove("pending"); }
+        } catch (e) { failed.add(it); } // leave the placeholder
+        requestAnimationFrame(next);
+    };
+    requestAnimationFrame(next);
 }
 
 // Makes the missing preset thumbnails one per animation frame, then caches them.
@@ -268,9 +307,10 @@ function ensurePresetThumbs() {
 }
 
 function openGallery() {
-    galleryItems = loadJson(GALLERY_KEY, []); // another tab may have changed it
+    galleryItems = loadGallery(); // another tab may have changed it
     renderGallery();
     ensurePresetThumbs();
+    ensureItemThumbs();
     galleryDialog.showModal();
 }
 
