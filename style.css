@@ -299,7 +299,18 @@ dialog#gallery::backdrop { background: rgba(5, 5, 10, .7); backdrop-filter: blur
     display: none; place-items: center; font-size: 16px; line-height: 1; color: #fff;
     background: rgba(0, 0, 0, .7); border: 1px solid var(--border); border-radius: 50%; cursor: pointer;
 }
-.gcard:hover .gcard-delete, .gcard-delete:focus-visible { display: grid; }
+.gcard-rename-btn {
+    position: absolute; top: 10px; left: 10px; width: 22px; height: 22px; padding: 0;
+    display: none; place-items: center; font-size: 12px; line-height: 1; color: #fff;
+    background: rgba(0, 0, 0, .7); border: 1px solid var(--border); border-radius: 50%; cursor: pointer;
+}
+.gcard:hover .gcard-delete, .gcard-delete:focus-visible,
+.gcard:hover .gcard-rename-btn, .gcard-rename-btn:focus-visible { display: grid; }
+.gcard-rename-btn:hover { background: var(--accent); border-color: var(--accent); }
+.gcard-rename {
+    width: 100%; min-width: 0; padding: 1px 4px; font: inherit; font-size: 12px; text-align: center;
+    color: var(--text); background: var(--surface); border: 1px solid var(--accent); border-radius: 4px;
+}
 .gcard-delete:hover { background: var(--danger); border-color: var(--danger); }
 @keyframes pulse { 50% { opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { .gcard-open img.pending { animation: none; } .gcard-open { transition: none; } }

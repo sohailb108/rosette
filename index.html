@@ -100,6 +100,9 @@
     <dialog id="gallery" aria-labelledby="galleryTitle">
         <header class="sheet-head">
             <h2 id="galleryTitle">Gallery</h2>
+            <button data-action="importGallery" class="btn" title="Add curves from a gallery file">Import</button>
+            <button data-action="exportGallery" class="btn" title="Save your curves to a file">Export</button>
+            <input type="file" id="galleryImportFile" accept=".json,application/json" hidden>
             <button data-action="saveToGallery" class="btn primary" title="Save the current parameters, with a thumbnail">Save current to gallery</button>
             <button type="button" class="btn icon" data-action="closeGallery" aria-label="Close">&times;</button>
         </header>

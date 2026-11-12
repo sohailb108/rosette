@@ -31,6 +31,18 @@ const PRESETS = [
     P("Ellipse bloom", { r1: 200, r2: 100, r3: 40, s1: 3, s2: 8, shape1: "ellipse", shape2: "ellipse", shape3: "circle", ratio: 0.4, turns: 1, color1: "#60a5fa", color2: "#e879f9", color3: "#fb7185" }),
     P("Tight knot", { r1: 160, r2: 140, r3: 60, s1: 11, s2: -4, step: 0.001, turns: 1, dotSize: 1, color1: "#ffffff", color2: "#7dd3fc", color3: "#6366f1" }),
     P("Cogwheel", { r1: 210, r2: 50, r3: 25, s1: 12, s2: 24, turns: 1, color1: "#a3e635", color2: "#2dd4bf", color3: "#38bdf8" }),
+    P("Trefoil", { r1: 220, r2: 60, r3: 0, s1: 3, s2: 1, turns: 1, dotSize: 2.5, color1: "#f472b6", color2: "#c084fc", color3: "#60a5fa" }),
+    P("Orbit", { r1: 150, r2: 100, r3: 50, s1: -2, s2: 5, turns: 1, dotSize: 2, color1: "#fde047", color2: "#fb923c", color3: "#ef4444" }),
+    P("Snowflake", { r1: 200, r2: 70, r3: 35, s1: 6, s2: 12, turns: 1, dotSize: 1.5, color1: "#e0f2fe", color2: "#7dd3fc", color3: "#38bdf8" }),
+    P("Pretzel", { r1: 170, r2: 110, r3: 55, s1: 2, s2: -3, turns: 1, dotSize: 3, color1: "#fdba74", color2: "#f472b6", color3: "#a78bfa" }),
+    P("Moiré", { r1: 200, r2: 90, r3: 30, s1: 29, s2: -31, step: 0.0015, turns: 1, dotSize: 1, color1: "#2dd4bf", color2: "#ffffff", color3: "#f472b6" }),
+    P("Square bloom", { r1: 170, r2: 100, r3: 40, s1: 5, s2: -3, shape1: "square", shape2: "square", shape3: "circle", turns: 1, color1: "#4ade80", color2: "#22d3ee", color3: "#818cf8" }),
+    P("Diamond ring", { r1: 190, r2: 90, r3: 0, s1: 7, s2: 1, shape1: "square", shape2: "circle", shape3: "circle", turns: 1, dotSize: 2, color1: "#fbbf24", color2: "#fb7185", color3: "#e879f9" }),
+    P("Egg", { r1: 200, r2: 80, r3: 40, s1: 4, s2: 9, shape1: "ellipse", shape2: "circle", shape3: "ellipse", ratio: 0.6, turns: 1, color1: "#f9a8d4", color2: "#fde68a", color3: "#86efac" }),
+    P("Flat spiral", { r1: 210, r2: 110, r3: 30, s1: 13, s2: 2, shape1: "ellipse", shape2: "ellipse", shape3: "ellipse", ratio: 0.3, step: 0.002, turns: 1, color1: "#38bdf8", color2: "#34d399", color3: "#fde047" }),
+    P("Crown", { r1: 180, r2: 80, r3: 50, s1: 8, s2: -16, turns: 1, dotSize: 2, color1: "#facc15", color2: "#f97316", color3: "#dc2626" }),
+    P("Dream", { r1: 220, r2: 100, r3: 20, s1: 9.5, s2: 4.5, turns: 2, step: 0.002, dotSize: 1, color1: "#818cf8", color2: "#f0abfc", color3: "#67e8f9" }),
+    P("Spiderweb", { r1: 200, r2: 120, r3: 40, s1: 19, s2: -21, step: 0.001, turns: 1, dotSize: 1, color1: "#d1d5db", color2: "#9ca3af", color3: "#ffffff" }),
 ];
 
 function loadJson(key, fallback) {
@@ -120,6 +132,85 @@ function deleteFromGallery(id) {
     renderGallery();
 }
 
+function renameInGallery(id, name) {
+    const it = galleryItems.find(x => x.id === id);
+    name = name.trim().slice(0, 40);
+    if (it && name && name !== it.name) { it.name = name; storeGallery(); }
+    renderGallery();
+}
+
+// Replaces a card's label with a text field; Enter or leaving the field saves, Escape cancels.
+function startRename(id, label) {
+    const it = galleryItems.find(x => x.id === id);
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "gcard-rename";
+    input.value = it.name;
+    input.maxLength = 40;
+    input.setAttribute("aria-label", "Name");
+    let done = false;
+    const finish = save => { if (done) return; done = true; save ? renameInGallery(id, input.value) : renderGallery(); };
+    input.addEventListener("keydown", e => {
+        if (e.key === "Enter") finish(true);
+        else if (e.key === "Escape") { e.stopPropagation(); finish(false); }
+    });
+    input.addEventListener("blur", () => finish(true));
+    label.replaceWith(input);
+    input.focus();
+    input.select();
+}
+
+// Saves the gallery as a JSON file (names and parameters; thumbnails are made again on import).
+function exportGallery() {
+    if (!galleryItems.length)
+        return showMessage("Nothing to export: save a curve to the gallery first.", "warning");
+    const data = { app: "spirograph-gallery", version: 1,
+        items: galleryItems.map(({ name, time, params }) => ({ name, time, params })) };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
+    a.download = "spirograph-gallery.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showMessage(`Exported ${galleryItems.length} curve${galleryItems.length === 1 ? "" : "s"}.`, "success");
+}
+
+// Adds the curves of an exported file to the gallery (skipping invalid ones and, past the limit, the rest).
+function importGallery(file) {
+    if (!file)
+        return;
+    file.text().then(text => {
+        const data = JSON.parse(text);
+        if (!data || data.app !== "spirograph-gallery" || !Array.isArray(data.items))
+            throw new Error("this is not a Spirograph gallery file");
+        const before = galleryItems.slice();
+        const formState = readInputs(); // validating goes through the form fields; put them back after
+        const fresh = [];
+        let added = 0, skipped = 0;
+        for (const raw of data.items) {
+            if (galleryItems.length + fresh.length >= GALLERY_MAX_ITEMS || !raw || typeof raw.params !== "object" || !raw.params) { skipped++; continue; }
+            try {
+                // run the params through the form's own rules: apply them, read them back, validate
+                applyParams(raw.params);
+                if (validateInputs().length) throw new Error("invalid");
+                const params = getParams();
+                fresh.push({
+                    id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                    name: String(raw.name || "Imported").slice(0, 40),
+                    time: Number.isFinite(raw.time) ? raw.time : Date.now(),
+                    params, thumb: renderThumb(params),
+                });
+                added++;
+            } catch (e) { skipped++; }
+        }
+        writeInputs(formState);
+        validateInputs(); // clears any highlight left by a rejected curve
+        galleryItems = [...fresh, ...galleryItems];
+        if (!storeGallery()) galleryItems = before;
+        renderGallery();
+        showMessage(`Imported ${added} curve${added === 1 ? "" : "s"}` + (skipped ? `, skipped ${skipped} (invalid or gallery full).` : "."), skipped && !added ? "warning" : "success");
+    }).catch(e => showMessage("Could not import: " + e.message, "danger"));
+}
+
 function openFromGallery(params) {
     applyParams(params);
     galleryDialog.close();
@@ -133,7 +224,7 @@ const myGrid = document.getElementById("myGrid");
 const myEmpty = document.getElementById("myEmpty");
 let presetThumbs = null; // { presetId: dataURL }, from the cache or made on first open
 
-function card(name, thumb, onOpen, onDelete) {
+function card(name, thumb, onOpen, onDelete, onRename) {
     const el = document.createElement("div");
     el.className = "gcard";
     const b = document.createElement("button");
@@ -151,6 +242,16 @@ function card(name, thumb, onOpen, onDelete) {
     b.append(img, label);
     b.addEventListener("click", onOpen);
     el.append(b);
+    if (onRename) {
+        const r = document.createElement("button");
+        r.type = "button";
+        r.className = "gcard-rename-btn";
+        r.title = "Rename " + name;
+        r.setAttribute("aria-label", "Rename " + name);
+        r.textContent = "\u270e";
+        r.addEventListener("click", () => onRename(label));
+        el.append(r);
+    }
     if (onDelete) {
         const d = document.createElement("button");
         d.type = "button";
@@ -169,7 +270,7 @@ function renderGallery() {
         card(pr.name, presetThumbs && presetThumbs[pr.id], () => openFromGallery(pr.params))));
     myGrid.replaceChildren(...galleryItems.map(it => {
         if (!it.thumb) { try { it.thumb = renderThumb(it.params); } catch (e) { /* keep placeholder */ } }
-        return card(it.name, it.thumb, () => openFromGallery(it.params), () => deleteFromGallery(it.id));
+        return card(it.name, it.thumb, () => openFromGallery(it.params), () => deleteFromGallery(it.id), label => startRename(it.id, label));
     }));
     myEmpty.classList.toggle("hidden", galleryItems.length > 0);
 }
@@ -206,3 +307,8 @@ function openGallery() {
 }
 
 galleryDialog.addEventListener("click", e => { if (e.target === galleryDialog) galleryDialog.close(); }); // backdrop
+
+document.getElementById("galleryImportFile").addEventListener("change", e => {
+    importGallery(e.target.files[0]);
+    e.target.value = ""; // so the same file can be chosen again
+});

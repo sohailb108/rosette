@@ -22,7 +22,8 @@ No build step and no server: open `index.html` in a recent Chromium-based browse
 
 **Gallery** opens a sheet with built-in presets and the curves you saved with **Save current to
 gallery** (up to 60, kept in this browser's local storage). Click a thumbnail to load and draw it;
-hover a saved curve and press × to delete it. Thumbnails are drawn offscreen at 192 px and stored as
+hover a saved curve to rename it (✎) or delete it (×). **Export** saves your curves to a
+`spirograph-gallery.json` file and **Import** adds the curves of such a file (thumbnails are made again). Thumbnails are drawn offscreen at 192 px and stored as
 small JPEGs: a saved curve keeps its thumbnail with its parameters, and the preset thumbnails are made
 the first time the gallery is opened and cached afterwards.
 

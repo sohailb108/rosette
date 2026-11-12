@@ -30,6 +30,8 @@ const ACTIONS = {
     openGallery: () => openGallery(),
     closeGallery: () => galleryDialog.close(),
     saveToGallery: () => saveToGallery(),
+    exportGallery: () => exportGallery(),
+    importGallery: () => document.getElementById("galleryImportFile").click(),
 };
 document.addEventListener("click", function (event) {
     const btn = event.target.closest("[data-action]");
