@@ -16,23 +16,26 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
 - `main.js:158` uses `strokeRect(x, y, 1, 1)`. The static path (`main.js:185`) uses `strokeRect(x, y, dotSize, dotSize)`.
 - `lineWidth = dotSize` also applies to the stroked outline, so the final dot is about `size + dotSize` wide. That is 1+d when animated and 2d when static, so the same params give different pictures. Dots are also anchored at their top-left corner, so they are shifted by half a dot relative to the line.
 - **Fix:** write one `plot(x, y)` helper used by both paths. Use `ctx.fillRect(x - d/2, y - d/2, d, d)` or `arc`, with a gradient `fillStyle`. Don't stroke rectangles.
-- **Report (done):** added a `plot(x, y)` helper in `main.js` that does `ctx.fillRect(x - dotSize/2, y - dotSize/2, dotSize, dotSize)`. Both `DrawCirclesDelayed` and `DrawCircles` now call it instead of `strokeRect`, so animated and static dots have the same size (`dotSize`) and are centred on the point. `draw()` now also sets `ctx.fillStyle = gradient` so dots get the gradient colour. `lineWidth` is unchanged and now only affects line mode. Not run in a browser.
+- **Report (done):** added a `plot(x, y)` helper in `main.js` that draws a filled circle of diameter `dotSize` centred on the point (`beginPath`, `arc(x, y, dotSize/2, 0, 2π)`, `fill`). Both `DrawCirclesDelayed` and `DrawCircles` now call it instead of `strokeRect`, so animated and static dots have the same size (`dotSize`) and are centred on the point (dots are now round, not square). `draw()` now also sets `ctx.fillStyle = gradient` so dots get the gradient colour. `lineWidth` is unchanged and now only affects line mode. Not run in a browser.
 
-### A3. "Load" (localStorage) doesn't restore the interval, dot size or dot mode
+### A3. ✅ DONE – "Load" (localStorage) doesn't restore the interval, dot size or dot mode
 - `main.js:278` destructures `pause` into a new implicit global, but `writeInputs()` reads `pauseDuration`. The interval field is never restored.
 - `saveParams` (`main.js:283`) doesn't store `dotSize` or `putDots`, so those are never restored either.
 - `JSON.parse(localStorage.getItem("Params"))` is `null` if nothing was saved, so destructuring throws `TypeError`.
 - **Fix:** use one shared `getParams()` / `applyParams()` pair for localStorage and clipboard. Map `pause` to `pauseDuration`, include every field, and guard against `null`.
+- **Report (done):** Added shared `getParams()` / `applyParams()` in `main.js`. `getParams()` returns every field (including `dotSize` and `putDots`) with `pause` mapped from `pauseDuration`; `saveParams` now uses it. `loadParams` uses `applyParams`, which maps `pause` to `pauseDuration`, and it handles a missing `Params` entry (alerts "No saved parameters found") and bad JSON (try/catch plus alert) instead of throwing. The stray globals are gone. Not run in a browser.
 
-### A4. "Paste" (clipboard) doesn't restore the dots checkbox or the interval
+### A4. ✅ DONE – "Paste" (clipboard) doesn't restore the dots checkbox or the interval
 - `main.js:295` destructures `useDots` (a typo for `putDots`) and `pause` (not `pauseDuration`). Both create stray globals, so "Use Dots" and "Interval" are never applied.
 - There is no `try/catch` around `JSON.parse` and no `.catch()` on the promise. Invalid or empty clipboard text causes an unhandled rejection with no feedback.
 - Missing keys become `undefined`, and `writeInputs` then writes the string `"undefined"` into the inputs.
 - **Fix:** same shared `applyParams()` as A3. Validate each key, keep the current value when it is missing, and show a message on failure.
+- **Report (done):** `fromClipboard` now goes through the same `applyParams()`, so `putDots` (also accepted as legacy `useDots`) and `pause` are applied with no stray globals. `applyParams` checks each key (numbers must be finite, colours non-empty strings, flags booleans) and keeps the current value for missing or invalid keys, so `"undefined"` is never written into the inputs. `JSON.parse` errors and clipboard errors are caught with `.catch()` and shown with an alert.
 
-### A5. Save / Copy use stale values, not what is currently in the form
+### A5. ✅ DONE – Save / Copy use stale values, not what is currently in the form
 - `saveParams` and `toClipboard` serialize the globals `r1, r2, …`, which are only refreshed by `readInputs()` inside `draw()`. If you edit a field and click Copy or Save without drawing, the old values are saved.
 - **Fix:** call `readInputs()` at the start of both functions.
+- **Report (done):** `getParams()` calls `readInputs()` first, and `saveParams` and `toClipboard` both use it, so they serialize what is currently in the form even if you haven't drawn. `applyParams` also calls `readInputs()` first, so keys missing from pasted data fall back to the current form values. `toClipboard` also gets a `.catch()` with an alert.
 
 ### A6. README "Cool Params" can't be pasted correctly
 - `README.md:4` uses the key `animate`, but the code expects `doAnimate`. It also has no `dotSize` / `putDots`, so pasting leaves the animate checkbox unchanged and `writeInputs` fills in `undefined` for the missing fields.

@@ -285,27 +285,63 @@ function addText() {
     ctx.fillText(`R1=${r1}, R2=${r2}, R3=${r3}, S1=${s1}, S2=${s2}, P=${step}, T=${turns}, Colors: ${color1}, ${color2}, ${color3}`, 10, ch - 10);
 }
 
-function loadParams() {
-    ({ r1, r2, r3, s1, s2, step, turns, color1, color2, color3, doAnimate, pause } = JSON.parse(localStorage.getItem("Params")));
+function getParams() {
+    readInputs();
+    return { r1, r2, r3, s1, s2, step, turns, color1, color2, color3, dotSize, putDots, doAnimate, pause: pauseDuration };
+}
+
+// Applies the keys that are present and valid; missing/invalid keys keep their current value.
+function applyParams(p) {
+    if (!p || typeof p !== "object")
+        throw new Error("not an object");
+
+    readInputs();
+    const num = (v, old) => (v !== null && v !== "" && Number.isFinite(+v)) ? +v : old;
+    const str = (v, old) => (typeof v === "string" && v !== "") ? v : old;
+    const bool = (v, old) => (typeof v === "boolean") ? v : old;
+
+    r1 = num(p.r1, r1);
+    r2 = num(p.r2, r2);
+    r3 = num(p.r3, r3);
+    s1 = num(p.s1, s1);
+    s2 = num(p.s2, s2);
+    step = num(p.step, step);
+    turns = num(p.turns, turns);
+    color1 = str(p.color1, color1);
+    color2 = str(p.color2, color2);
+    color3 = str(p.color3, color3);
+    dotSize = num(p.dotSize, dotSize);
+    putDots = bool(p.putDots, bool(p.useDots, putDots));
+    doAnimate = bool(p.doAnimate, bool(p.animate, doAnimate));
+    pauseDuration = num(p.pause, num(p.pauseDuration, pauseDuration));
     writeInputs();
 }
 
+function loadParams() {
+    let saved = null;
+    try {
+        saved = JSON.parse(localStorage.getItem("Params"));
+        if (saved === null)
+            return alert("No saved parameters found.");
+        applyParams(saved);
+    } catch (e) {
+        alert("Could not load saved parameters: " + e.message);
+    }
+}
+
 function saveParams() {
-    var params = { r1, r2, r3, s1, s2, step, turns, color1, color2, color3, doAnimate, pause: pauseDuration };
-    // console.log(params);
-    localStorage.setItem("Params", JSON.stringify(params));
+    localStorage.setItem("Params", JSON.stringify(getParams()));
 }
 
 function toClipboard() {
-    var params = { r1, r2, r3, s1, s2, step, turns, color1, color2, color3, dotSize, putDots, doAnimate, pause: pauseDuration };
-    navigator.clipboard.writeText(JSON.stringify(params));
+    navigator.clipboard.writeText(JSON.stringify(getParams()))
+        .catch(e => alert("Could not copy to clipboard: " + e.message));
 }
 
 function fromClipboard() {
-    navigator.clipboard.readText().then(text => {
-        ({ r1, r2, r3, s1, s2, step, turns, color1, color2, color3, dotSize, useDots, doAnimate, pause } = JSON.parse(text));
-        writeInputs();
-    });
+    navigator.clipboard.readText()
+        .then(text => applyParams(JSON.parse(text)))
+        .catch(e => alert("Could not paste parameters: " + e.message));
 }
 
 function readInputs() {
