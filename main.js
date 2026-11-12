@@ -285,6 +285,18 @@ function addText() {
     ctx.fillText(`R1=${r1}, R2=${r2}, R3=${r3}, S1=${s1}, S2=${s2}, P=${step}, T=${turns}, Colors: ${color1}, ${color2}, ${color3}`, 10, ch - 10);
 }
 
+var messageTimer;
+
+// Shows a short inline message under the Save/Load/Copy/Paste buttons.
+// type is a Bootstrap alert colour: success, warning or danger.
+function showMessage(text, type) {
+    const el = document.getElementById("message");
+    el.className = `alert alert-${type} py-1 px-2 mt-2 mb-0`;
+    el.textContent = text;
+    clearTimeout(messageTimer);
+    messageTimer = setTimeout(() => el.classList.add("d-none"), type === "success" ? 2500 : 6000);
+}
+
 function getParams() {
     readInputs();
     return { r1, r2, r3, s1, s2, step, turns, color1, color2, color3, dotSize, putDots, doAnimate, pause: pauseDuration };
@@ -322,26 +334,30 @@ function loadParams() {
     try {
         saved = JSON.parse(localStorage.getItem("Params"));
         if (saved === null)
-            return alert("No saved parameters found.");
+            return showMessage("No saved parameters found.", "warning");
         applyParams(saved);
+        showMessage("Parameters loaded.", "success");
     } catch (e) {
-        alert("Could not load saved parameters: " + e.message);
+        showMessage("Could not load saved parameters: " + e.message, "danger");
     }
 }
 
 function saveParams() {
     localStorage.setItem("Params", JSON.stringify(getParams()));
+    showMessage("Parameters saved.", "success");
 }
 
 function toClipboard() {
     navigator.clipboard.writeText(JSON.stringify(getParams()))
-        .catch(e => alert("Could not copy to clipboard: " + e.message));
+        .then(() => showMessage("Parameters copied.", "success"))
+        .catch(e => showMessage("Could not copy to clipboard: " + e.message, "danger"));
 }
 
 function fromClipboard() {
     navigator.clipboard.readText()
         .then(text => applyParams(JSON.parse(text)))
-        .catch(e => alert("Could not paste parameters: " + e.message));
+        .then(() => showMessage("Parameters pasted.", "success"))
+        .catch(e => showMessage("Could not paste parameters: " + e.message, "danger"));
 }
 
 function readInputs() {

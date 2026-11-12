@@ -23,19 +23,19 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
 - `saveParams` (`main.js:283`) doesn't store `dotSize` or `putDots`, so those are never restored either.
 - `JSON.parse(localStorage.getItem("Params"))` is `null` if nothing was saved, so destructuring throws `TypeError`.
 - **Fix:** use one shared `getParams()` / `applyParams()` pair for localStorage and clipboard. Map `pause` to `pauseDuration`, include every field, and guard against `null`.
-- **Report (done):** Added shared `getParams()` / `applyParams()` in `main.js`. `getParams()` returns every field (including `dotSize` and `putDots`) with `pause` mapped from `pauseDuration`; `saveParams` now uses it. `loadParams` uses `applyParams`, which maps `pause` to `pauseDuration`, and it handles a missing `Params` entry (alerts "No saved parameters found") and bad JSON (try/catch plus alert) instead of throwing. The stray globals are gone. Not run in a browser.
+- **Report (done):** Added shared `getParams()` / `applyParams()` in `main.js`. `getParams()` returns every field (including `dotSize` and `putDots`) with `pause` mapped from `pauseDuration`; `saveParams` now uses it. `loadParams` uses `applyParams`, which maps `pause` to `pauseDuration`, and it handles a missing `Params` entry (shows "No saved parameters found") and bad JSON (try/catch plus inline message) instead of throwing. The stray globals are gone. Not run in a browser.
 
 ### A4. ✅ DONE – "Paste" (clipboard) doesn't restore the dots checkbox or the interval
 - `main.js:295` destructures `useDots` (a typo for `putDots`) and `pause` (not `pauseDuration`). Both create stray globals, so "Use Dots" and "Interval" are never applied.
 - There is no `try/catch` around `JSON.parse` and no `.catch()` on the promise. Invalid or empty clipboard text causes an unhandled rejection with no feedback.
 - Missing keys become `undefined`, and `writeInputs` then writes the string `"undefined"` into the inputs.
 - **Fix:** same shared `applyParams()` as A3. Validate each key, keep the current value when it is missing, and show a message on failure.
-- **Report (done):** `fromClipboard` now goes through the same `applyParams()`, so `putDots` (also accepted as legacy `useDots`) and `pause` are applied with no stray globals. `applyParams` checks each key (numbers must be finite, colours non-empty strings, flags booleans) and keeps the current value for missing or invalid keys, so `"undefined"` is never written into the inputs. `JSON.parse` errors and clipboard errors are caught with `.catch()` and shown with an alert.
+- **Report (done):** `fromClipboard` now goes through the same `applyParams()`, so `putDots` (also accepted as legacy `useDots`) and `pause` are applied with no stray globals. `applyParams` checks each key (numbers must be finite, colours non-empty strings, flags booleans) and keeps the current value for missing or invalid keys, so `"undefined"` is never written into the inputs. `JSON.parse` errors and clipboard errors are caught with `.catch()` and shown in an inline message under the buttons (`showMessage`).
 
 ### A5. ✅ DONE – Save / Copy use stale values, not what is currently in the form
 - `saveParams` and `toClipboard` serialize the globals `r1, r2, …`, which are only refreshed by `readInputs()` inside `draw()`. If you edit a field and click Copy or Save without drawing, the old values are saved.
 - **Fix:** call `readInputs()` at the start of both functions.
-- **Report (done):** `getParams()` calls `readInputs()` first, and `saveParams` and `toClipboard` both use it, so they serialize what is currently in the form even if you haven't drawn. `applyParams` also calls `readInputs()` first, so keys missing from pasted data fall back to the current form values. `toClipboard` also gets a `.catch()` with an alert.
+- **Report (done):** `getParams()` calls `readInputs()` first, and `saveParams` and `toClipboard` both use it, so they serialize what is currently in the form even if you haven't drawn. `applyParams` also calls `readInputs()` first, so keys missing from pasted data fall back to the current form values. `toClipboard` also gets a `.catch()` with an inline message.
 
 ### A6. README "Cool Params" can't be pasted correctly
 - `README.md:4` uses the key `animate`, but the code expects `doAnimate`. It also has no `dotSize` / `putDots`, so pasting leaves the animate checkbox unchanged and `writeInputs` fills in `undefined` for the missing fields.
