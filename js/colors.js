@@ -4,6 +4,8 @@
 // the stops as JSON (the source of truth, like every other field); this file only edits it.
 // Click the bar to add a stop, drag a stop to move it, drag it away from the bar (or press
 // Delete) to remove it. Keys on a focused stop: arrows move it, Delete removes it.
+// Palette chips replace all stops; Reverse and Shuffle rework them; the swatch opens a small
+// colour picker (saturation / brightness square and a hue slider).
 
 (() => {
     const hidden = document.getElementById("txtStops");
@@ -11,7 +13,9 @@
     const wrap = document.getElementById("gradBarWrap");
     const bar = document.getElementById("gradBar");
     const edit = document.getElementById("stopEdit");
-    const picker = document.getElementById("stopPicker");
+    const swatch = document.getElementById("stopSwatch");
+    const palettesEl = document.getElementById("palettes");
+    const tools = document.getElementById("colorTools");
     const text = document.getElementById("stopText");
     const removeBtn = document.getElementById("stopRemove");
     const angleField = document.getElementById("angleField");
@@ -22,6 +26,22 @@
         curve: "The color follows the curve from its first point to its last.",
         solid: "A single color.",
     };
+    // Palettes: colours spread evenly over the gradient.
+    const PALETTES = {
+        Sunset: ["#ff5e62", "#ff9966", "#ffd166"],
+        Ocean: ["#22d3ee", "#3b82f6", "#8b5cf6"],
+        Neon: ["#ff00e5", "#00f0ff", "#fff200"],
+        Aurora: ["#34d399", "#22d3ee", "#a78bfa", "#f472b6"],
+        Fire: ["#fde047", "#f97316", "#dc2626", "#7f1d1d"],
+        Ice: ["#ffffff", "#7dd3fc", "#6366f1"],
+        Candy: ["#f9a8d4", "#fde68a", "#86efac", "#93c5fd"],
+        Forest: ["#bef264", "#22c55e", "#065f46"],
+        Rainbow: ["#ef4444", "#facc15", "#22c55e", "#06b6d4", "#6366f1", "#d946ef"],
+        Gold: ["#fff7ae", "#fbbf24", "#b45309"],
+        Dusk: ["#fb7185", "#a855f7", "#1e3a8a"],
+        Mono: ["#ffffff", "#94a3b8", "#475569"],
+    };
+    const evenStops = colors => colors.map((c, i) => [colors.length > 1 ? i / (colors.length - 1) : 0, c]);
     const MIN_STOPS = 2;
     const REMOVE_DISTANCE = 48; // px away from the bar that removes a dragged stop
 
@@ -63,15 +83,15 @@
         wrap.classList.toggle("hidden", solid);
         angleField.classList.toggle("hidden", modeSelect.value !== "gradient");
         hint.textContent = MODE_HINTS[modeSelect.value] || "";
+        palettesEl.classList.toggle("hidden", solid);
+        tools.classList.toggle("hidden", solid);
         removeBtn.classList.toggle("hidden", solid);
         removeBtn.disabled = stops.length <= MIN_STOPS;
 
         const sel = stops[solid ? 0 : selected];
         if (document.activeElement !== text)
             text.value = sel[1];
-        const hex = toHex(sel[1]);
-        if (hex)
-            picker.value = hex;
+        swatch.style.setProperty("--c", sel[1]);
     }
 
     function makeHandle() {
@@ -147,10 +167,99 @@
         stops[isSolid() ? 0 : selected][1] = css;
         commit();
     }
-    picker.addEventListener("input", () => { text.value = picker.value; setSelectedColor(picker.value); });
     text.addEventListener("input", () => { if (CSS.supports("color", text.value.trim())) setSelectedColor(text.value.trim()); });
     text.addEventListener("blur", paint);
     removeBtn.addEventListener("click", () => removeStop(selected));
+
+    // ----- palettes, reverse, shuffle -----
+    for (const [name, colors] of Object.entries(PALETTES)) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.title = name;
+        b.setAttribute("aria-label", name + " palette");
+        b.style.background = `linear-gradient(90deg, ${colors.join(", ")})`;
+        b.addEventListener("click", () => { stops = evenStops(colors); selected = 0; commit(); });
+        palettesEl.append(b);
+    }
+    document.getElementById("colorReverse").addEventListener("click", () => {
+        stops = stops.map(([p, c]) => [1 - p, c]);
+        commit();
+    });
+    document.getElementById("colorShuffle").addEventListener("click", () => {
+        const n = 3 + Math.floor(Math.random() * 2); // 3 or 4 colours
+        const hue = Math.random() * 360;
+        const step = (25 + Math.random() * 45) * (Math.random() < 0.5 ? -1 : 1);
+        const colors = Array.from({ length: n }, (_, k) => {
+            const h = (hue + k * step + 360) % 360;
+            return colorCss(parseColor(`hsl(${h.toFixed(0)} ${70 + Math.random() * 20}% ${52 + Math.random() * 14}%)`));
+        });
+        stops = evenStops(colors);
+        selected = 0;
+        commit();
+    });
+
+    // ----- the picker popover -----
+    const pop = document.getElementById("colorPop");
+    const sv = document.getElementById("svCanvas");
+    const svg = sv.getContext("2d");
+    const mark = document.getElementById("svMark");
+    const hueRange = document.getElementById("hueRange");
+    let hue = 0, sat = 1, val = 1; // the picker's colour (HSV)
+
+    const toHsv = ([r, g, b]) => {
+        r /= 255; g /= 255; b /= 255;
+        const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
+        const h = d === 0 ? null : mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+        return { h: h === null ? null : h * 60, s: mx ? d / mx : 0, v: mx };
+    };
+    const fromHsv = (h, s, v) => {
+        const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+        return [f(5) * 255, f(3) * 255, f(1) * 255, 1];
+    };
+
+    function drawSv() {
+        svg.fillStyle = `hsl(${hue} 100% 50%)`;
+        svg.fillRect(0, 0, sv.width, sv.height);
+        let g = svg.createLinearGradient(0, 0, sv.width, 0);
+        g.addColorStop(0, "#fff"); g.addColorStop(1, "rgba(255,255,255,0)");
+        svg.fillStyle = g; svg.fillRect(0, 0, sv.width, sv.height);
+        g = svg.createLinearGradient(0, 0, 0, sv.height);
+        g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "#000");
+        svg.fillStyle = g; svg.fillRect(0, 0, sv.width, sv.height);
+        mark.style.left = sat * 100 + "%";
+        mark.style.top = (1 - val) * 100 + "%";
+        hueRange.value = hue;
+    }
+
+    function pickerChanged() {
+        drawSv();
+        const css = colorCss(fromHsv(hue, sat, val));
+        text.value = css;
+        setSelectedColor(css);
+    }
+
+    function openPicker() {
+        const sel = stops[isSolid() ? 0 : selected];
+        const hsv = toHsv(parseColor(sel[1]));
+        if (hsv.h !== null) hue = hsv.h;
+        sat = hsv.s; val = hsv.v;
+        const r = swatch.getBoundingClientRect();
+        pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 224)) + "px";
+        pop.style.top = Math.min(r.bottom + 6, window.innerHeight - 190) + "px";
+        drawSv();
+    }
+    pop.addEventListener("beforetoggle", e => { if (e.newState === "open") openPicker(); });
+
+    const svPoint = e => {
+        const r = sv.getBoundingClientRect();
+        sat = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+        val = 1 - Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+        pickerChanged();
+    };
+    sv.addEventListener("pointerdown", e => { sv.setPointerCapture(e.pointerId); svPoint(e); });
+    sv.addEventListener("pointermove", e => { if (sv.hasPointerCapture(e.pointerId)) svPoint(e); });
+    hueRange.addEventListener("input", () => { hue = +hueRange.value; pickerChanged(); });
 
     // The field was changed from code (load, paste, restore, ...): follow it.
     syncers.push(() => {

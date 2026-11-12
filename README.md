@@ -46,7 +46,8 @@ the first time the gallery is opened and cached afterwards.
 | Step | Angle increment in radians per point. A warning appears when Step × fastest speed is over 0.5 (the picture becomes a sampling pattern). |
 | Turns | Full rotations of circle 1. **Auto** sets it to the number after which the curve closes. |
 | Color: Mode | **Gradient** (laid over the canvas at the chosen angle), **Along curve** (the color follows the curve from its first point to its last) or **Solid**. |
-| Color stops | Click the gradient bar to add a stop (up to 8), drag a stop to move it, drag it away from the bar or press Delete to remove it. The selected stop's color can be any CSS color. |
+| Color stops | Click the gradient bar to add a stop (up to 8), drag a stop to move it, drag it away from the bar or press Delete to remove it. The selected stop's color can be any CSS color, typed or picked (square + hue slider). |
+| Palettes, Reverse, Shuffle | Twelve ready-made palettes as small chips, a button to flip the color order and one for a random palette; all stay editable. |
 | Line/Dot Width | Line thickness or dot diameter. |
 | Use Dots | Draw separate dots instead of a connected line. |
 | Animate | Animate the drawing. |
