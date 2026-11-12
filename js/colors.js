@@ -15,7 +15,8 @@
     const edit = document.getElementById("stopEdit");
     const swatch = document.getElementById("stopSwatch");
     const palettesEl = document.getElementById("palettes");
-    const tools = document.getElementById("colorTools");
+        const tools = document.getElementById("colorTools");
+    const solidsEl = document.getElementById("solids");
     const text = document.getElementById("stopText");
     const removeBtn = document.getElementById("stopRemove");
     const angleField = document.getElementById("angleField");
@@ -41,6 +42,8 @@
         Dusk: ["#fb7185", "#a855f7", "#1e3a8a"],
         Mono: ["#ffffff", "#94a3b8", "#475569"],
     };
+    const SOLID_COLORS = ["#ffffff", "#9ca3af", "#ef4444", "#f97316", "#facc15", "#a3e635", "#22c55e", "#14b8a6",
+        "#22d3ee", "#3b82f6", "#8b5cf6", "#d946ef", "#ec4899", "#fda4af", "#fde68a", "#7dd3fc"];
     const evenStops = colors => colors.map((c, i) => [colors.length > 1 ? i / (colors.length - 1) : 0, c]);
     const MIN_STOPS = 2;
     const REMOVE_DISTANCE = 48; // px away from the bar that removes a dragged stop
@@ -84,6 +87,9 @@
         angleField.classList.toggle("hidden", modeSelect.value !== "gradient");
         hint.textContent = MODE_HINTS[modeSelect.value] || "";
         palettesEl.classList.toggle("hidden", solid);
+        solidsEl.classList.toggle("hidden", !solid);
+        for (const b of solidsEl.children)
+            b.setAttribute("aria-pressed", b.dataset.color === stops[0][1].toLowerCase());
         tools.classList.toggle("hidden", solid);
         removeBtn.classList.toggle("hidden", solid);
         removeBtn.disabled = stops.length <= MIN_STOPS;
@@ -182,11 +188,24 @@
         b.addEventListener("click", () => { stops = evenStops(colors); selected = 0; commit(); });
         palettesEl.append(b);
     }
+    for (const color of SOLID_COLORS) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "dot-chip";
+        b.dataset.color = color;
+        b.title = color;
+        b.setAttribute("aria-label", "Color " + color);
+        b.style.background = color;
+        b.addEventListener("click", () => setSelectedColor(color));
+        solidsEl.append(b);
+    }
     document.getElementById("colorReverse").addEventListener("click", () => {
         stops = stops.map(([p, c]) => [1 - p, c]);
         commit();
     });
     document.getElementById("colorShuffle").addEventListener("click", () => {
+        if (isSolid())
+            return setSelectedColor(colorCss(parseColor(`hsl(${Math.floor(Math.random() * 360)} ${70 + Math.random() * 25}% ${50 + Math.random() * 18}%)`)));
         const n = 3 + Math.floor(Math.random() * 2); // 3 or 4 colours
         const hue = Math.random() * 360;
         const step = (25 + Math.random() * 45) * (Math.random() < 0.5 ? -1 : 1);

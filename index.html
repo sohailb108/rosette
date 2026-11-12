@@ -14,7 +14,7 @@
     <header class="topbar">
         <div class="brand">
             <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2" opacity=".7"/><circle cx="16" cy="16" r="2.5" fill="currentColor"/></svg>
-            <h1>Spirograph</h1><span class="version" id="appVersion">v3.1.0</span>
+            <h1>Spirograph</h1><span class="version" id="appVersion">v3.2.0</span>
         </div>
         <div class="actions">
             <button data-action="drawNew" class="btn primary" title="Clear the canvas and draw (Enter)">Draw New</button>
@@ -95,14 +95,15 @@
                 <select id="selColorMode"><option value="gradient">Gradient</option><option value="curve" selected>Along curve</option><option value="solid">Solid</option></select>
                 <small class="hint" id="colorModeHint"></small></div>
             <div class="palettes" id="palettes" role="group" aria-label="Palettes"></div>
+            <div class="solids hidden" id="solids" role="group" aria-label="Ready-made colors"></div>
             <div class="gbar-wrap" id="gradBarWrap"><div class="gbar" id="gradBar" title="Click to add a color stop"></div></div>
             <div class="stop-edit" id="stopEdit">
                 <div class="color-wrap"><button type="button" class="swatch" id="stopSwatch" aria-label="Pick the color of the selected stop" aria-haspopup="dialog" popovertarget="colorPop"></button><input type="text" id="stopText" autocomplete="off" spellcheck="false" aria-label="Color of the selected stop (any CSS color)"></div>
+                <button type="button" class="btn" id="colorShuffle" title="A random color or palette">Shuffle</button>
                 <button type="button" class="btn" id="stopRemove" title="Remove the selected color stop">Remove</button>
             </div>
             <div class="color-tools" id="colorTools">
                 <button type="button" class="btn" id="colorReverse" title="Flip the order of the colors">Reverse</button>
-                <button type="button" class="btn" id="colorShuffle" title="A random palette">Shuffle</button>
             </div>
             <div class="field hidden" id="angleField"><label for="txtColorAngle">Gradient angle</label><input type="text" id="txtColorAngle" value="45" autocomplete="off" spellcheck="false"></div>
         </section>

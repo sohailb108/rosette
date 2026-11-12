@@ -371,3 +371,7 @@ dialog#gallery::backdrop { background: rgba(5, 5, 10, .7); backdrop-filter: blur
 #hueRange { margin-top: 10px; background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); height: 12px; border-radius: 6px; }
 #hueRange::-webkit-slider-runnable-track { background: transparent; }
 #hueRange::-moz-range-track { background: transparent; }
+.solids { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin: 12px 0; justify-items: center; }
+.dot-chip { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--border); cursor: pointer; transition: transform .12s; }
+.dot-chip:hover { transform: scale(1.12); }
+.dot-chip[aria-pressed=true] { box-shadow: 0 0 0 2px var(--accent-hover); }
