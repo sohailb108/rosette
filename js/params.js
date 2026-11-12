@@ -203,4 +203,5 @@ function writeInputs(p) {
         else
             el.value = p[f.key];
     }
+    sync(); // refresh sliders, colour pickers and shape buttons (js/controls.js)
 }

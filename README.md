@@ -49,6 +49,7 @@ Paste with the **Paste** button:
 - `js/curve.js` – the maths of the curve (points of the rings)
 - `js/params.js` – form fields, validation, save / load / copy / paste / share link, Auto turns
 - `js/ui.js` – buttons, messages, progress bar, keyboard handling
+- `js/controls.js` – sliders, colour pickers, shape buttons and the export menu (mirror the plain inputs)
 - `js/video.js` – video recording session
 - `js/canvas.js` – canvas size, caption strip, saving the image
 - `js/render.js` – `draw()`, chunked drawing, Pause / Stop

@@ -23,10 +23,21 @@
             <button data-action="togglePause" class="btn" id="pauseBtn" disabled>Pause</button>
             <button data-action="stopAnimation" class="btn danger" id="stopBtn" disabled>Stop</button>
         </div>
-        <div class="actions">
-            <button data-action="saveImage" class="btn" id="saveImage">Save Image</button>
-            <button data-action="saveVideo" class="btn" id="saveVideo" disabled title="Browsers save WebM files without duration information, so some players cannot seek in them.">Save Video</button>
-        </div>
+        <details class="menu" id="exportMenu">
+            <summary class="btn">Export &amp; share <span aria-hidden="true">&#9662;</span></summary>
+            <div class="menu-list">
+                <div class="menu-title">Export</div>
+                <button data-action="saveImage" class="menu-item" id="saveImage">Save image (PNG)</button>
+                <button data-action="saveVideo" class="menu-item" id="saveVideo" disabled title="Browsers save WebM files without duration information, so some players cannot seek in them.">Save video (WebM)</button>
+                <div class="menu-title">Share</div>
+                <button data-action="shareLink" class="menu-item" title="Copy a link that opens this page with the current parameters">Copy share link</button>
+                <button data-action="toClipboard" class="menu-item">Copy parameters</button>
+                <button data-action="fromClipboard" class="menu-item">Paste parameters</button>
+                <div class="menu-title">This browser</div>
+                <button data-action="saveParams" class="menu-item">Save parameters</button>
+                <button data-action="loadParams" class="menu-item">Load saved parameters</button>
+            </div>
+        </details>
         <div class="progress" role="progressbar" aria-label="Animation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
             <div class="progress-bar" id="progressBar"></div>
         </div>
@@ -55,7 +66,7 @@
 <div class="ring-head"><span class="dot"></span>Ring 3</div>
 <div class="grid2"><div class="field"><label for="txtRadius3">Radius</label><input type="text" id="txtRadius3" value="20" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="selShape3">Shape</label><select id="selShape3"><option value="circle" selected>Circle</option><option value="square">Square</option><option value="ellipse">Ellipse</option></select></div><div class="field"><label for="txtColor3">Color</label><input type="text" id="txtColor3" value="red" autocomplete="off" spellcheck="false" ></div><div class="field"><label for="txtSpeed3">Speed</label><input type="text" id="txtSpeed3" value="5" autocomplete="off" spellcheck="false" ></div></div>
 </div>
-            <div class="grid2"><div class="field"><label for="txtRatio">Ellipse ratio</label><input type="text" id="txtRatio" value="0.5" autocomplete="off" spellcheck="false" ><small class="hint">Height / width, for ellipse rings</small></div></div>
+            <div class="grid2"><div class="field hidden" id="ratioField"><label for="txtRatio">Ellipse ratio</label><input type="text" id="txtRatio" value="0.5" autocomplete="off" spellcheck="false" ><small class="hint">Height / width, for ellipse rings</small></div></div>
             <label class="switch" for="chkFit"><span>Fit to canvas<small class="hint">Scale radii down so the curve fits</small></span><input type="checkbox" id="chkFit" checked></label>
         </section>
 
@@ -81,15 +92,6 @@
             <div class="grid2"><div class="field"><label for="txtPointsPerFrame">Points per frame</label><input type="text" id="txtPointsPerFrame" value="20" autocomplete="off" spellcheck="false" ></div></div>
         </section>
 
-        <section class="card">
-            <h2>Save &amp; share</h2>
-            <div class="group-label">Local storage</div>
-            <div class="btn-row"><button data-action="saveParams" class="btn">Save</button><button data-action="loadParams" class="btn">Load</button></div>
-            <div class="group-label">Clipboard</div>
-            <div class="btn-row"><button data-action="toClipboard" class="btn">Copy</button><button data-action="fromClipboard" class="btn">Paste</button></div>
-            <button data-action="shareLink" class="btn wide" title="Copy a link that opens this page with the current parameters">Copy share link</button>
-        </section>
-
     </aside>
 
     <div id="message" class="toast hidden" role="status" aria-live="polite"></div>
@@ -99,6 +101,7 @@
     <script src="js/curve.js"></script>
     <script src="js/params.js"></script>
     <script src="js/ui.js"></script>
+    <script src="js/controls.js"></script>
     <script src="js/video.js"></script>
     <script src="js/canvas.js"></script>
     <script src="js/render.js"></script>
