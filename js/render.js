@@ -60,7 +60,7 @@ function draw(doClear) {
     const notes = []; // shown together after the checks below
 
     // Scale the radii down if they don't fit, or warn that the drawing will be clipped.
-    const total = curve.rings.reduce((sum, ring) => sum + ringExtent(ring, curve.ratio), 0);
+    const total = curve.rings.reduce((sum, ring) => sum + ringExtent(ring), 0);
     const maxTotal = Math.max(1, Math.min(cw, plotH) / 2 - curve.dotSize);
     if (total > maxTotal) {
         if (curve.fit)

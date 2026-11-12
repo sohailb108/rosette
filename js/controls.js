@@ -4,14 +4,15 @@
 // the colour mode, the export menu. The original inputs stay the source of truth (params.js reads them), so everything here only mirrors their values.
 
 const SLIDER_LIMITS = {
-    txtRatio: [0.1, 3, 0.05], txtColorAngle: [0, 360, 5], txtDotSize: [1, 10, 1], txtPointsPerFrame: [1, 200, 1],
+    txtColorAngle: [0, 360, 5], txtDotSize: [1, 10, 1], txtPointsPerFrame: [1, 200, 1],
 };
 const SHAPE_ICONS = {
     circle: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>',
     square: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>',
+    rectangle: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="1"/></svg>',
     ellipse: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5"/></svg>',
 };
-const RING_RADIUS_LIMITS = [0, 400, 1];
+const RING_RADIUS_LIMITS = [0, 400, 1], RING_RATIO_LIMITS = [0.1, 3, 0.05];
 const syncers = [];
 const ringSyncers = []; // the same, for the ring rows (rebuilt whenever the rings change)
 
@@ -62,7 +63,7 @@ function addShapeButtons(id, list = syncers) {
 // ----- the ring rows -----
 const ringList = document.getElementById("ringList");
 const ringAddBtn = document.getElementById("ringAdd");
-const NEW_RING = { r: 20, shape: "circle", speed: 3 };
+const NEW_RING = { r: 20, shape: "circle", speed: 3, ratio: 0.5 };
 
 function ringColor(k) {
     return ["#ff3df0", "#ffe14d", "#ff4d4d"][k] || `hsl(${(k * 67 + 20) % 360} 90% 62%)`;
@@ -76,6 +77,7 @@ function readRings(numbers = true) {
             r: numbers ? +get("txtRadius" + n).value : get("txtRadius" + n).value,
             shape: get("selShape" + n).value,
             speed: k === 0 ? 1 : numbers ? +get("txtSpeed" + n).value : get("txtSpeed" + n).value,
+            ratio: numbers ? +get("txtRatio" + n).value : get("txtRatio" + n).value,
         };
     });
 }
@@ -95,14 +97,20 @@ function setRings(rings) {
             (k === 0 ? "" : `<button type="button" class="link ring-remove" data-ring="${k}" title="Remove ring ${n}">Remove</button>`) + `</div>` +
             `<div class="grid2"><div class="field"><label for="txtRadius${n}">Radius</label><input type="text" id="txtRadius${n}" autocomplete="off" spellcheck="false"></div>` +
             `<div class="field"><label for="selShape${n}">Shape</label><select id="selShape${n}">` +
-            SHAPES.map(s => `<option value="${s}">${s[0].toUpperCase() + s.slice(1)}</option>`).join("") + `</select></div>${speed}</div>`;
+            SHAPES.map(s => `<option value="${s}">${s[0].toUpperCase() + s.slice(1)}</option>`).join("") + `</select></div>${speed}` +
+            `<div class="field" id="ratioField${n}"><label for="txtRatio${n}">Ratio</label><input type="text" id="txtRatio${n}" autocomplete="off" spellcheck="false"><small class="hint">Height / width</small></div></div>`;
         ringList.append(row);
         row.querySelector(`#txtRadius${n}`).value = g.r;
         row.querySelector(`#selShape${n}`).value = g.shape;
+        row.querySelector(`#txtRatio${n}`).value = g.ratio ?? 0.5;
         if (k)
             row.querySelector(`#txtSpeed${n}`).value = g.speed;
         addSlider("txtRadius" + n, RING_RADIUS_LIMITS, ringSyncers);
+        addSlider("txtRatio" + n, RING_RATIO_LIMITS, ringSyncers);
         addShapeButtons("selShape" + n, ringSyncers);
+        // the ratio only matters for ellipses and rectangles
+        ringSyncers.push(() => row.querySelector(".field:has(#txtRatio" + n + ")").classList.toggle("hidden",
+            !["ellipse", "rectangle"].includes(row.querySelector("#selShape" + n).value)));
     });
     ringAddBtn.disabled = rings.length >= MAX_RINGS;
     ringAddBtn.title = ringAddBtn.disabled ? `At most ${MAX_RINGS} rings` : "Add another ring";
@@ -125,17 +133,10 @@ ringList.addEventListener("click", e => {
     notifyInput(ringList);
 });
 
-// The ellipse ratio only matters when some ring is an ellipse.
-function syncRatioVisibility() {
-    const any = [...ringList.querySelectorAll("select")].some(s => s.value === "ellipse");
-    document.getElementById("ratioField").classList.toggle("hidden", !any);
-}
-
 // Re-reads every input; call after the fields were set from code (load, paste, restore, Auto...).
 function sync() {
     syncers.forEach(f => f());
     ringSyncers.forEach(f => f());
-    syncRatioVisibility();
 }
 
 for (const id in SLIDER_LIMITS) addSlider(id, SLIDER_LIMITS[id]);

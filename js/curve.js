@@ -137,12 +137,14 @@ function pointCount(p) {
 // and has the given shape. Ring 1 is the base ring (speed 1). Params from before the rings
 // list (r1..r3, s1, s2, shape1..3, e.g. saved gallery items) are read as three rings.
 function ringsOf(p) {
+    // `ratio` (height / width) only matters for ellipses and rectangles; older params had one for all rings
+    const ratio = g => +(g.ratio ?? p.ratio ?? 0.5);
     if (Array.isArray(p.rings))
-        return p.rings.map((g, k) => ({ r: +g.r, speed: k ? +g.speed : 1, shape: g.shape }));
+        return p.rings.map((g, k) => ({ r: +g.r, speed: k ? +g.speed : 1, shape: g.shape, ratio: ratio(g) }));
     return [
-        { r: p.r1, speed: 1, shape: p.shape1 },
-        { r: p.r2, speed: p.s1, shape: p.shape2 },
-        { r: p.r3, speed: p.s2, shape: p.shape3 },
+        { r: p.r1, speed: 1, shape: p.shape1, ratio: ratio({}) },
+        { r: p.r2, speed: p.s1, shape: p.shape2, ratio: ratio({}) },
+        { r: p.r3, speed: p.s2, shape: p.shape3, ratio: ratio({}) },
     ];
 }
 
@@ -150,9 +152,9 @@ function ringsOf(p) {
 // smoothly and at a uniform rate in a).
 function shapePoint(shape, a, ratio) {
     const cos = Math.cos(a), sin = Math.sin(a);
-    if (shape === "square") {
+    if (shape === "square" || shape === "rectangle") {
         const m = Math.max(Math.abs(cos), Math.abs(sin)); // 1 / the square's scale at this angle
-        return { x: cos / m, y: sin / m };
+        return { x: cos / m, y: (shape === "rectangle" ? ratio : 1) * sin / m };
     }
     if (shape === "ellipse")
         return { x: cos, y: ratio * sin };
@@ -160,15 +162,15 @@ function shapePoint(shape, a, ratio) {
 }
 
 // How far a ring reaches from its centre along either axis.
-function ringExtent(ring, ratio) {
-    return ring.r * (ring.shape === "ellipse" ? Math.max(1, ratio) : 1);
+function ringExtent(ring) {
+    return ring.r * (ring.shape === "ellipse" || ring.shape === "rectangle" ? Math.max(1, ring.ratio) : 1);
 }
 
 function pointAt(p, i) {
     const a = i * p.step;
     let x = 0, y = 0;
     for (const ring of p.rings) {
-        const s = shapePoint(ring.shape, a * ring.speed, p.ratio);
+        const s = shapePoint(ring.shape, a * ring.speed, ring.ratio);
         x += ring.r * s.x;
         y += ring.r * s.y;
     }
@@ -184,7 +186,7 @@ function paintCurve(g, params, S, mainSize, { maxPoints = 60000, boost = 1 } = {
     const k = S / mainSize; // real pixels -> target pixels
     const p = { ...params, cx: S / 2, cy: S / 2 };
     p.rings = ringsOf(p);
-    const total = p.rings.reduce((sum, ring) => sum + ringExtent(ring, p.ratio), 0);
+    const total = p.rings.reduce((sum, ring) => sum + ringExtent(ring), 0);
     const maxTotal = Math.max(1, mainSize / 2 - p.dotSize);
     p.scale = (p.fit && total > maxTotal ? maxTotal / total : 1) * k;
     const coarse = pointCount(p) > maxPoints;

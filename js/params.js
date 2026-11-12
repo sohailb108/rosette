@@ -8,9 +8,8 @@ const LAST_PARAMS_KEY = "LastParams"; // the params of the last successful draw
 // Every form field: params key, element id, type, label (for messages) and numeric limits.
 // Type "stops" is a colour gradient (see parseStops); type "choice" is one of `options`.
 // Numbers need `min` (>=) or `gt` (>).
-const SHAPES = ["circle", "square", "ellipse"];
+const SHAPES = ["circle", "square", "rectangle", "ellipse"];
 const FIELDS = [
-    { key: "ratio", id: "txtRatio", type: "num", label: "Ellipse ratio", gt: 0 },
     { key: "fit", id: "chkFit", type: "bool" },
     { key: "step", id: "txtStep", type: "num", label: "Step", gt: 0 },
     { key: "turns", id: "txtTurns", type: "num", label: "Turns", gt: 0 },
@@ -25,23 +24,28 @@ const FIELDS = [
 ];
 
 // The rings are not in FIELDS: there is a variable number of them (1..MAX_RINGS), one row each
-// (js/controls.js), with fields txtRadius<k>, selShape<k> and, from ring 2 on, txtSpeed<k> (k from 1).
-// In params they are `rings: [{ r, shape, speed }, ...]`; ring 1 has speed 1.
+// (js/controls.js), with fields txtRadius<k>, selShape<k>, txtRatio<k> (height / width, for ellipses and rectangles) and, from ring 2 on,
+// txtSpeed<k> (k from 1). In params they are `rings: [{ r, shape, speed, ratio }, ...]`; ring 1 has speed 1.
 const DEFAULT_RINGS = [
-    { r: 200, shape: "circle", speed: 1 },
-    { r: 100, shape: "circle", speed: 500 },
-    { r: 20, shape: "circle", speed: 5 },
+    { r: 200, shape: "circle", speed: 1, ratio: 0.5 },
+    { r: 100, shape: "circle", speed: 500, ratio: 0.5 },
+    { r: 20, shape: "circle", speed: 5, ratio: 0.5 },
 ];
 
+const ratioOf = v => isNum(v) && +v > 0 ? +v : null;
 const isNum = v => (typeof v === "number" || typeof v === "string") && v !== "" && Number.isFinite(+v);
 
 // The rings of params `src` as a valid list, or null if it has none. Older params have
-// r1..r3, s1, s2 and shape1..3 instead of `rings`; those keys the params lack come from `current`.
+// r1..r3, s1, s2, shape1..3 (and one `ratio` for all) instead of `rings`; those keys the params lack come
+// from `current`. A ring without its own ratio gets the params' `ratio`.
 function ringsFromParams(src, current) {
     if (Array.isArray(src.rings)) {
         const list = src.rings.slice(0, MAX_RINGS)
             .filter(g => g && typeof g === "object" && isNum(g.r) && +g.r >= 0)
-            .map((g, k) => ({ r: +g.r, shape: SHAPES.includes(g.shape) ? g.shape : "circle", speed: k && isNum(g.speed) ? +g.speed : 1 }));
+            .map((g, k) => ({
+                r: +g.r, shape: SHAPES.includes(g.shape) ? g.shape : "circle", speed: k && isNum(g.speed) ? +g.speed : 1,
+                ratio: ratioOf(g.ratio) ?? ratioOf(src.ratio) ?? 0.5,
+            }));
         return list.length ? list : null;
     }
     const legacy = ["r1", "r2", "r3", "s1", "s2", "shape1", "shape2", "shape3"];
@@ -54,6 +58,7 @@ function ringsFromParams(src, current) {
             r: isNum(src[rk]) && +src[rk] >= 0 ? +src[rk] : cur.r,
             shape: SHAPES.includes(src[shk]) ? src[shk] : cur.shape,
             speed: k === 0 ? 1 : sk && isNum(src[sk]) ? +src[sk] : cur.speed,
+            ratio: ratioOf(src.ratio) ?? cur.ratio,
         };
     });
 }
@@ -104,15 +109,18 @@ function validateInputs(quiet = false) {
     }
 
     document.querySelectorAll("#ringList .ring").forEach((row, k) => {
-        const check = (id, label, min) => {
+        const check = (id, label, { min, gt } = {}) => {
             const raw = el(id)?.value;
             if (raw === undefined) return;
             const v = +raw;
             if (raw.trim() === "" || !Number.isFinite(v)) bad(id, `${label} ${k + 1} must be a number`);
             else if (min !== undefined && v < min) bad(id, `${label} ${k + 1} must be ${min} or more`);
+            else if (gt !== undefined && v <= gt) bad(id, `${label} ${k + 1} must be greater than ${gt}`);
         };
-        check("txtRadius" + (k + 1), "Radius", 0);
+        check("txtRadius" + (k + 1), "Radius", { min: 0 });
         check("txtSpeed" + (k + 1), "Speed");
+        if (!el("txtRatio" + (k + 1)).closest(".field").classList.contains("hidden"))
+            check("txtRatio" + (k + 1), "Ratio", { gt: 0 });
     });
 
     if (!errors.length && pointCount(readInputs()) > MAX_POINTS)

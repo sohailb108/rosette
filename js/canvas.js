@@ -102,15 +102,15 @@ function saveImage() {
 // Builds the parameter caption text for a curve.
 function captionFor(p) {
     const mode = p.putDots ? `dots ${p.dotSize}px` : `lines ${p.dotSize}px`;
-    const shapes = p.rings.map((ring, k) => ring.shape === "circle" ? "" : `, shape${k + 1}=${ring.shape}`).join("");
-    const ratio = p.rings.some(ring => ring.shape === "ellipse") ? `, ratio=${p.ratio}` : "";
+    const shapes = p.rings.map((ring, k) => ring.shape === "circle" ? "" :
+        `, shape${k + 1}=${ring.shape}` + (ring.shape === "ellipse" || ring.shape === "rectangle" ? ` ${ring.ratio}` : "")).join("");
     const colors = p.stops.map(s => s[1]).join(", ");
     const colorText = p.colorMode === "solid" ? `Color: ${p.stops[0][1]}`
         : p.colorMode === "curve" ? `Colors along the curve: ${colors}`
         : `Colors (${p.gradType || "linear"} gradient, ${p.colorAngle}\u00b0): ${colors}`;
     const radii = p.rings.map((ring, k) => `R${k + 1}=${ring.r}`).join(", ");
     const speeds = p.rings.slice(1).map((ring, k) => `S${k + 2}=${ring.speed}`).join(", ");
-    return `${radii}${shapes}${ratio}${speeds ? ", " + speeds : ""}, P=${p.step}, T=${p.turns}, ${mode}, ${colorText}`;
+    return `${radii}${shapes}${speeds ? ", " + speeds : ""}, P=${p.step}, T=${p.turns}, ${mode}, ${colorText}`;
 }
 
 // Splits text into lines that fit the canvas width, breaking on spaces.

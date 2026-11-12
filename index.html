@@ -58,21 +58,8 @@
             <p class="lede">Add up to 12 rings. They are chained: each one's centre sits at the end of the previous one's radius, and the tip of the last one draws the curve. Speeds are relative to ring 1.</p>
             <div id="ringList"></div>
             <button type="button" class="btn ring-add" id="ringAdd">Add ring</button>
-            <div class="grid2"><div class="field hidden" id="ratioField"><label for="txtRatio">Ellipse ratio</label><input type="text" id="txtRatio" value="0.5" autocomplete="off" spellcheck="false" ><small class="hint">Height / width, for ellipse rings</small></div></div>
             <label class="switch" for="chkFit"><span>Fit to canvas<small class="hint">Scale radii down so the curve fits</small></span><input type="checkbox" id="chkFit" checked></label>
         </section>
-
-        <section class="card">
-            <h2>Curve</h2>
-            <div class="grid2">
-                <div class="field"><div class="label-row"><label for="txtStep">Step</label><button type="button" data-action="smoothStep" class="link" title="Set Step small enough for a smooth curve (from the speeds)">Smooth</button></div><input type="text" id="txtStep" value="0.005" autocomplete="off" spellcheck="false"><small class="hint">Angle increment in radians. Smooth picks a value that draws a clean curve.</small></div>
-                <div class="field"><div class="label-row"><label for="txtTurns">Turns</label><button type="button" data-action="autoTurns" class="link" title="Set Turns to the number after which the curve closes (from the speeds)">Auto</button></div>
-                    <input type="text" id="txtTurns" value="2" autocomplete="off" spellcheck="false">
-                    <small class="hint">Full rotations of ring 1. Auto picks the number where the curve closes.</small></div>
-            </div>
-            <label class="switch" for="chkPreview"><span>Live preview<small class="hint">Show the curve while you change a value, without drawing it</small></span><input type="checkbox" id="chkPreview" checked></label>
-        </section>
-
         </div>
 
         <div class="col">
@@ -107,6 +94,17 @@
             <h2>Animation</h2>
             <label class="switch" for="chkAnimate"><span>Animate<small class="hint">Pause or stop it while it runs</small></span><input type="checkbox" id="chkAnimate" checked></label>
             <div class="grid2"><div class="field"><label for="txtPointsPerFrame">Points per frame</label><input type="text" id="txtPointsPerFrame" value="20" autocomplete="off" spellcheck="false" ></div></div>
+        </section>
+
+        <section class="card">
+            <h2>Curve</h2>
+            <div class="grid2">
+                <div class="field"><div class="label-row"><label for="txtStep">Step</label><button type="button" data-action="smoothStep" class="link" title="Set Step small enough for a smooth curve (from the speeds)">Smooth</button></div><input type="text" id="txtStep" value="0.005" autocomplete="off" spellcheck="false"><small class="hint">Angle increment in radians. Smooth picks a value that draws a clean curve.</small></div>
+                <div class="field"><div class="label-row"><label for="txtTurns">Turns</label><button type="button" data-action="autoTurns" class="link" title="Set Turns to the number after which the curve closes (from the speeds)">Auto</button></div>
+                    <input type="text" id="txtTurns" value="2" autocomplete="off" spellcheck="false">
+                    <small class="hint">Full rotations of ring 1. Auto picks the number where the curve closes.</small></div>
+            </div>
+            <label class="switch" for="chkPreview"><span>Live preview<small class="hint">Show the curve while you change a value, without drawing it</small></span><input type="checkbox" id="chkPreview" checked></label>
         </section>
         </div>
 
