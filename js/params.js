@@ -31,14 +31,16 @@ const FIELDS = [
     { key: "pointsPerFrame", id: "txtPointsPerFrame", type: "num", label: "Speed (points/frame)", gt: 0 },
 ];
 
-// Checks the form without changing any state. Highlights bad fields and returns a list of messages.
-function validateInputs() {
+// Checks the form without changing any state. Highlights bad fields (unless `quiet`) and returns a list of messages.
+function validateInputs(quiet = false) {
     const errors = [];
     const el = id => document.getElementById(id);
-    hideToast();
-    document.querySelectorAll(".is-invalid").forEach(e => e.classList.remove("is-invalid"));
+    if (!quiet) {
+        hideToast();
+        document.querySelectorAll(".is-invalid").forEach(e => e.classList.remove("is-invalid"));
+    }
 
-    const bad = (id, msg) => { el(id).classList.add("is-invalid"); errors.push({ id, msg }); };
+    const bad = (id, msg) => { if (!quiet) el(id).classList.add("is-invalid"); errors.push({ id, msg }); };
 
     for (const f of FIELDS) {
         const raw = el(f.id).value;
@@ -162,7 +164,7 @@ function toClipboard() {
 }
 
 function fromClipboard() {
-    navigator.clipboard.readText()
+    return navigator.clipboard.readText()
         .then(text => applyParams(JSON.parse(text)))
         .then(() => showMessage("Parameters pasted.", "success"))
         .catch(e => showMessage("Could not paste parameters: " + e.message, "danger"));

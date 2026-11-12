@@ -45,6 +45,8 @@
     <main class="stage" id="canvasContainer">
         <div id="canvasWrap">
             <canvas id="myCanvas">Your browser does not support the HTML5 canvas tag.</canvas>
+            <canvas id="previewCanvas" class="hidden" aria-hidden="true"></canvas>
+            <button type="button" id="previewBadge" class="preview-badge hidden" title="Hide the preview (Esc)"><span id="previewNote">Preview</span> &mdash; press Draw New to render <b>&times;</b></button>
         </div>
     </main>
 
@@ -77,6 +79,7 @@
                     <input type="text" id="txtTurns" value="2" autocomplete="off" spellcheck="false">
                     <small class="hint">Full rotations of ring 1. Auto picks the number where the curve closes.</small></div>
             </div>
+            <label class="switch" for="chkPreview"><span>Live preview<small class="hint">Show the curve while you change a value, without drawing it</small></span><input type="checkbox" id="chkPreview" checked></label>
         </section>
 
         <section class="card">
@@ -124,6 +127,7 @@
     <script src="js/video.js"></script>
     <script src="js/canvas.js"></script>
     <script src="js/render.js"></script>
+    <script src="js/preview.js"></script>
     <script src="main.js"></script>
 </body>
 

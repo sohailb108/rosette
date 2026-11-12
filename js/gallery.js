@@ -8,7 +8,7 @@
 
 const GALLERY_KEY = "Gallery";              // [{ id, name, time, params, thumb }]
 const PRESET_THUMBS_KEY = "GalleryPresetThumbs"; // { version, thumbs: { presetId: dataURL } }
-const THUMB_VERSION = 1;  // bump when thumbnail drawing changes, to drop cached preset thumbnails
+const THUMB_VERSION = 2;  // bump when thumbnail drawing changes, to drop cached preset thumbnails
 const THUMB_SIZE = 192;   // pixels (shown at about half that, so it is sharp on HiDPI screens)
 const THUMB_MAX_POINTS = 60000;
 const GALLERY_MAX_ITEMS = 60;
@@ -58,39 +58,7 @@ function renderThumb(params) {
     const g = c.getContext("2d");
     g.fillStyle = "#000";
     g.fillRect(0, 0, S, S);
-
-    const p = { ...params, cx: S / 2, cy: S / 2 };
-    p.rings = ringsOf(p);
-    const mainSize = cw || 800;               // what the real canvas would be like
-    const k = S / mainSize;                   // real pixels -> thumbnail pixels
-    const total = p.rings.reduce((sum, ring) => sum + ringExtent(ring, p.ratio), 0);
-    const maxTotal = mainSize / 2 - p.dotSize;
-    p.scale = (p.fit && total > maxTotal ? maxTotal / total : 1) * k;
-    if (pointCount(p) > THUMB_MAX_POINTS)
-        p.step = p.turns * TWO_PI / THUMB_MAX_POINTS;
-    const n = pointCount(p);
-
-    const gradient = g.createLinearGradient(0, 0, S, S);
-    gradient.addColorStop(0, p.color1);
-    gradient.addColorStop(0.5, p.color2);
-    gradient.addColorStop(1, p.color3);
-    g.strokeStyle = g.fillStyle = gradient;
-    g.lineWidth = Math.max(1, p.dotSize * k * 1.6);
-
-    if (p.putDots) {
-        const d = Math.max(1, p.dotSize * k * 1.6);
-        for (let i = 0; i <= n; i++) {
-            const pt = pointAt(p, i);
-            g.fillRect(pt.x - d / 2, pt.y - d / 2, d, d);
-        }
-    } else {
-        g.beginPath();
-        for (let i = 0; i <= n; i++) {
-            const pt = pointAt(p, i);
-            if (i) g.lineTo(pt.x, pt.y); else g.moveTo(pt.x, pt.y);
-        }
-        g.stroke();
-    }
+    paintCurve(g, params, S, cw || 800, { maxPoints: THUMB_MAX_POINTS, boost: 1.6 });
     return c.toDataURL("image/jpeg", 0.85);
 }
 

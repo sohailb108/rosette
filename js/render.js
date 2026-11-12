@@ -45,6 +45,8 @@ function draw(doClear) {
         return;
     }
 
+    hidePreview();
+
     // Bring the canvas into view only if it is (partly) off-screen.
     const r = canvas.getBoundingClientRect();
     if (r.top < 0)

@@ -17,6 +17,14 @@ No build step and no server: open `index.html` in a recent Chromium-based browse
 - **Copy / Paste** use the clipboard as JSON (to keep curves in the browser, use the Gallery); **Copy share link** makes a URL that opens the page with the same parameters.
   The parameters of the last draw are restored automatically on the next visit.
 
+## Live preview
+
+While you change a value (typing, sliders, colours, shapes, switches) the curve is shown at once on a
+layer over the canvas, without drawing it: your real drawing and any recording are untouched. The
+preview is static, has no caption and uses at most 60,000 points (longer curves are sampled more
+coarsely and marked "approximate"). **Draw New / Draw Over**, **Esc** or the badge hide it; it is not
+shown while an animation runs. The **Live preview** switch in the Curve card turns it off.
+
 ## Gallery
 
 **Gallery** opens a sheet with built-in presets and the curves you saved with **Save current to
@@ -57,6 +65,7 @@ Paste with the **Paste** button:
 - `js/curve.js` – the maths of the curve (points of the rings)
 - `js/params.js` – form fields, validation, copy / paste / share link, Auto turns
 - `js/ui.js` – buttons, messages, progress bar, keyboard handling
+- `js/preview.js` – the live preview layer
 - `js/gallery.js` – the gallery sheet: presets, saved curves and their cached thumbnails
 - `js/controls.js` – sliders, colour pickers, shape buttons and the export menu (mirror the plain inputs)
 - `js/video.js` – video recording session
