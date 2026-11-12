@@ -1,0 +1,170 @@
+"use strict";
+
+// The canvas: its size, the caption strip below the drawing, clearing and saving the image.
+
+// The canvas is a square drawing area plus a strip below it for the parameter captions,
+// so the captions are part of saved images and videos and the curve never covers them.
+// "Draw New" starts the strip with one caption; each "Draw Over" makes the canvas taller
+// by the height of its own caption.
+const CAPTION_FONT = 12, CAPTION_LINE_H = CAPTION_FONT * 1.3, CAPTION_PAD = 6, CAPTION_MARGIN = 8;
+const CAPTION_BASE = Math.ceil(2 * CAPTION_PAD + CAPTION_LINE_H); // one-line strip
+let captionH = CAPTION_BASE; // current height of the caption strip
+const wrapEl = document.getElementById("canvasWrap");
+wrapEl.style.setProperty("--caption-base", CAPTION_BASE + "px");
+wrapEl.style.setProperty("--caption-h", captionH + "px");
+
+const canvas = document.getElementById("myCanvas");
+const ctx = canvas.getContext("2d");
+
+// Drawing size in CSS pixels. The canvas buffer is scaled by devicePixelRatio so it is sharp on HiDPI screens.
+let cw, ch, plotH; // plotH = height of the square drawing area (= cw); the caption strip is below it
+sizeCanvas();
+
+// Setting the buffer size clears the canvas and resets the context state.
+function sizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    cw = Math.floor(canvas.clientWidth);
+    ch = Math.floor(canvas.clientHeight);
+    plotH = cw;
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const side = Math.round(plotH * dpr);
+    if (recCanvas.width !== side || recCanvas.height !== side) {
+        recCanvas.width = side;
+        recCanvas.height = side;
+    }
+    // Curves are clipped to the square drawing area; the caption strip is only
+    // touched through onFullCanvas().
+    ctx.save();
+    clipToPlot();
+}
+
+function clipToPlot() {
+    ctx.beginPath();
+    ctx.rect(0, 0, cw, plotH);
+    ctx.clip();
+}
+
+// Runs fn with the clip removed, so it can paint the caption strip.
+function onFullCanvas(fn) {
+    ctx.restore();
+    ctx.save();
+    try { fn(); } finally {
+        ctx.restore();
+        ctx.save();
+        clipToPlot();
+    }
+}
+
+// When the layout changes the canvas size, resize the buffer (which clears it) and say so.
+let resizeTimer;
+new ResizeObserver(() => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+        if (Math.floor(canvas.clientWidth) === cw && Math.floor(canvas.clientHeight) === ch)
+            return;
+        stopAnimation();
+        resetVideo(); // the frame size of the video would change
+        setCaptionHeight(CAPTION_BASE);
+        sizeCanvas();
+        cleanup();
+        showMessage("The canvas was resized and cleared. Press Draw New to redraw.", "warning");
+    }, 250);
+}).observe(canvas);
+
+function cleanup() {
+    onFullCanvas(() => {
+        ctx.fillStyle = "black";
+        ctx.fillRect(0, 0, cw, ch);
+    });
+}
+
+function saveImage() {
+    if (imageBtn.disabled)
+        return;
+    canvas.toBlob(blob => {
+        if (!blob) {
+            showMessage("Could not create the image.", "danger");
+            return;
+        }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "spirograph.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, "image/png");
+}
+
+// Builds the parameter caption text for a curve.
+function captionFor(p) {
+    const mode = p.putDots ? `dots ${p.dotSize}px` : `lines ${p.dotSize}px`;
+    const shapes = p.rings.map((ring, k) => ring.shape === "circle" ? "" : `, shape${k + 1}=${ring.shape}`).join("");
+    const ratio = p.rings.some(ring => ring.shape === "ellipse") ? `, ratio=${p.ratio}` : "";
+    return `R1=${p.r1}, R2=${p.r2}, R3=${p.r3}${shapes}${ratio}, S1=${p.s1}, S2=${p.s2}, P=${p.step}, T=${p.turns}, ${mode}, Colors: ${p.color1}, ${p.color2}, ${p.color3}`;
+}
+
+// Splits text into lines that fit the canvas width, breaking on spaces.
+function wrapCaption(text) {
+    ctx.font = `${CAPTION_FONT}px sans-serif`;
+    const lines = [];
+    let line = "";
+    for (const word of text.split(" ")) {
+        const test = line ? line + " " + word : word;
+        if (line && ctx.measureText(test).width > cw - 2 * CAPTION_MARGIN) {
+            lines.push(line);
+            line = word;
+        } else
+            line = test;
+    }
+    lines.push(line);
+    return lines;
+}
+
+function setCaptionHeight(h) {
+    captionH = h;
+    wrapEl.style.setProperty("--caption-h", h + "px");
+}
+
+// Adds a caption to the strip below the drawing. With `replace` (Draw New) the strip
+// is cleared and holds only this caption; otherwise (Draw Over) the canvas is made
+// taller and the caption is added below the existing ones, keeping the pixels.
+// Resizing the buffer clears it, so the old pixels are copied back.
+function addCaption(text, replace) {
+    const lines = wrapCaption(text);
+    const h = Math.ceil(2 * CAPTION_PAD + lines.length * CAPTION_LINE_H);
+
+    let old = null, top = plotH;
+    if (replace) {
+        setCaptionHeight(h);
+    } else {
+        old = document.createElement("canvas");
+        old.width = canvas.width;
+        old.height = canvas.height;
+        old.getContext("2d").drawImage(canvas, 0, 0);
+        top = plotH + captionH;
+        setCaptionHeight(captionH + h);
+    }
+
+    sizeCanvas();
+    if (replace)
+        cleanup();
+
+    onFullCanvas(() => {
+        if (old) {
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.drawImage(old, 0, 0);
+            ctx.restore();
+        }
+        ctx.fillStyle = "black";
+        ctx.fillRect(0, top, cw, ch - top);
+        ctx.fillStyle = "gray";
+        ctx.font = `${CAPTION_FONT}px sans-serif`;
+        ctx.textBaseline = "top";
+        lines.forEach((l, k) => ctx.fillText(l, CAPTION_MARGIN, top + CAPTION_PAD + k * CAPTION_LINE_H));
+    });
+}

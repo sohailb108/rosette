@@ -204,7 +204,7 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
   - *Versioning:* saved / copied / shared params now carry `"version": 1`; params from a newer version are rejected with a clear message. Older params without a version still load.
   - *Not done:* colouring by progress, `<input type="color">` (colours are already validated, since A9), multiple named presets, and an OffscreenCanvas worker (chunking solves the blocking; a worker is not needed for that).
 
-### F5. ✅ DONE (partly) – Project hygiene
+### F5. ✅ DONE – Project hygiene
 - No `.gitignore`, and `README.md` has only the sample params. Add a description, usage, a screenshot, and an explanation of each parameter.
 - `CanvasRecorder.js` (third-party, MIT) lacks a license note in the repo.
 - All logic lives in global scope with inline `onclick=` handlers. Consider `type="module"` and `addEventListener`, and split into `render.js`, `params.js`, `ui.js`, `recorder.js` (the "separated files" commit started this).
@@ -213,7 +213,7 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
   - Rewrote `README.md`: description, how to use it, a table of every parameter, the corrected sample params, and the file list. No screenshot was added (it needs a real capture; drop one in and link it).
   - Added `THIRD_PARTY.md` with the licence notes for Bootstrap (MIT, 5.3.3) and CanvasRecorder (MIT, upstream link, noting this copy is modified). It points to the upstream repository for the licence text rather than copying one with an unknown copyright line.
   - Replaced all 12 inline `onclick=` handlers with `data-action` attributes and one delegated click handler in `main.js`.
-  - *Not done:* `type="module"` and splitting `main.js` into several files. Browsers refuse to load ES modules from `file://`, so the page could then only be opened through a web server. Plain `<script>` files would work without that, but they still share global scope.
+  - Split `main.js` into plain script files under `js/` (`curve`, `params`, `ui`, `video`, `canvas`, `render`) plus a small `main.js` that starts the app. I chose plain scripts over `type="module"` because browsers refuse to load ES modules from `file://`, so modules would force a web server. The files still share one global scope and must load in the order listed in `index.html`; the button table looks functions up lazily so only top-level setup code depends on that order. Every original function is present exactly once, and I re-tested drawing, Pause/Stop, Draw Over, validation and static drawing in Chromium.
 
 ---
 
