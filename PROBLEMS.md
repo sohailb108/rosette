@@ -113,22 +113,25 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
 
 ## C. Animation / recording quality
 
-### C1. Animation speed control is non-linear and timer-based
+### C1. ✅ DONE – Animation speed control is non-linear and timer-based
 - `main.js:122-124`: for `pause < 10`, `n = 100 - pause*10` points are drawn per tick, otherwise 1 point per tick. At 9 ms it draws 10 points per 9 ms, at 10 ms only 1 point per 10 ms, a 10× speed cliff. Non-integer values still draw `ceil(n)` points, and `pause > 10` slows linearly.
 - Browsers clamp `setInterval` to about 4 ms (and 1 s in background tabs), so values 0-4 all behave the same, and the animation (and video) stalls when the tab is hidden.
 - The `busy` flag is pointless in single-threaded JS. The help text calls it "the delay between each line drawn", which is no longer true.
 - **Fix:** replace it with `requestAnimationFrame` and a single "Speed (points per frame)" control (or a duration in seconds, with points per frame computed from the total number of points). This also gives smooth video capture.
+- **Report (done):** The `setInterval` loop is now a `requestAnimationFrame` loop (`drawAnimated`) driven by one control, "Speed (points/frame)" (`pointsPerFrame`, default 20; fractions accumulate, must be > 0). The `busy` flag and the 10× cliff are gone, and the help text is updated. The old `pause` key (and the README sample) is still accepted by `applyParams` and converted to an approximate points-per-frame. Because `requestAnimationFrame` pauses in hidden tabs, an animation (and its video) now pauses with the tab instead of crawling. Tested in Chromium: ~32 frames for a 640-point drawing at 20 points/frame took ~0.56 s.
 
-### C2. Point counts differ between static and animated modes
+### C2. ✅ DONE – Point counts differ between static and animated modes
 - Static: `a < turns*2π + step`. Animated: stops when `a > turns*2π`. The curves can end one point apart.
 - **Fix:** share one generator, e.g. `function* points()`, or precompute the point count `N = Math.ceil(turns*2π/step)`.
+- **Report (done):** `pointCount(p) = ceil(turns·2π / step)` and `pointAt(p, i)` (angle `i·step`, so no float drift from `a += step`) are shared by `drawStatic` and `drawAnimated`, and both draw points `0..pointCount` inclusive. Tested: dot mode gives identical pixel counts when animated and static. The point cap in `validateInputs` uses the same function.
 
-### C3. Implicit globals and shared mutable state
+### C3. ✅ DONE – Implicit globals and shared mutable state
 - `x, y, a, b, c, old_x, old_y` are undeclared and assigned from `calcNext` and the loops. `i = intervals.indexOf(...)` (line 134) also leaks. Code breaks under `"use strict"` and modules, and concurrent animations (A7) share them.
 - All params are top-level `var`s, which are read from nested closures.
 - **Fix:** add `'use strict'`, declare everything with `let`/`const`, return `{x, y}` from `calcNext`, and put the state in a single `params` object.
+- **Report (done):** `main.js` now has `'use strict'` and no implicit globals (it ran without errors in strict mode). The drawing helpers are top-level functions, `calcNext` became `pointAt(p, i)` returning `{x, y}`, and all state is passed explicitly. The 14 loose parameter variables are replaced by one `FIELDS` table plus a params object: `readInputs()`, `writeInputs()`, `validateInputs()` and `applyParams()` are all generated from it. `draw()` takes a `curve` snapshot, so editing the form or calling Save/Copy during an animation can't change it half way. The unused shape helpers (E1) are kept as-is.
 
-### C4. Recorder issues (`lib/CanvasRecorder.js`)
+### C4. ✅ DONE – Recorder issues (`lib/CanvasRecorder.js`)
 - `typeof stream == undefined` (line 16) is always false (it compares to the value, not the string `"undefined"`). If `captureStream` is unsupported the constructor returns early but `start/stop/save` still exist and crash on `mediaRecorder === null`.
 - MIME list has invalid entries: `'video/webm,codecs=vp9'` (should be `;`), `'video/vp8'`, `daala` (dead codec), and needless `\;` escapes. If none match, `mimeType: null` is passed anyway. Prefer `video/webm;codecs=vp9`, `vp8`, then plain `video/webm`.
 - `stopRecording()` doesn't check `mediaRecorder.state`, so a second stop throws `InvalidStateError`.
@@ -136,6 +139,7 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
 - WebM files from MediaRecorder lack duration/seek info, so players can't scrub. Mention this in the UI or use a fixer lib.
 - `captureStream()` with no frame rate only emits frames when the canvas changes. Static pauses are then dropped from the video.
 - **Fix:** repair those checks, guard the state, expose `isSupported()`, and hide or disable the Video button when unsupported. Consider `captureStream(30)`.
+- **Report (done):** `lib/CanvasRecorder.js` rewritten: it checks `MediaRecorder` and `captureStream` support properly and exposes `isSupported()` (the Save Video button is hidden when unsupported); `start()` returns whether it worked (no more `alert`); the MIME list is `video/webm;codecs=vp9`, `vp8`, then plain `video/webm`, with no invalid entries and no `mimeType: null`; `stop()` is guarded against a missing or inactive recorder; the unused hidden `<video>` is removed; `captureStream(30)` keeps the video running while the canvas is static. The Save Video button has a tooltip about WebM not being seekable in some players. Not done: unbounded blob growth for very long recordings, and fixing the WebM duration. Verified in a real (Xvfb) Chromium: data is recorded and Save Video is enabled when it stops.
 
 ---
 

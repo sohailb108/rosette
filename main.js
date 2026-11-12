@@ -1,32 +1,37 @@
+"use strict";
+
 const MAX_POINTS = 5000000; // cap on points per drawing
-const COLOR_IDS = ["txtColor1", "color2", "txtColor3"];
+const TWO_PI = 2 * Math.PI;
 
-var r1 = null;
-var r2 = null;
-var r3 = null;
-var s1 = null;
-var s2 = null;
-var step = null;
-var turns = null;
-var color1 = null;
-var color2 = null;
-var color3 = null;
-var doAnimate = null;
-var pauseDuration = null;
-var putDots = true;
-var dotSize = 2;
-var fitToCanvas = true;
-var fitScale = 1; // factor applied to all radii so the drawing fits the canvas
+// Every form field: params key, element id, type, label (for messages) and numeric limits.
+// Type "color" is a CSS colour string. Numbers need `min` (>=) or `gt` (>).
+const FIELDS = [
+    { key: "r1", id: "txtRadius1", type: "num", label: "Radius1", min: 0 },
+    { key: "r2", id: "txtRadius2", type: "num", label: "Radius2", min: 0 },
+    { key: "r3", id: "txtRadius3", type: "num", label: "Radius3", min: 0 },
+    { key: "fit", id: "chkFit", type: "bool" },
+    { key: "s1", id: "txtSpeed1", type: "num", label: "Speed2" },
+    { key: "s2", id: "txtSpeed2", type: "num", label: "Speed3" },
+    { key: "step", id: "txtStep", type: "num", label: "Step", gt: 0 },
+    { key: "turns", id: "txtTurns", type: "num", label: "Turns", gt: 0 },
+    { key: "color1", id: "txtColor1", type: "color", label: "Color1" },
+    { key: "color2", id: "color2", type: "color", label: "Color2" },
+    { key: "color3", id: "txtColor3", type: "color", label: "Color3" },
+    { key: "dotSize", id: "txtDotSize", type: "num", label: "Line/Dot Width", gt: 0 },
+    { key: "putDots", id: "chkDots", type: "bool" },
+    { key: "doAnimate", id: "chkAnimate", type: "bool" },
+    { key: "pointsPerFrame", id: "txtPointsPerFrame", type: "num", label: "Speed (points/frame)", gt: 0 },
+];
 
-var videoBtn = document.getElementById("saveVideo");
-var imageBtn = document.getElementById("saveImage");
+const videoBtn = document.getElementById("saveVideo");
+const imageBtn = document.getElementById("saveImage");
 
-var canvas = document.getElementById("myCanvas");
-var ctx = canvas.getContext("2d");
+const canvas = document.getElementById("myCanvas");
+const ctx = canvas.getContext("2d");
 
-var didClear = true;
-var isRecording = false;
-var currentAnimation = null; // { interval, stopTimer } while an animation (or its recording tail) is active
+let didClear = true;
+let isRecording = false;
+let currentAnimation = null; // { raf, stopTimer } while an animation (or its recording tail) is active
 
 // Enter draws, except when focus is on something that handles Enter itself.
 document.addEventListener("keydown", function (event) {
@@ -45,7 +50,7 @@ document.addEventListener("input", function (event) {
 
 
 // Drawing size in CSS pixels. The canvas buffer is scaled by devicePixelRatio so it is sharp on HiDPI screens.
-var cw, ch;
+let cw, ch;
 sizeCanvas();
 
 // Setting the buffer size clears the canvas and resets the context state.
@@ -59,7 +64,7 @@ function sizeCanvas() {
 }
 
 // When the layout changes the canvas size, resize the buffer (which clears it) and say so.
-var resizeTimer;
+let resizeTimer;
 new ResizeObserver(() => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
@@ -72,9 +77,13 @@ new ResizeObserver(() => {
     }, 250);
 }).observe(canvas);
 
-var recorder = new CanvasRecorder(canvas);
-// Save Video is only enabled once the recorder has stopped and has data.
-recorder.onstop = () => { videoBtn.disabled = !recorder.hasData(); };
+const recorder = new CanvasRecorder(canvas);
+if (recorder.isSupported()) {
+    // Save Video is only enabled once the recorder has stopped and has data.
+    recorder.onstop = () => { videoBtn.disabled = !recorder.hasData(); };
+} else {
+    videoBtn.hidden = true;
+}
 
 draw(true);
 
@@ -83,7 +92,7 @@ draw(true);
 function stopAnimation() {
     if (!currentAnimation)
         return;
-    clearInterval(currentAnimation.interval);
+    cancelAnimationFrame(currentAnimation.raf);
     clearTimeout(currentAnimation.stopTimer);
     currentAnimation = null;
 
@@ -107,33 +116,25 @@ function validateInputs() {
     document.querySelectorAll(".is-invalid").forEach(e => e.classList.remove("is-invalid"));
 
     const bad = (id, msg) => { el(id).classList.add("is-invalid"); errors.push({ id, msg }); };
-    const num = (id, label, ok, needs) => {
-        const raw = el(id).value.trim();
-        const v = +raw;
-        if (raw === "" || !Number.isFinite(v))
-            bad(id, `${label} must be a number`);
-        else if (!ok(v))
-            bad(id, `${label} must be ${needs}`);
-        return v;
-    };
 
-    for (const [id, label] of [["txtRadius1", "Radius1"], ["txtRadius2", "Radius2"], ["txtRadius3", "Radius3"]])
-        num(id, label, v => v >= 0, "0 or more");
-    num("txtSpeed1", "Speed2", () => true);
-    num("txtSpeed2", "Speed3", () => true);
-    const stepV = num("txtStep", "Step", v => v > 0, "greater than 0");
-    const turnsV = num("txtTurns", "Turns", v => v > 0, "greater than 0");
-    num("txtDotSize", "Line/Dot Width", v => v > 0, "greater than 0");
-    num("txtPause", "Interval", v => v >= 0, "0 or more");
+    for (const f of FIELDS) {
+        const raw = el(f.id).value;
+        if (f.type === "num") {
+            const v = +raw;
+            if (raw.trim() === "" || !Number.isFinite(v))
+                bad(f.id, `${f.label} must be a number`);
+            else if (f.min !== undefined && v < f.min)
+                bad(f.id, `${f.label} must be ${f.min} or more`);
+            else if (f.gt !== undefined && v <= f.gt)
+                bad(f.id, `${f.label} must be greater than ${f.gt}`);
+        } else if (f.type === "color" && !CSS.supports("color", raw.trim())) {
+            bad(f.id, `"${raw.trim()}" is not a valid colour`);
+        }
+    }
 
-    if (stepV > 0 && turnsV > 0 && turnsV * 2 * Math.PI / stepV > MAX_POINTS)
+    if (!errors.length && pointCount(readInputs()) > MAX_POINTS)
         bad("txtTurns", `Turns / Step would draw more than ${MAX_POINTS.toLocaleString()} points; reduce Turns or increase Step`);
 
-    for (const id of COLOR_IDS) {
-        const v = el(id).value.trim();
-        if (!CSS.supports("color", v))
-            bad(id, `"${v}" is not a valid colour`);
-    }
     return errors;
 }
 
@@ -146,214 +147,190 @@ function draw(doClear) {
     }
 
     window.scrollTo(0, 0);
-    readInputs();
+
+    // `curve` is a snapshot of everything the drawing needs, so editing the form
+    // (or saving params) while an animation runs can't change it half way.
+    const curve = { ...readInputs(), scale: 1 };
 
     // Scale the radii down if they don't fit, or warn that the drawing will be clipped.
-    fitScale = 1;
-    const total = r1 + r2 + r3;
-    const maxTotal = Math.min(cw, ch) / 2 - dotSize;
+    const total = curve.r1 + curve.r2 + curve.r3;
+    const maxTotal = Math.min(cw, ch) / 2 - curve.dotSize;
     if (total > maxTotal) {
-        if (fitToCanvas)
-            fitScale = maxTotal / total;
+        if (curve.fit)
+            curve.scale = maxTotal / total;
         else
             showMessage(`Radius1 + Radius2 + Radius3 (${total}) is larger than the canvas allows (${Math.floor(maxTotal)}), so the drawing will be clipped. Enable "Fit to canvas" to scale it down.`, "warning");
     }
 
-    var gradient = ctx.createLinearGradient(0, 0, cw, ch);
-    gradient.addColorStop("0", color1);
-    gradient.addColorStop("0.5", color2);
-    gradient.addColorStop("1.0", color3);
+    const gradient = ctx.createLinearGradient(0, 0, cw, ch);
+    gradient.addColorStop(0, curve.color1);
+    gradient.addColorStop(0.5, curve.color2);
+    gradient.addColorStop(1, curve.color3);
 
     // Only after validation: cancel any running animation, then optionally clear.
     stopAnimation();
     didClear = doClear;
     if (doClear) {
         cleanup();
-        addText();
+        addText(curve);
     }
 
     ctx.strokeStyle = gradient;
     ctx.fillStyle = gradient;
-    ctx.lineWidth = dotSize;
+    ctx.lineWidth = curve.dotSize;
 
-    if (doAnimate) {
+    if (curve.doAnimate) {
         imageBtn.classList.add("disabled");
         videoBtn.disabled = true;
-        DrawCirclesDelayed(cw, ch, () => {
-            console.log("done");
-            imageBtn.classList.remove("disabled");
-        });
+        drawAnimated(curve);
     }
     else
-        DrawCircles(cw, ch);
+        drawStatic(curve);
+}
 
-    // DrawCircles(800, 800, 200, 100, 20, 500, 5, 0.01, 2);
+// Number of steps in a drawing. Both modes draw points i = 0..pointCount (inclusive).
+function pointCount(p) {
+    return Math.ceil(p.turns * TWO_PI / p.step);
+}
 
+function pointAt(p, i) {
+    const a = i * p.step;
+    const b = a * p.s1;
+    const c = a * p.s2;
 
-    function DrawCirclesDelayed(w, h, callback) {
-        let old_x = fitScale * (r1 + r2 + r3) + w / 2;
-        let old_y = h / 2;
-        let a = 0;
+    // x = calcEllipseX(a, r1, r1 / 2) + calcCircleX(b, r2) + calcCircleX(c, r3) + cw / 2;
+    // y = calcEllipseY(a, r1, r1 / 2) + calcCircleY(b, r2) + calcCircleY(c, r3) + ch / 2;
 
-        if (!isRecording) {
-            isRecording = true;
-            recorder.start();
-        }
+    // x = caclSqrX(a, r1) + calcCircleX(b, r2) + calcCircleX(c, r3) + cw / 2;
+    // y = caclSqrY(a, r1) + calcCircleY(b, r2) + calcCircleY(c, r3) + ch / 2;
 
-        let busy = false;
+    return {
+        x: p.scale * (p.r1 * Math.cos(a) + p.r2 * Math.cos(b) + p.r3 * Math.cos(c)) + cw / 2,
+        y: p.scale * (p.r1 * Math.sin(a) + p.r2 * Math.sin(b) + p.r3 * Math.sin(c)) + ch / 2,
+    };
+}
 
-        const animation = { interval: null, stopTimer: null };
-        currentAnimation = animation;
+// Draws one dot, centred on (x, y), with diameter `size`.
+function plot(x, y, size) {
+    ctx.beginPath();
+    ctx.arc(x, y, size / 2, 0, TWO_PI);
+    ctx.fill();
+}
 
-        animation.interval = setInterval(() => {
+function drawStatic(p) {
+    const n = pointCount(p);
+    const start = pointAt(p, 0);
 
-            if (busy)
-                return;
-            busy = true;
-
-            let n = 1;
-            if (pauseDuration < 10)
-                n = 100 - (pauseDuration * 10);
-            // if (dur < 1)
-            //     n = 100 * (1 - dur);
-            // else if (dur < 10)
-            //     n = 10 - dur;
-
-            if (!putDots) {
-                ctx.beginPath();
-                ctx.moveTo(old_x, old_y);
-            }
-
-            for (; n > 0; n--) {
-
-                if (a > turns * 2 * Math.PI) {
-                    if (!putDots)
-                        ctx.stroke();
-                    clearInterval(animation.interval);
-                    busy = false;
-
-                    // Keep recording briefly so the last frames are captured. stopAnimation()
-                    // cancels this timer if a new draw starts first.
-                    animation.stopTimer = setTimeout(() => {
-                        currentAnimation = null;
-                        isRecording = false;
-                        recorder.stop();
-                    }, 1000);
-
-                    if (callback)
-                        callback();
-
-                    return;
-                }
-
-                [x, y] = calcNext(a);
-                if (putDots)
-                    plot(x, y);
-                else
-                    ctx.lineTo(x, y);
-                old_x = x;
-                old_y = y;
-
-                a += step;
-            }
-            if (!putDots)
-                ctx.stroke();
-            busy = false;
-        }, pauseDuration);
-    }
-
-    function DrawCircles(w, h) {
+    if (!p.putDots) {
         ctx.beginPath();
-        old_x = fitScale * (r1 + r2 + r3) + w / 2;
-        old_y = h / 2;
-        if (!putDots)
-            ctx.moveTo(old_x, old_y);
-
-
-        // Pen p = new Pen(Color.DarkCyan, 1);
-        for (a = 0; a < turns * 2 * Math.PI + step; a += step) {
-            [x, y] = calcNext(a);
-            if (putDots)
-                plot(x, y);
-            else
-                ctx.lineTo(x, y);
-            old_x = x;
-            old_y = y;
-        }
-
+        ctx.moveTo(start.x, start.y);
+    }
+    for (let i = 0; i <= n; i++) {
+        const { x, y } = pointAt(p, i);
+        if (p.putDots)
+            plot(x, y, p.dotSize);
+        else
+            ctx.lineTo(x, y);
+    }
+    if (!p.putDots)
         ctx.stroke();
-    }
+}
 
-    // Draws one dot, centred on (x, y); shared by animated and static modes.
-    function plot(x, y) {
-        ctx.beginPath();
-        ctx.arc(x, y, dotSize / 2, 0, 2 * Math.PI);
-        ctx.fill();
-    }
+// Draws `pointsPerFrame` points per animation frame (fractions accumulate).
+function drawAnimated(p) {
+    const n = pointCount(p);
+    let i = 0;
+    let budget = 0;
+    let last = pointAt(p, 0);
 
-    function calcNext(a) {
-        b = a * s1;
-        c = a * s2;
+    if (!isRecording)
+        isRecording = recorder.isSupported() && recorder.start();
 
-        // x = calcEllipseX(a, r1, r1 / 2) + calcCircleX(b, r2) + calcCircleX(c, r3) + cw / 2;
-        // y = calcEllipseY(a, r1, r1 / 2) + calcCircleY(b, r2) + calcCircleY(c, r3) + ch / 2;
+    const animation = { raf: 0, stopTimer: null };
+    currentAnimation = animation;
 
-        // x = caclSqrX(a, r1) + calcCircleX(b, r2) + calcCircleX(c, r3) + cw / 2;
-        // y = caclSqrY(a, r1) + calcCircleY(b, r2) + calcCircleY(c, r3) + ch / 2;
+    const frame = () => {
+        budget += p.pointsPerFrame;
+        let count = Math.floor(budget);
+        budget -= count;
 
-        x = fitScale * (r1 * Math.cos(a) + r2 * Math.cos(b) + r3 * Math.cos(c)) + cw / 2;
-        y = fitScale * (r1 * Math.sin(a) + r2 * Math.sin(b) + r3 * Math.sin(c)) + ch / 2;
+        if (!p.putDots) {
+            ctx.beginPath();
+            ctx.moveTo(last.x, last.y);
+        }
+        for (; count > 0 && i <= n; count--, i++) {
+            last = pointAt(p, i);
+            if (p.putDots)
+                plot(last.x, last.y, p.dotSize);
+            else
+                ctx.lineTo(last.x, last.y);
+        }
+        if (!p.putDots)
+            ctx.stroke();
 
-        return [x, y];
-    }
+        if (i <= n) {
+            animation.raf = requestAnimationFrame(frame);
+            return;
+        }
 
-    function calcCircleX(a, r) {
+        imageBtn.classList.remove("disabled");
+        // Keep recording briefly so the last frames are captured. stopAnimation()
+        // cancels this timer if a new draw starts first.
+        animation.stopTimer = setTimeout(() => {
+            currentAnimation = null;
+            if (isRecording) {
+                isRecording = false;
+                recorder.stop();
+            }
+        }, 1000);
+    };
+    animation.raf = requestAnimationFrame(frame);
+}
+
+function calcCircleX(a, r) {
+    return r * Math.cos(a);
+}
+function calcCircleY(a, r) {
+    return r * Math.sin(a);
+}
+
+function caclSqrX(a, r) {
+    let p4 = Math.PI / 4;
+    a = a % (2 * Math.PI);
+    if (a >= 0 && a < p4)
+        return r;
+    else if (a >= p4 && a < 3 * p4)
         return r * Math.cos(a);
-    }
-    function calcCircleY(a, r) {
-        return r * Math.sin(a);
-    }
-
-    function caclSqrX(a, r) {
-        let p4 = Math.PI / 4;
-        a = a % (2 * Math.PI);
-        if (a >= 0 && a < p4)
-            return r;
-        else if (a >= p4 && a < 3 * p4)
-            return r * Math.cos(a);
-        else if (a >= 3 * p4 && a < 5 * p4)
-            return -r;
-        else if (a >= 5 * p4 && a < 7 * p4)
-            return r * Math.cos(a);
-        else
-            return r;
-    }
-
-    function caclSqrY(a, r) {
-        let p4 = Math.PI / 4;
-        a = a % (2 * Math.PI);
-        if (a >= 0 && a < p4)
-            return r * Math.sin(a);
-        else if (a >= p4 && a < 3 * p4)
-            return r;
-        else if (a >= 3 * p4 && a < 5 * p4)
-            return r * Math.sin(a);
-        else if (a >= 5 * p4 && a < 7 * p4)
-            return -r;
-        else
-            return r * Math.sin(a);
-    }
-
-    function calcEllipseX(a, r1, r2) {
-        let r = (r1 * r2) / Math.sqrt(r1 * r1 * Math.sin(a) * Math.sin(a) + r2 * r2 * Math.cos(a) * Math.cos(a));
+    else if (a >= 3 * p4 && a < 5 * p4)
+        return -r;
+    else if (a >= 5 * p4 && a < 7 * p4)
         return r * Math.cos(a);
-    }
-    function calcEllipseY(a, r1, r2) {
-        let r = (r1 * r2) / Math.sqrt(r1 * r1 * Math.sin(a) * Math.sin(a) + r2 * r2 * Math.cos(a) * Math.cos(a));
+    else
+        return r;
+}
+
+function caclSqrY(a, r) {
+    let p4 = Math.PI / 4;
+    a = a % (2 * Math.PI);
+    if (a >= 0 && a < p4)
         return r * Math.sin(a);
-    }
+    else if (a >= p4 && a < 3 * p4)
+        return r;
+    else if (a >= 3 * p4 && a < 5 * p4)
+        return r * Math.sin(a);
+    else if (a >= 5 * p4 && a < 7 * p4)
+        return -r;
+    else
+        return r * Math.sin(a);
+}
 
-
+function calcEllipseX(a, r1, r2) {
+    let r = (r1 * r2) / Math.sqrt(r1 * r1 * Math.sin(a) * Math.sin(a) + r2 * r2 * Math.cos(a) * Math.cos(a));
+    return r * Math.cos(a);
+}
+function calcEllipseY(a, r1, r2) {
+    let r = (r1 * r2) / Math.sqrt(r1 * r1 * Math.sin(a) * Math.sin(a) + r2 * r2 * Math.cos(a) * Math.cos(a));
+    return r * Math.sin(a);
 }
 
 function saveVideo() {
@@ -372,10 +349,10 @@ function saveImage() {
 // Draws the parameter caption at the bottom of the canvas. Called only after the
 // canvas is cleared, so captions from "Draw Over" don't pile up. Long text is
 // wrapped on word boundaries to fit the canvas width.
-function addText() {
+function addText(p) {
     const size = 12, margin = 10;
-    const mode = putDots ? `dots ${dotSize}px` : `lines ${dotSize}px`;
-    const text = `R1=${r1}, R2=${r2}, R3=${r3}, S1=${s1}, S2=${s2}, P=${step}, T=${turns}, ${mode}, Colors: ${color1}, ${color2}, ${color3}`;
+    const mode = p.putDots ? `dots ${p.dotSize}px` : `lines ${p.dotSize}px`;
+    const text = `R1=${p.r1}, R2=${p.r2}, R3=${p.r3}, S1=${p.s1}, S2=${p.s2}, P=${p.step}, T=${p.turns}, ${mode}, Colors: ${p.color1}, ${p.color2}, ${p.color3}`;
 
     ctx.font = `${size}px sans-serif`;
     ctx.fillStyle = "gray";
@@ -408,9 +385,9 @@ function showMessage(text, type) {
     messageTimer = setTimeout(() => el.classList.add("d-none"), type === "success" ? 2500 : 6000);
 }
 
+// The current form contents as a params object (the same format that is saved and copied).
 function getParams() {
-    readInputs();
-    return { r1, r2, r3, s1, s2, step, turns, color1, color2, color3, dotSize, putDots, fit: fitToCanvas, doAnimate, pause: pauseDuration };
+    return readInputs();
 }
 
 // Applies the keys that are present and valid; missing/invalid keys keep their current value.
@@ -418,27 +395,27 @@ function applyParams(p) {
     if (!p || typeof p !== "object")
         throw new Error("not an object");
 
-    readInputs();
-    const num = (v, old) => (v !== null && v !== "" && Number.isFinite(+v)) ? +v : old;
-    const str = (v, old) => (typeof v === "string" && v !== "") ? v : old;
-    const bool = (v, old) => (typeof v === "boolean") ? v : old;
+    const src = { ...p };
+    // Older formats: `useDots`, `animate`, and `pause` (a timer interval in ms).
+    if (src.putDots === undefined) src.putDots = src.useDots;
+    if (src.doAnimate === undefined) src.doAnimate = src.animate;
+    if (src.pointsPerFrame === undefined && Number.isFinite(+src.pause) && src.pause !== null && src.pause !== "") {
+        // Old timer: (100 - 10*pause) points per tick if pause < 10, else 1, one tick per max(pause, 4) ms.
+        const perTick = src.pause < 10 ? 100 - src.pause * 10 : 1;
+        src.pointsPerFrame = Math.max(1, Math.round(perTick * 16 / Math.max(src.pause, 4)));
+    }
 
-    r1 = num(p.r1, r1);
-    r2 = num(p.r2, r2);
-    r3 = num(p.r3, r3);
-    s1 = num(p.s1, s1);
-    s2 = num(p.s2, s2);
-    step = num(p.step, step);
-    turns = num(p.turns, turns);
-    color1 = str(p.color1, color1);
-    color2 = str(p.color2, color2);
-    color3 = str(p.color3, color3);
-    dotSize = num(p.dotSize, dotSize);
-    putDots = bool(p.putDots, bool(p.useDots, putDots));
-    fitToCanvas = bool(p.fit, fitToCanvas);
-    doAnimate = bool(p.doAnimate, bool(p.animate, doAnimate));
-    pauseDuration = num(p.pause, num(p.pauseDuration, pauseDuration));
-    writeInputs();
+    const result = readInputs();
+    for (const f of FIELDS) {
+        const v = src[f.key];
+        if (f.type === "num" && (typeof v === "number" || typeof v === "string") && v !== "" && Number.isFinite(+v))
+            result[f.key] = +v;
+        else if (f.type === "color" && typeof v === "string" && v !== "")
+            result[f.key] = v;
+        else if (f.type === "bool" && typeof v === "boolean")
+            result[f.key] = v;
+    }
+    writeInputs(result);
 }
 
 function loadParams() {
@@ -473,37 +450,20 @@ function fromClipboard() {
 }
 
 function readInputs() {
-    r1 = +document.getElementById("txtRadius1").value;
-    r2 = +document.getElementById("txtRadius2").value;
-    r3 = +document.getElementById("txtRadius3").value;
-    s1 = +document.getElementById("txtSpeed1").value;
-    s2 = +document.getElementById("txtSpeed2").value;
-    step = +document.getElementById("txtStep").value;
-    turns = +document.getElementById("txtTurns").value;
-    color1 = document.getElementById("txtColor1").value;
-    color2 = document.getElementById("color2").value;
-    color3 = document.getElementById("txtColor3").value;
-    doAnimate = document.getElementById("chkAnimate").checked;
-    pauseDuration = +document.getElementById("txtPause").value;
-    putDots = document.getElementById("chkDots").checked;
-    dotSize = +document.getElementById("txtDotSize").value;
-    fitToCanvas = document.getElementById("chkFit").checked;
+    const p = {};
+    for (const f of FIELDS) {
+        const el = document.getElementById(f.id);
+        p[f.key] = f.type === "num" ? +el.value : f.type === "bool" ? el.checked : el.value;
+    }
+    return p;
 }
 
-function writeInputs() {
-    document.getElementById("txtRadius1").value = r1;
-    document.getElementById("txtRadius2").value = r2;
-    document.getElementById("txtRadius3").value = r3;
-    document.getElementById("txtSpeed1").value = s1;
-    document.getElementById("txtSpeed2").value = s2;
-    document.getElementById("txtStep").value = step;
-    document.getElementById("txtTurns").value = turns;
-    document.getElementById("txtColor1").value = color1;
-    document.getElementById("color2").value = color2;
-    document.getElementById("txtColor3").value = color3;
-    document.getElementById("chkAnimate").checked = doAnimate;
-    document.getElementById("txtPause").value = pauseDuration;
-    document.getElementById("chkDots").checked = putDots;
-    document.getElementById("txtDotSize").value = dotSize;
-    document.getElementById("chkFit").checked = fitToCanvas;
+function writeInputs(p) {
+    for (const f of FIELDS) {
+        const el = document.getElementById(f.id);
+        if (f.type === "bool")
+            el.checked = p[f.key];
+        else
+            el.value = p[f.key];
+    }
 }

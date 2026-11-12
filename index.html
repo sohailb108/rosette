@@ -21,8 +21,8 @@
                 <p>Three interconnected circles rotate, each with its center positioned at the end of the previous circle's
                 radius. "Speed2" and "Speed3" represent the rotational speeds of the second and third circles relative to
                 the first circle. "Step" is the increment of the angle in radians. "Turns" is the number of full rotations
-                of the first circle. The "Animate" checkbox will animate the drawing. The "Interval" is the delay between
-                each line drawn. Press Enter to draw.
+                of the first circle. The "Animate" checkbox will animate the drawing. "Speed (points/frame)" is how many
+                points are drawn per animation frame. Press Enter to draw.
                 </p>
             </div>
         </div>
@@ -43,7 +43,7 @@
                 </div>
                 <div class="row mt-1 g-2">
                     <a href="#" onclick="saveImage()" download="spirograph.png" class="col btn btn-outline-success text-light" id="saveImage">Save Image</a>
-                    <button onclick="saveVideo()" class="col btn btn-outline-success text-light fst-italic" id="saveVideo" disabled>Save Video</button>
+                    <button onclick="saveVideo()" class="col btn btn-outline-success text-light fst-italic" id="saveVideo" disabled title="Browsers save WebM files without duration information, so some players cannot seek in them.">Save Video</button>
                 </div>
 
                 <div class="mt-3">
@@ -114,8 +114,8 @@
                         <div class="col-6"><input class="form-check-input" type="checkbox" id="chkAnimate" checked></div>
                     </div>
                     <div class="row mb-1 align-items-center">
-                        <label for="txtPause" class="col-6 col-form-label">Interval:</label>
-                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtPause" value="9"></div>
+                        <label for="txtPointsPerFrame" class="col-6 col-form-label">Speed (points/frame):</label>
+                        <div class="col-6"><input type="text" class="form-control bg-dark text-light" id="txtPointsPerFrame" value="20"></div>
                     </div>
                 </div>
                 <div class="mt-3"></div>
