@@ -1,0 +1,186 @@
+# Spirograph – Review Notes
+
+Found by reading the code (`main.js`, `index.html`, `style.css`, `lib/CanvasRecorder.js`, `README.md`). Nothing was run in a browser, so items marked *(verify)* are likely but unconfirmed.
+Each item has the problem, where it is, and a suggested fix. Ordered roughly by severity.
+
+---
+
+## A. Bugs – features that don't work
+
+### A1. Animated drawing in **line mode** draws nothing
+- `main.js:151-161` (`DrawCirclesDelayed`): with "Use Dots" unchecked it calls `beginPath`/`moveTo`/`lineTo` for every segment but never calls `ctx.stroke()`. The `stroke()` on line 165 is commented out.
+- **Fix:** call `ctx.stroke()` after each `lineTo`, i.e. once per tick (or per segment). Do the `beginPath`/`moveTo` once per tick instead of per point, and carry the last point across ticks.
+
+### A2. Dot size is ignored while animating, and dots look different from the static ones
+- `main.js:158` uses `strokeRect(x, y, 1, 1)`. The static path (`main.js:185`) uses `strokeRect(x, y, dotSize, dotSize)`.
+- `lineWidth = dotSize` also applies to the stroked outline, so the final dot is about `size + dotSize` wide. That is 1+d when animated and 2d when static, so the same params give different pictures. Dots are also anchored at their top-left corner, so they are shifted by half a dot relative to the line.
+- **Fix:** write one `plot(x, y)` helper used by both paths. Use `ctx.fillRect(x - d/2, y - d/2, d, d)` or `arc`, with a gradient `fillStyle`. Don't stroke rectangles.
+
+### A3. "Load" (localStorage) doesn't restore the interval, dot size or dot mode
+- `main.js:278` destructures `pause` into a new implicit global, but `writeInputs()` reads `pauseDuration`. The interval field is never restored.
+- `saveParams` (`main.js:283`) doesn't store `dotSize` or `putDots`, so those are never restored either.
+- `JSON.parse(localStorage.getItem("Params"))` is `null` if nothing was saved, so destructuring throws `TypeError`.
+- **Fix:** use one shared `getParams()` / `applyParams()` pair for localStorage and clipboard. Map `pause` to `pauseDuration`, include every field, and guard against `null`.
+
+### A4. "Paste" (clipboard) doesn't restore the dots checkbox or the interval
+- `main.js:295` destructures `useDots` (a typo for `putDots`) and `pause` (not `pauseDuration`). Both create stray globals, so "Use Dots" and "Interval" are never applied.
+- There is no `try/catch` around `JSON.parse` and no `.catch()` on the promise. Invalid or empty clipboard text causes an unhandled rejection with no feedback.
+- Missing keys become `undefined`, and `writeInputs` then writes the string `"undefined"` into the inputs.
+- **Fix:** same shared `applyParams()` as A3. Validate each key, keep the current value when it is missing, and show a message on failure.
+
+### A5. Save / Copy use stale values, not what is currently in the form
+- `saveParams` and `toClipboard` serialize the globals `r1, r2, …`, which are only refreshed by `readInputs()` inside `draw()`. If you edit a field and click Copy or Save without drawing, the old values are saved.
+- **Fix:** call `readInputs()` at the start of both functions.
+
+### A6. README "Cool Params" can't be pasted correctly
+- `README.md:4` uses the key `animate`, but the code expects `doAnimate`. It also has no `dotSize` / `putDots`, so pasting leaves the animate checkbox unchanged and `writeInputs` fills in `undefined` for the missing fields.
+- **Fix:** regenerate the README sample with the Copy button, and make `applyParams` accept the legacy `animate` key.
+
+### A7. Starting a new draw while an animation is running breaks state
+- `cleanup()` clears the intervals, so the completion callback never runs:
+  - Save Image / Save Video stay disabled until some later animation finishes.
+  - `isRecording` stays `true` and `recorder.stop()` is never called. The MediaRecorder keeps running and accumulating blobs (a memory leak).
+  - The next animated draw skips `recorder.start()` because `isRecording` is still `true`.
+- "Draw Over" while animating (and Enter) starts a second concurrent interval. Both share the same `x/y` globals and the same recorder. When the first finishes it re-enables the buttons and stops the recorder, which cuts off the second.
+- **Fix:** keep a single `currentAnimation` object. Starting a new draw cancels it through one `stopAnimation()` that also clears the interval, stops the recorder, resets `isRecording` and re-enables the buttons. Alternatively, ignore draw requests while animating and add a **Stop** button.
+
+### A8. "Save Video" can download an empty or truncated file
+- The button is enabled at page load. If you never animated, `recordedBlobs` is empty and `supportedType` is `null`, so you download a 0-byte file.
+- On completion the buttons are re-enabled immediately (`main.js:94`), but `recorder.stop()` runs 1 second later (`main.js:140-143`). Clicking Save in that second gets an incomplete file, because the last data blob arrives on `stop`.
+- **Fix:** disable Save Video until recording has actually stopped. Enable it from the recorder's `onstop` callback, and do nothing if there is no data.
+
+### A9. Invalid numbers can hang the page or an animation forever
+- `step = 0`, negative, or `NaN` makes the `for` loop in `DrawCircles` (`main.js:182`) never end and freezes the tab. In animated mode the animation never finishes.
+- `turns` very large (README suggests 200) with a small step blocks the UI in static mode.
+- `pauseDuration = NaN` makes `n` NaN, so the inner loop never runs and the animation never ends.
+- Empty inputs become `0` (`+""`), and letters become `NaN`, with no feedback. Invalid colours throw a `SyntaxError` from `addColorStop` *after* the canvas was already cleared, and leave the buttons in whatever state they were in.
+- **Fix:** validate in `readInputs()`. Require finite `step > 0`, `turns > 0`, `pause >= 0` and positive radii, and cap the total point count. Highlight the bad field and abort the draw before clearing. Use `<input type="number" min step>`. Validate colours with `CSS.supports('color', value)` or a try/catch around `addColorStop`.
+
+### A10. The Enter shortcut double-fires and misfires
+- The listener is on `keyup` for the whole body (`main.js:27`). Pressing Enter on a focused button fires the button's own click on keydown, then `draw()` again on keyup, so there are two draws.
+- Pressing Enter on a focused "Save Image" link or a checkbox also triggers a draw.
+- `event.keyCode` is deprecated, and `preventDefault()` runs on every key.
+- **Fix:** use `event.key === 'Enter'`. Ignore the event when the target is a button or link, and only call `preventDefault` when handling Enter. Wrap the inputs in a `<form>` with a submit handler, which gives Enter-to-draw for free.
+
+### A11. "Draw Over" garbles the caption
+- `addText()` runs on every draw, but only `Draw New` clears the canvas. Overlapping gray captions pile up with different parameters.
+- The caption is drawn before the curve, so the curve overdraws it. It omits `dotSize` / `putDots`, and it is clipped on small canvases because the string is long.
+- **Fix:** make the caption optional (a checkbox), draw it only when clearing, or draw it on a separate overlay canvas and composite on save. Wrap or shorten the text, and use a font family that exists on Linux/Mac too (`sans-serif`).
+
+---
+
+## B. Canvas / layout problems
+
+### B1. Canvas size is computed once and depends on a fragile layout trick
+- `main.js:35-43` sizes the canvas from the container's `getClientRects()` once at load. There is no `resize` / `orientationchange` handling.
+- In landscape the container's height comes from the stretched sidebar column, so the canvas size depends on how tall the settings panel is. On a phone in landscape (<768px wide, stacked columns) the container has no height source and may collapse to the canvas default (~150px) *(verify)*.
+- The container rect includes the Bootstrap column padding, so the drawing buffer size doesn't match the CSS content box (`style.css:5-9` sets 100% width/height). That causes slight scaling and blur.
+- **Fix:** use a fixed-aspect square wrapper (CSS `aspect-ratio: 1/1; width: min(100%, 90vh)`). Set the canvas buffer size from `canvas.clientWidth` and `clientHeight`. Add a debounced `ResizeObserver` that rescales, or at least warns that the drawing will be cleared.
+
+### B2. No HiDPI support, so the image is blurry on retina screens
+- The buffer is `cw × ch` CSS pixels, with no `devicePixelRatio` scaling. Saved PNGs and videos are low-res.
+- **Fix:** `canvas.width = cssW * dpr`, `ctx.scale(dpr, dpr)`, and offer an "export size" option for the saved image.
+
+### B3. Default radii are scaled in a strange way and don't match the HTML
+- `main.js:49-51` overwrites the HTML defaults (200 / 100 / 20) with scaled values. The HTML values are therefore misleading, and the dot size default differs too (HTML `2`, JS `3`).
+- `roundTo5(x)` = `ceil((x + 1) / 5) * 5` always rounds *up*, and adds 5 when `x` is already a multiple of 5. Use `Math.round(x / 5) * 5`.
+- Nothing warns when `r1 + r2 + r3 > min(cw, ch) / 2`, so the drawing is silently clipped at the canvas edge.
+- **Fix:** one source of defaults, in JS or HTML. Add a "fit to canvas" option that scales all radii so the sum fits.
+
+### B4. Layout / markup issues
+- `index.html`: duplicate `<meta charset>` and `<meta viewport>` (lines 5-9). The Bootstrap script is loaded in `<head>` without `defer`.
+- Settings are a `<table>` with `<br>` spacer rows. There are no `<label for>` associations, so clicking a label does nothing, and screen readers get no names. Use Bootstrap form groups with real labels.
+- `class="btn btn-warning bg-dark"`: `bg-dark` overrides the variant, so the colour variants are pointless.
+- Checkboxes have an empty `value=""`. `style.css` sets `input { width: 100px }` for every input, including checkboxes.
+- Container padding `px-5` wastes space on mobile. The `<h1>` is a direct child of `.row` without a column.
+- Redundant `body { background-color: black }`, since `bg-dark` is already set.
+
+---
+
+## C. Animation / recording quality
+
+### C1. Animation speed control is non-linear and timer-based
+- `main.js:122-124`: for `pause < 10`, `n = 100 - pause*10` points are drawn per tick, otherwise 1 point per tick. At 9 ms it draws 10 points per 9 ms, at 10 ms only 1 point per 10 ms, a 10× speed cliff. Non-integer values still draw `ceil(n)` points, and `pause > 10` slows linearly.
+- Browsers clamp `setInterval` to about 4 ms (and 1 s in background tabs), so values 0-4 all behave the same, and the animation (and video) stalls when the tab is hidden.
+- The `busy` flag is pointless in single-threaded JS. The help text calls it "the delay between each line drawn", which is no longer true.
+- **Fix:** replace it with `requestAnimationFrame` and a single "Speed (points per frame)" control (or a duration in seconds, with points per frame computed from the total number of points). This also gives smooth video capture.
+
+### C2. Point counts differ between static and animated modes
+- Static: `a < turns*2π + step`. Animated: stops when `a > turns*2π`. The curves can end one point apart.
+- **Fix:** share one generator, e.g. `function* points()`, or precompute the point count `N = Math.ceil(turns*2π/step)`.
+
+### C3. Implicit globals and shared mutable state
+- `x, y, a, b, c, old_x, old_y` are undeclared and assigned from `calcNext` and the loops. `i = intervals.indexOf(...)` (line 134) also leaks. Code breaks under `"use strict"` and modules, and concurrent animations (A7) share them.
+- All params are top-level `var`s, which are read from nested closures.
+- **Fix:** add `'use strict'`, declare everything with `let`/`const`, return `{x, y}` from `calcNext`, and put the state in a single `params` object.
+
+### C4. Recorder issues (`lib/CanvasRecorder.js`)
+- `typeof stream == undefined` (line 16) is always false (it compares to the value, not the string `"undefined"`). If `captureStream` is unsupported the constructor returns early but `start/stop/save` still exist and crash on `mediaRecorder === null`.
+- MIME list has invalid entries: `'video/webm,codecs=vp9'` (should be `;`), `'video/vp8'`, `daala` (dead codec), and needless `\;` escapes. If none match, `mimeType: null` is passed anyway. Prefer `video/webm;codecs=vp9`, `vp8`, then plain `video/webm`.
+- `stopRecording()` doesn't check `mediaRecorder.state`, so a second stop throws `InvalidStateError`.
+- Unused hidden `<video>` element. Blobs grow unbounded for long recordings.
+- WebM files from MediaRecorder lack duration/seek info, so players can't scrub. Mention this in the UI or use a fixer lib.
+- `captureStream()` with no frame rate only emits frames when the canvas changes. Static pauses are then dropped from the video.
+- **Fix:** repair those checks, guard the state, expose `isSupported()`, and hide or disable the Video button when unsupported. Consider `captureStream(30)`.
+
+---
+
+## D. Saving images
+
+### D1. "Save Image" implementation is hacky
+- An `<a href="#">` whose `href` is set in its own onclick (`main.js:264-268`) works only because the handler runs before navigation. It uses a huge data URL and has an unused commented line. The "disabled" state is only a CSS class (`pointer-events: none`), so keyboard users can still activate it.
+- The saved PNG includes the gray caption text.
+- **Fix:** use a `<button>` plus `canvas.toBlob()` and `URL.createObjectURL`, with a real `disabled`. Add an option to exclude the caption.
+
+---
+
+## E. Dead / unfinished code
+
+### E1. Square and Ellipse shapes exist but are unreachable (and the square is wrong)
+- Latest commits are "Square and Ellipse", but `caclSqrX/Y`, `calcEllipseX/Y` and `calcCircleX/Y` are only referenced from commented-out lines (`main.js:199-203`). There is no UI for them.
+- `caclSqrX/Y` (typo in the name) are **discontinuous**: for `a ∈ [0, π/4)` x = r, then at π/4 x = r·cos(π/4) ≈ 0.707r, a jump (and similarly for y). Negative angles skip every branch because `a % 2π` can be negative.
+- The ellipse uses the polar form (fine), but it is a fixed 2:1 ratio and its angular speed is not uniform.
+- **Fix:** a square can be made as `m = max(|cos a|, |sin a|); x = r*cos(a)/m; y = r*sin(a)/m` (continuous, handles negatives). Add a shape selector per circle (circle / square / ellipse + ratio), and refactor `calcNext` to take a list of `{radius, speed, shape}` rings. That also removes the hard-coded three-circle limit.
+
+### E2. Leftover debugging and comments
+- `console.log("canvas: ", …)`, `console.log("done")`, the commented `DrawCircles(800, 800, 200, …)` call, the C#-style `// Pen p = new Pen(...)` comment, the commented `ctx.clearRect`, and `dur` comments.
+- **Fix:** delete them; the git history keeps them.
+
+---
+
+## F. Usability and robustness (improvements)
+
+### F1. Labels don't match the code
+- Inputs `txtSpeed1` / `txtSpeed2` are labelled "Speed2" / "Speed3", and the colour input has id `color2` while the others are `txtColor1/3`. This invites exactly the kind of mix-ups seen in A3/A4.
+- The help text doesn't mention "Line/Dot Width" or "Use Dots".
+- **Fix:** rename ids consistently (`speed2`, `speed3`, `color2`), and update the help text.
+
+### F2. No Stop / Pause / progress for animation
+- Once a long animation starts (e.g. 200 turns) the only way to cancel is to start another draw (which triggers A7).
+- **Fix:** add Stop and Pause buttons and a progress bar (`a / (turns*2π)`).
+
+### F3. Sampling aliasing isn't explained or guarded
+- With defaults `step=0.005` and `s1=500`, the second circle advances 2.5 rad per sample. The picture is a sampling (moiré) pattern rather than a true curve, and line mode looks like noise. That is probably intentional for the "cool" look, but it surprises users.
+- **Fix:** show a hint or warning when `step * max(s1, s2) > ~0.5`. Optionally add a "Smooth" mode that sets `step = 0.02 / max(1, s1, s2)`.
+
+### F4. Parameter-handling nice-to-haves
+- Colour gradient is fixed to the canvas diagonal, not to the curve. Optionally colour by progress (hue from `a / total`). Use `<input type="color">` for colours, or at least validate them.
+- Offer auto "Turns" for closed curves: if `s1` and `s2` are rational, compute the LCM period.
+- Drawing a large static curve blocks the UI thread. Draw in chunks with `requestAnimationFrame`, or use `OffscreenCanvas` and a worker.
+- Persist the last-used params automatically; support multiple named presets; encode params in the URL hash for sharing.
+- `window.scrollTo(0, 0)` on every draw (`main.js:70`) is jarring on mobile when the buttons are below the canvas. Only scroll when the canvas is off-screen.
+- `JSON.stringify(params)` from the clipboard is not versioned. Add a `version` field to handle future format changes.
+
+### F5. Project hygiene
+- No `.gitignore`, and `README.md` has only the sample params. Add a description, usage, a screenshot, and an explanation of each parameter.
+- `CanvasRecorder.js` (third-party, MIT) lacks a license note in the repo.
+- All logic lives in global scope with inline `onclick=` handlers. Consider `type="module"` and `addEventListener`, and split into `render.js`, `params.js`, `ui.js`, `recorder.js` (the "separated files" commit started this).
+
+---
+
+## Suggested order of work
+1. A1, A2, A7, A8, A9 (core drawing / animation correctness and stability).
+2. A3, A4, A5, A6 (one shared `getParams` / `applyParams` fixes all of them).
+3. A10, A11, B1-B3, C3 (input handling, layout, cleanup).
+4. C1, C2, C4, D1 (animation timing, recorder, image saving).
+5. E1, F1-F5 (new features, polish).
