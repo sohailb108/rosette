@@ -22,13 +22,21 @@ var ctx = canvas.getContext("2d");
 
 var didClear = true;
 var isRecording = false;
-var intervals = [];
+var currentAnimation = null; // { interval, stopTimer } while an animation (or its recording tail) is active
 
-document.getElementsByTagName("body")[0].addEventListener("keyup", function (event) {
+// Enter draws, except when focus is on something that handles Enter itself.
+document.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" || event.repeat)
+        return;
+    if (event.target.closest("button, a, select, textarea, input[type=checkbox]"))
+        return;
     event.preventDefault();
-    if (event.keyCode === 13) {
-        draw(didClear);
-    }
+    draw(didClear);
+});
+
+// Clear the "invalid" highlight as soon as the user edits a field.
+document.addEventListener("input", function (event) {
+    event.target.classList.remove("is-invalid");
 });
 
 
@@ -51,49 +59,106 @@ document.getElementById("txtRadius2").value = roundTo5(110 / (800 / canvas.heigh
 document.getElementById("txtRadius3").value = roundTo5(22 / (800 / canvas.height));
 
 var recorder = new CanvasRecorder(canvas);
+// Save Video is only enabled once the recorder has stopped and has data.
+recorder.onstop = () => { videoBtn.disabled = !recorder.hasData(); };
 
 draw(true);
 
 //-----------------------------------------------------------------------------
 
-function cleanup() {
-    for (let i of intervals)
-        clearInterval(i);
-    intervals = [];
+function stopAnimation() {
+    if (!currentAnimation)
+        return;
+    clearInterval(currentAnimation.interval);
+    clearTimeout(currentAnimation.stopTimer);
+    currentAnimation = null;
 
+    if (isRecording) {
+        isRecording = false;
+        recorder.stop();
+    }
+    imageBtn.classList.remove("disabled");
+}
+
+function cleanup() {
     ctx.fillStyle = "black";
     ctx.fillRect(0, 0, cw, ch);
-    // ctx.clearRect(0, 0, 800, 800);
+}
+
+const MAX_POINTS = 5000000;
+const COLOR_IDS = ["txtColor1", "color2", "txtColor3"];
+
+// Checks the form without changing any state. Highlights bad fields and returns a list of messages.
+function validateInputs() {
+    const errors = [];
+    const el = id => document.getElementById(id);
+    el("message").classList.add("d-none");
+    document.querySelectorAll(".is-invalid").forEach(e => e.classList.remove("is-invalid"));
+
+    const bad = (id, msg) => { el(id).classList.add("is-invalid"); errors.push({ id, msg }); };
+    const num = (id, label, ok, needs) => {
+        const raw = el(id).value.trim();
+        const v = +raw;
+        if (raw === "" || !Number.isFinite(v))
+            bad(id, `${label} must be a number`);
+        else if (!ok(v))
+            bad(id, `${label} must be ${needs}`);
+        return v;
+    };
+
+    for (const [id, label] of [["txtRadius1", "Radius1"], ["txtRadius2", "Radius2"], ["txtRadius3", "Radius3"]])
+        num(id, label, v => v >= 0, "0 or more");
+    num("txtSpeed1", "Speed2", () => true);
+    num("txtSpeed2", "Speed3", () => true);
+    const stepV = num("txtStep", "Step", v => v > 0, "greater than 0");
+    const turnsV = num("txtTurns", "Turns", v => v > 0, "greater than 0");
+    num("txtDotSize", "Line/Dot Width", v => v > 0, "greater than 0");
+    num("txtPause", "Interval", v => v >= 0, "0 or more");
+
+    if (stepV > 0 && turnsV > 0 && turnsV * 2 * Math.PI / stepV > MAX_POINTS)
+        bad("txtTurns", `Turns / Step would draw more than ${MAX_POINTS.toLocaleString()} points; reduce Turns or increase Step`);
+
+    for (const id of COLOR_IDS) {
+        const v = el(id).value.trim();
+        if (!CSS.supports("color", v))
+            bad(id, `"${v}" is not a valid colour`);
+    }
+    return errors;
 }
 
 function draw(doClear) {
+    const errors = validateInputs();
+    if (errors.length) {
+        document.getElementById(errors[0].id).focus();
+        showMessage(errors.map(e => e.msg).join(". ") + ".", "danger");
+        return;
+    }
+
     window.scrollTo(0, 0);
-
-    didClear = doClear;
-    if (doClear)
-        cleanup();
-
     readInputs();
-    if (doClear)
-        addText();
 
     var gradient = ctx.createLinearGradient(0, 0, cw, ch);
     gradient.addColorStop("0", color1);
     gradient.addColorStop("0.5", color2);
     gradient.addColorStop("1.0", color3);
 
-    // Fill with gradient
+    // Only after validation: cancel any running animation, then optionally clear.
+    stopAnimation();
+    didClear = doClear;
+    if (doClear) {
+        cleanup();
+        addText();
+    }
+
     ctx.strokeStyle = gradient;
     ctx.fillStyle = gradient;
     ctx.lineWidth = dotSize;
-    // ctx.strokeStyle = "#FF0000";
 
     if (doAnimate) {
         imageBtn.classList.add("disabled");
         videoBtn.disabled = true;
         DrawCirclesDelayed(cw, ch, () => {
             console.log("done");
-            videoBtn.disabled = false;
             imageBtn.classList.remove("disabled");
         });
     }
@@ -115,7 +180,10 @@ function draw(doClear) {
 
         let busy = false;
 
-        let interval = setInterval(() => {
+        const animation = { interval: null, stopTimer: null };
+        currentAnimation = animation;
+
+        animation.interval = setInterval(() => {
 
             if (busy)
                 return;
@@ -139,16 +207,15 @@ function draw(doClear) {
                 if (a > turns * 2 * Math.PI) {
                     if (!putDots)
                         ctx.stroke();
-                    clearInterval(interval);
-                    i = intervals.indexOf(interval);
-                    if (i > -1)
-                        intervals.splice(i, 1);
-
+                    clearInterval(animation.interval);
                     busy = false;
 
-                    setTimeout(() => {
-                        recorder.stop();
+                    // Keep recording briefly so the last frames are captured. stopAnimation()
+                    // cancels this timer if a new draw starts first.
+                    animation.stopTimer = setTimeout(() => {
+                        currentAnimation = null;
                         isRecording = false;
+                        recorder.stop();
                     }, 1000);
 
                     if (callback)
@@ -171,8 +238,6 @@ function draw(doClear) {
                 ctx.stroke();
             busy = false;
         }, pauseDuration);
-
-        intervals.push(interval);
     }
 
     function DrawCircles(w, h) {
@@ -270,6 +335,8 @@ function draw(doClear) {
 }
 
 function saveVideo() {
+    if (!recorder.hasData())
+        return;
     recorder.save('spirograph.webm');
 }
 

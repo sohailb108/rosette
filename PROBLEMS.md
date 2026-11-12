@@ -41,31 +41,35 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
 - `README.md:4` uses the key `animate`, but the code expects `doAnimate`. It also has no `dotSize` / `putDots`, so pasting leaves the animate checkbox unchanged and `writeInputs` fills in `undefined` for the missing fields.
 - **Fix:** regenerate the README sample with the Copy button, and make `applyParams` accept the legacy `animate` key.
 
-### A7. Starting a new draw while an animation is running breaks state
+### A7. ✅ DONE – Starting a new draw while an animation is running breaks state
 - `cleanup()` clears the intervals, so the completion callback never runs:
   - Save Image / Save Video stay disabled until some later animation finishes.
   - `isRecording` stays `true` and `recorder.stop()` is never called. The MediaRecorder keeps running and accumulating blobs (a memory leak).
   - The next animated draw skips `recorder.start()` because `isRecording` is still `true`.
 - "Draw Over" while animating (and Enter) starts a second concurrent interval. Both share the same `x/y` globals and the same recorder. When the first finishes it re-enables the buttons and stops the recorder, which cuts off the second.
 - **Fix:** keep a single `currentAnimation` object. Starting a new draw cancels it through one `stopAnimation()` that also clears the interval, stops the recorder, resets `isRecording` and re-enables the buttons. Alternatively, ignore draw requests while animating and add a **Stop** button.
+- **Report (done):** Replaced the `intervals` array with a single `currentAnimation` (`{interval, stopTimer}`) and a `stopAnimation()` that clears the interval and the pending recorder-stop timer, stops the recorder, resets `isRecording` and re-enables Save Image. `draw()` calls it (after validation) for both Draw New and Draw Over, so there is never more than one animation, and a stale 1-second stop timer can't cut off a new recording. `CanvasRecorder` now ignores events from a recorder that was replaced by a newer one, and `stopRecording` checks the state.
 
-### A8. "Save Video" can download an empty or truncated file
+### A8. ✅ DONE – "Save Video" can download an empty or truncated file
 - The button is enabled at page load. If you never animated, `recordedBlobs` is empty and `supportedType` is `null`, so you download a 0-byte file.
 - On completion the buttons are re-enabled immediately (`main.js:94`), but `recorder.stop()` runs 1 second later (`main.js:140-143`). Clicking Save in that second gets an incomplete file, because the last data blob arrives on `stop`.
 - **Fix:** disable Save Video until recording has actually stopped. Enable it from the recorder's `onstop` callback, and do nothing if there is no data.
+- **Report (done):** Save Video is `disabled` in `index.html` and is disabled when an animation starts. `CanvasRecorder` got `hasData()` and an `onstop` callback; `main.js` enables the button from `onstop` only if there is data, i.e. after the last blob has arrived. `saveVideo()` and the recorder's `download()` do nothing when there is no data. The completion callback no longer enables the button.
 
-### A9. Invalid numbers can hang the page or an animation forever
+### A9. ✅ DONE – Invalid numbers can hang the page or an animation forever
 - `step = 0`, negative, or `NaN` makes the `for` loop in `DrawCircles` (`main.js:182`) never end and freezes the tab. In animated mode the animation never finishes.
 - `turns` very large (README suggests 200) with a small step blocks the UI in static mode.
 - `pauseDuration = NaN` makes `n` NaN, so the inner loop never runs and the animation never ends.
 - Empty inputs become `0` (`+""`), and letters become `NaN`, with no feedback. Invalid colours throw a `SyntaxError` from `addColorStop` *after* the canvas was already cleared, and leave the buttons in whatever state they were in.
 - **Fix:** validate in `readInputs()`. Require finite `step > 0`, `turns > 0`, `pause >= 0` and positive radii, and cap the total point count. Highlight the bad field and abort the draw before clearing. Use `<input type="number" min step>`. Validate colours with `CSS.supports('color', value)` or a try/catch around `addColorStop`.
+- **Report (done):** Added `validateInputs()`, called at the start of `draw()` before anything is cleared or stopped. It requires every number field to be non-empty and finite, and Step and Turns > 0, Line/Dot Width > 0, Interval >= 0 and radii >= 0 (0 is allowed so a circle can be switched off). It also rejects `Turns*2π/Step` above 5,000,000 points, and checks colours with `CSS.supports('color', …)`. Bad fields get Bootstrap's `is-invalid` highlight (cleared on edit), the first one is focused, and the reasons are shown with `showMessage`. Not done: switching inputs to `type=number`.
 
-### A10. The Enter shortcut double-fires and misfires
+### A10. ✅ DONE – The Enter shortcut double-fires and misfires
 - The listener is on `keyup` for the whole body (`main.js:27`). Pressing Enter on a focused button fires the button's own click on keydown, then `draw()` again on keyup, so there are two draws.
 - Pressing Enter on a focused "Save Image" link or a checkbox also triggers a draw.
 - `event.keyCode` is deprecated, and `preventDefault()` runs on every key.
 - **Fix:** use `event.key === 'Enter'`. Ignore the event when the target is a button or link, and only call `preventDefault` when handling Enter. Wrap the inputs in a `<form>` with a submit handler, which gives Enter-to-draw for free.
+- **Report (done):** Replaced the body `keyup` listener with a `keydown` listener that uses `event.key === 'Enter'`, ignores key repeat, ignores events whose target is a button, link, select, textarea or checkbox, and calls `preventDefault()` only when it draws. So Enter on a focused button no longer draws twice and Enter on a checkbox or the Save Image link no longer draws. I did not wrap the inputs in a `<form>`: without a submit button, browsers don't submit on Enter with several text fields.
 
 ### A11. ✅ DONE – "Draw Over" garbles the caption
 - `addText()` runs on every draw, but only `Draw New` clears the canvas. Overlapping gray captions pile up with different parameters.
