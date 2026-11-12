@@ -35,7 +35,7 @@ const FIELDS = [
 function validateInputs() {
     const errors = [];
     const el = id => document.getElementById(id);
-    el("message").classList.add("hidden");
+    hideToast();
     document.querySelectorAll(".is-invalid").forEach(e => e.classList.remove("is-invalid"));
 
     const bad = (id, msg) => { el(id).classList.add("is-invalid"); errors.push({ id, msg }); };

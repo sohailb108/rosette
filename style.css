@@ -180,15 +180,20 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
 
 /* ---------- toast ---------- */
 .toast {
-    position: fixed; right: 20px; bottom: 20px; z-index: 10;
+    position: fixed; inset: auto 20px 20px auto; margin: 0; z-index: 10;
     max-width: min(420px, calc(100vw - 40px));
     padding: 10px 14px;
+    color: var(--text);
+    cursor: pointer;
+    animation: toast-in .18s ease-out;
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-left: 4px solid var(--muted);
     border-radius: 8px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
 }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
 .toast-success { border-left-color: var(--ok); }
 .toast-warning { border-left-color: var(--warn); }
 .toast-danger { border-left-color: var(--danger); }
@@ -202,6 +207,15 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
     .stage { overflow: visible; padding: 14px; }
     #canvasWrap { --w: min(100%, calc(100vw - 28px)); }
     .panel { border-left: 0; border-top: 1px solid var(--border); }
+    .topbar .sep { display: none; }
+    .toast { inset: auto 12px 12px 12px; max-width: none; }
+    dialog#gallery { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); border-radius: 12px; }
+    .sheet-head { flex-wrap: wrap; padding: 12px 14px; }
+    .sheet-head h2 { flex: 1; }
+    .sheet-head .primary { order: 3; flex: 1 0 100%; }
+    .sheet-body { padding: 4px 14px 16px; overflow-x: hidden; }
+    .ggrid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+    .gcard-delete, .gcard-rename-btn { display: grid; } /* no hover on touch screens */
 }
 
 /* small text button inside a field's label row */

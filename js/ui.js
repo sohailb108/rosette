@@ -54,15 +54,36 @@ document.addEventListener("input", function (event) {
     event.target.classList.remove("is-invalid");
 });
 
-// Shows a short toast message in the corner.
-// type is a toast colour: success, warning or danger.
+// Shows a toast message in the corner. type is a toast colour: success, warning or danger.
+// It is a popover, so it also shows above the open gallery sheet. It stays while the pointer
+// is over it, a click dismisses it, and longer texts stay longer.
 function showMessage(text, type) {
     const el = document.getElementById("message");
     el.className = `toast toast-${type}`;
     el.textContent = text;
-    clearTimeout(messageTimer);
-    messageTimer = setTimeout(() => el.classList.add("hidden"), type === "success" ? 2500 : 6000);
+    try { if (!el.matches(":popover-open")) el.showPopover(); } catch (e) { /* no popover support: still fixed-position */ }
+    startToastTimer(el, type === "success" ? 2500 : Math.min(15000, 4000 + text.length * 40));
 }
+
+function hideToast() {
+    const el = document.getElementById("message");
+    clearTimeout(messageTimer);
+    el.classList.add("hidden");
+    try { el.hidePopover(); } catch (e) { /* not open */ }
+}
+
+function startToastTimer(el, ms) {
+    clearTimeout(messageTimer);
+    el.dataset.ms = ms;
+    messageTimer = setTimeout(hideToast, ms);
+}
+
+(() => {
+    const el = document.getElementById("message");
+    el.addEventListener("click", hideToast);
+    el.addEventListener("mouseenter", () => clearTimeout(messageTimer));
+    el.addEventListener("mouseleave", () => startToastTimer(el, 2000));
+})();
 
 function updateAnimationControls() {
     const a = currentAnimation;
