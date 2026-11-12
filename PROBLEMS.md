@@ -156,15 +156,17 @@ Each item has the problem, where it is, and a suggested fix. Ordered roughly by 
 
 ## E. Dead / unfinished code
 
-### E1. Square and Ellipse shapes exist but are unreachable (and the square is wrong)
+### E1. ✅ DONE – Square and Ellipse shapes exist but are unreachable (and the square is wrong)
 - Latest commits are "Square and Ellipse", but `caclSqrX/Y`, `calcEllipseX/Y` and `calcCircleX/Y` are only referenced from commented-out lines (`main.js:199-203`). There is no UI for them.
 - `caclSqrX/Y` (typo in the name) are **discontinuous**: for `a ∈ [0, π/4)` x = r, then at π/4 x = r·cos(π/4) ≈ 0.707r, a jump (and similarly for y). Negative angles skip every branch because `a % 2π` can be negative.
 - The ellipse uses the polar form (fine), but it is a fixed 2:1 ratio and its angular speed is not uniform.
 - **Fix:** a square can be made as `m = max(|cos a|, |sin a|); x = r*cos(a)/m; y = r*sin(a)/m` (continuous, handles negatives). Add a shape selector per circle (circle / square / ellipse + ratio), and refactor `calcNext` to take a list of `{radius, speed, shape}` rings. That also removes the hard-coded three-circle limit.
+- **Report (done):** each of the three circles now has a "Shape" selector (circle / square / ellipse), plus one "Ellipse ratio (height / width)" field used by every ellipse. The shapes are in `shapePoint()`: the square uses the continuous `cos/max(|cos|,|sin|)` form (works for negative angles, no jumps; checked numerically, max step 0.002 per 0.001 rad), and the ellipse is now `(cos a, ratio·sin a)`, so it moves at a uniform rate. `pointAt()` loops over a `rings` list (`ringsOf()` builds `{r, speed, shape}` from the form), so the maths no longer assumes three circles. "Fit to canvas" accounts for ellipses taller than wide. The caption lists non-circle shapes and the ratio. Params (Save/Load/Copy/Paste) include `shape1-3` and `ratio`; older params without them still load. The old `calc*`/`cacl*` helpers are deleted. Not done: the form still has exactly three circles (an add/remove-ring UI would be a bigger change). Checked with a Chromium screenshot (square + ellipse).
 
-### E2. Leftover debugging and comments
+### E2. ✅ DONE – Leftover debugging and comments
 - `console.log("canvas: ", …)`, `console.log("done")`, the commented `DrawCircles(800, 800, 200, …)` call, the C#-style `// Pen p = new Pen(...)` comment, the commented `ctx.clearRect`, and `dur` comments.
 - **Fix:** delete them; the git history keeps them.
+- **Report (done):** the `console.log` calls, `DrawCircles`, the C# `Pen` comment, `clearRect` and `dur` comments were already gone in the C rewrite. The last leftovers, the commented-out shape lines in `pointAt()` and the unused helpers, were removed with E1. The one remaining `console.error` (in `lib/CanvasRecorder.js`, for a failed `MediaRecorder`) is intentional.
 
 ---
 

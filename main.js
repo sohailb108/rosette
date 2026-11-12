@@ -4,11 +4,17 @@ const MAX_POINTS = 5000000; // cap on points per drawing
 const TWO_PI = 2 * Math.PI;
 
 // Every form field: params key, element id, type, label (for messages) and numeric limits.
-// Type "color" is a CSS colour string. Numbers need `min` (>=) or `gt` (>).
+// Type "color" is a CSS colour string; type "choice" is one of `options`.
+// Numbers need `min` (>=) or `gt` (>).
+const SHAPES = ["circle", "square", "ellipse"];
 const FIELDS = [
     { key: "r1", id: "txtRadius1", type: "num", label: "Radius1", min: 0 },
     { key: "r2", id: "txtRadius2", type: "num", label: "Radius2", min: 0 },
     { key: "r3", id: "txtRadius3", type: "num", label: "Radius3", min: 0 },
+    { key: "shape1", id: "selShape1", type: "choice", options: SHAPES },
+    { key: "shape2", id: "selShape2", type: "choice", options: SHAPES },
+    { key: "shape3", id: "selShape3", type: "choice", options: SHAPES },
+    { key: "ratio", id: "txtRatio", type: "num", label: "Ellipse ratio", gt: 0 },
     { key: "fit", id: "chkFit", type: "bool" },
     { key: "s1", id: "txtSpeed1", type: "num", label: "Speed2" },
     { key: "s2", id: "txtSpeed2", type: "num", label: "Speed3" },
@@ -227,15 +233,16 @@ function draw(doClear) {
     // `curve` is a snapshot of everything the drawing needs, so editing the form
     // (or saving params) while an animation runs can't change it half way.
     const curve = { ...readInputs(), scale: 1 };
+    curve.rings = ringsOf(curve);
 
     // Scale the radii down if they don't fit, or warn that the drawing will be clipped.
-    const total = curve.r1 + curve.r2 + curve.r3;
+    const total = curve.rings.reduce((sum, ring) => sum + ringExtent(ring, curve.ratio), 0);
     const maxTotal = Math.min(cw, plotH) / 2 - curve.dotSize;
     if (total > maxTotal) {
         if (curve.fit)
             curve.scale = maxTotal / total;
         else
-            showMessage(`Radius1 + Radius2 + Radius3 (${total}) is larger than the canvas allows (${Math.floor(maxTotal)}), so the drawing will be clipped. Enable "Fit to canvas" to scale it down.`, "warning");
+            showMessage(`The combined size of the three circles (${Math.round(total)}) is larger than the canvas allows (${Math.floor(maxTotal)}), so the drawing will be clipped. Enable "Fit to canvas" to scale it down.`, "warning");
     }
 
     const gradient = ctx.createLinearGradient(0, 0, cw, plotH);
@@ -268,21 +275,43 @@ function pointCount(p) {
     return Math.ceil(p.turns * TWO_PI / p.step);
 }
 
+// The rings of a curve: ring k has radius r, rotates at `speed` times the base angle
+// and has the given shape. Ring 1 is the base ring (speed 1).
+function ringsOf(p) {
+    return [
+        { r: p.r1, speed: 1, shape: p.shape1 },
+        { r: p.r2, speed: p.s1, shape: p.shape2 },
+        { r: p.r3, speed: p.s2, shape: p.shape3 },
+    ];
+}
+
+// Point on a unit shape at angle a (a is a continuous parameter, so the point moves
+// smoothly and at a uniform rate in a).
+function shapePoint(shape, a, ratio) {
+    const cos = Math.cos(a), sin = Math.sin(a);
+    if (shape === "square") {
+        const m = Math.max(Math.abs(cos), Math.abs(sin)); // 1 / the square's scale at this angle
+        return { x: cos / m, y: sin / m };
+    }
+    if (shape === "ellipse")
+        return { x: cos, y: ratio * sin };
+    return { x: cos, y: sin };
+}
+
+// How far a ring reaches from its centre along either axis.
+function ringExtent(ring, ratio) {
+    return ring.r * (ring.shape === "ellipse" ? Math.max(1, ratio) : 1);
+}
+
 function pointAt(p, i) {
     const a = i * p.step;
-    const b = a * p.s1;
-    const c = a * p.s2;
-
-    // x = calcEllipseX(a, r1, r1 / 2) + calcCircleX(b, r2) + calcCircleX(c, r3) + cw / 2;
-    // y = calcEllipseY(a, r1, r1 / 2) + calcCircleY(b, r2) + calcCircleY(c, r3) + ch / 2;
-
-    // x = caclSqrX(a, r1) + calcCircleX(b, r2) + calcCircleX(c, r3) + cw / 2;
-    // y = caclSqrY(a, r1) + calcCircleY(b, r2) + calcCircleY(c, r3) + ch / 2;
-
-    return {
-        x: p.scale * (p.r1 * Math.cos(a) + p.r2 * Math.cos(b) + p.r3 * Math.cos(c)) + cw / 2,
-        y: p.scale * (p.r1 * Math.sin(a) + p.r2 * Math.sin(b) + p.r3 * Math.sin(c)) + plotH / 2,
-    };
+    let x = 0, y = 0;
+    for (const ring of p.rings) {
+        const s = shapePoint(ring.shape, a * ring.speed, p.ratio);
+        x += ring.r * s.x;
+        y += ring.r * s.y;
+    }
+    return { x: p.scale * x + cw / 2, y: p.scale * y + plotH / 2 };
 }
 
 // Draws one dot, centred on (x, y), with diameter `size`.
@@ -365,52 +394,6 @@ function drawAnimated(p) {
     animation.raf = requestAnimationFrame(frame);
 }
 
-function calcCircleX(a, r) {
-    return r * Math.cos(a);
-}
-function calcCircleY(a, r) {
-    return r * Math.sin(a);
-}
-
-function caclSqrX(a, r) {
-    let p4 = Math.PI / 4;
-    a = a % (2 * Math.PI);
-    if (a >= 0 && a < p4)
-        return r;
-    else if (a >= p4 && a < 3 * p4)
-        return r * Math.cos(a);
-    else if (a >= 3 * p4 && a < 5 * p4)
-        return -r;
-    else if (a >= 5 * p4 && a < 7 * p4)
-        return r * Math.cos(a);
-    else
-        return r;
-}
-
-function caclSqrY(a, r) {
-    let p4 = Math.PI / 4;
-    a = a % (2 * Math.PI);
-    if (a >= 0 && a < p4)
-        return r * Math.sin(a);
-    else if (a >= p4 && a < 3 * p4)
-        return r;
-    else if (a >= 3 * p4 && a < 5 * p4)
-        return r * Math.sin(a);
-    else if (a >= 5 * p4 && a < 7 * p4)
-        return -r;
-    else
-        return r * Math.sin(a);
-}
-
-function calcEllipseX(a, r1, r2) {
-    let r = (r1 * r2) / Math.sqrt(r1 * r1 * Math.sin(a) * Math.sin(a) + r2 * r2 * Math.cos(a) * Math.cos(a));
-    return r * Math.cos(a);
-}
-function calcEllipseY(a, r1, r2) {
-    let r = (r1 * r2) / Math.sqrt(r1 * r1 * Math.sin(a) * Math.sin(a) + r2 * r2 * Math.cos(a) * Math.cos(a));
-    return r * Math.sin(a);
-}
-
 function saveVideo() {
     if (videoRecording || !recorder.hasData())
         return;
@@ -440,7 +423,9 @@ function saveImage() {
 // Builds the parameter caption text for a curve.
 function captionFor(p) {
     const mode = p.putDots ? `dots ${p.dotSize}px` : `lines ${p.dotSize}px`;
-    return `R1=${p.r1}, R2=${p.r2}, R3=${p.r3}, S1=${p.s1}, S2=${p.s2}, P=${p.step}, T=${p.turns}, ${mode}, Colors: ${p.color1}, ${p.color2}, ${p.color3}`;
+    const shapes = p.rings.map((ring, k) => ring.shape === "circle" ? "" : `, shape${k + 1}=${ring.shape}`).join("");
+    const ratio = p.rings.some(ring => ring.shape === "ellipse") ? `, ratio=${p.ratio}` : "";
+    return `R1=${p.r1}, R2=${p.r2}, R3=${p.r3}${shapes}${ratio}, S1=${p.s1}, S2=${p.s2}, P=${p.step}, T=${p.turns}, ${mode}, Colors: ${p.color1}, ${p.color2}, ${p.color3}`;
 }
 
 // Splits text into lines that fit the canvas width, breaking on spaces.
@@ -543,6 +528,8 @@ function applyParams(p) {
         if (f.type === "num" && (typeof v === "number" || typeof v === "string") && v !== "" && Number.isFinite(+v))
             result[f.key] = +v;
         else if (f.type === "color" && typeof v === "string" && v !== "")
+            result[f.key] = v;
+        else if (f.type === "choice" && f.options.includes(v))
             result[f.key] = v;
         else if (f.type === "bool" && typeof v === "boolean")
             result[f.key] = v;
