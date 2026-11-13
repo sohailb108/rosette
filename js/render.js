@@ -2,7 +2,6 @@
 
 // Drawing a curve: the draw() entry point, chunked drawing and animation control.
 
-let didClear = true;
 let lastCurve = null; // the last curve that was drawn, before the zoom is applied
 let currentAnimation = null; // { raf } while an animation (or its recording tail) is active
 
@@ -87,13 +86,13 @@ function draw(doClear, still = false) {
     finishDraw(curve, doClear, notes, true);
 }
 
-// Draws the last curve again with the current zoom and pan (zoom.js): static, as Draw New.
+// Draws the last curve again with the current zoom and pan (zoom.js): static, as a clear draw.
 function redrawLast() {
     if (lastCurve)
         finishDraw({ ...lastCurve, doAnimate: false }, true, [], false);
 }
 
-// The part of drawing shared by Draw New / Draw Over (`fresh`) and a redraw for a new zoom.
+// The part of drawing shared by Draw (`fresh`) and a redraw for a new zoom.
 function finishDraw(curve, doClear, notes, fresh) {
     applyView(curve);
 
@@ -104,7 +103,6 @@ function finishDraw(curve, doClear, notes, fresh) {
     stopAnimation();
     if (doClear)
         resetVideo();
-    didClear = doClear;
     addCaption(curve.caption ? captionFor(curve) + zoomNote() : null, doClear);
 
     if (curve.paint.style)

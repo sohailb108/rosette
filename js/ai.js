@@ -132,7 +132,7 @@ function drawAIAnswer() {
         return;
     }
     applyParams(before);
-    recordDrawn(); // settings edited since the last Draw New are not lost
+    recordDrawn(); // settings edited since the last draw are not lost
     resetView();
     applyParams(params);
     aiDialog.close();

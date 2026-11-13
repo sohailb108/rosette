@@ -4,7 +4,7 @@
 
 // Videos are recorded from a hidden canvas that always holds just the square drawing
 // area (no caption strip). Its size never changes during a session, even though the
-// visible canvas grows with each "Draw Over", so one video can span several draws.
+// visible canvas grows with each draw with "Keep previous drawing", so one video can span several draws.
 const recCanvas = document.createElement("canvas");
 const recCtx = recCanvas.getContext("2d");
 
@@ -18,8 +18,8 @@ if (recorder.isSupported()) {
     videoBtn.hidden = true;
 }
 
-// Video session: started by the first animated draw after "Draw New", paused when an
-// animation ends or is interrupted, and resumed by the next animated "Draw Over".
+// Video session: started by the first animated draw after a clear draw, paused when an
+// animation ends or is interrupted, and resumed by the next animated kept draw.
 function beginVideo() {
     if (!recorder.isSupported())
         return;

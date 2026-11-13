@@ -7,6 +7,8 @@ const imageBtn = document.getElementById("saveImage");
 const pauseBtn = document.getElementById("pauseBtn");
 const stopBtn = document.getElementById("stopBtn");
 const actionsEl = document.getElementById("actions");
+// "Keep previous drawing": draw on top instead of clearing. Not saved, and off after a reload.
+const keepInput = document.getElementById("chkKeep");
 const progressEl = document.getElementById("progress");
 const progressBar = document.getElementById("progressBar");
 
@@ -15,8 +17,7 @@ let messageTimer;
 // Buttons are wired by their data-action attribute (no inline handlers in the HTML).
 // The functions are looked up when clicked, so the order the scripts load in doesn't matter.
 const ACTIONS = {
-    drawNew: () => draw(true),
-    drawOver: () => draw(false),
+    draw: () => draw(!keepInput.checked),
     togglePause: () => togglePause(),
     stopAnimation: () => stopAnimation(),
     randomize: () => randomize(),
@@ -71,7 +72,7 @@ document.addEventListener("keydown", function (event) {
     if (event.target.closest("button, a, select, textarea, input[type=checkbox], dialog[open]"))
         return;
     event.preventDefault();
-    draw(didClear);
+    draw(!keepInput.checked);
 });
 
 // Clear the "invalid" highlight as soon as the user edits a field.

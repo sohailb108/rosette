@@ -84,7 +84,7 @@ body {
 /* ---------- stage and canvas ----------
    Square drawing area plus a caption strip below it. js/canvas.js sets --caption-base
    (one caption line) and --caption-h (the current strip height, which grows with each
-   "Draw Over"). The square is as wide as the stage but, with one caption line, never
+   "Keep previous drawing"). The square is as wide as the stage but, with one caption line, never
    taller than the visible stage; extra captions make the stage scroll instead of
    shrinking it. The height comes from padding-bottom, because aspect-ratio can't add
    a fixed amount. */

@@ -17,15 +17,14 @@
             <h1>Spirograph</h1><span class="version" id="appVersion">v4.0.1</span>
         </div>
         <div class="actions" id="actions">
-            <button data-action="drawNew" class="btn primary" title="Clear the canvas and draw (Enter)">Draw New</button>
-            <button data-action="drawOver" class="btn" title="Draw on top of the current picture">Draw Over</button>
+            <button data-action="draw" class="btn primary" id="drawBtn" title="Draw the curve (Enter). It clears the canvas first, unless Keep previous drawing is on.">Draw</button>
             <button data-action="randomize" class="btn" id="randomBtn" title="A random curve with random colors, drawn right away (R)">Randomize</button>
             <button data-action="resetAll" class="btn" id="resetBtn" title="Start over: two simple rings, default colors, front view">Reset</button>
             <span class="sep"></span>
             <button data-action="togglePause" class="btn" id="pauseBtn" disabled>Pause</button>
             <button data-action="stopAnimation" class="btn danger" id="stopBtn" disabled>Stop</button>
         </div>
-        <button data-action="openHistory" class="btn" id="historyBtn" title="Every picture drawn with Draw New in this session" disabled>History</button>
+        <button data-action="openHistory" class="btn" id="historyBtn" title="Every picture drawn on a clear canvas in this session" disabled>History</button>
         <button data-action="openGallery" class="btn" title="Presets and your saved curves">Gallery</button>
         <button data-action="openAI" class="btn" title="Design a curve with an AI chatbot">AI</button>
 
@@ -120,6 +119,7 @@
 
         <section class="card">
             <h2>Drawing</h2>
+            <label class="switch" for="chkKeep" title="Draw the next curve on top of the picture instead of clearing the canvas first"><span>Keep previous drawing<small class="hint">Draw on top instead of clearing</small></span><input type="checkbox" id="chkKeep"></label>
             <label class="switch" for="chkAnimate"><span>Animate</span><input type="checkbox" id="chkAnimate" checked></label>
             <div class="grid2"><div class="field"><div class="label-row"><label for="txtPointsPerFrame">Draw speed</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="speedHelp" title="What Draw speed does">?</button></div><input type="text" id="txtPointsPerFrame" value="20" autocomplete="off" spellcheck="false" ></div></div>
             <p class="lede hidden" id="speedHelp">How many points are drawn in each animation frame (about 60 frames per second, depending on your screen refresh rate): higher is faster. It only changes how quickly the picture appears while <b>Animate</b> is on; the finished picture is the same.</p>
@@ -163,7 +163,7 @@
             <button type="button" class="btn icon" data-action="closeHistory" aria-label="Close">&times;</button>
         </header>
         <div class="sheet-body">
-            <p class="hint">Pictures drawn with Draw New in this session, newest first. Click one to draw it again; &#9734; saves it to your gallery.</p>
+            <p class="hint">Pictures drawn on a clear canvas in this session, newest first. Click one to draw it again; &#9734; saves it to your gallery.</p>
             <div class="ggrid" id="historyGrid"></div>
         </div>
     </dialog>

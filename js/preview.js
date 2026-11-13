@@ -2,7 +2,7 @@
 
 // Live preview: while you edit a value, the curve is shown on a separate canvas laid over the
 // main one, so the real drawing (and any recording) is untouched. It is static, has no caption
-// and is capped at PREVIEW_MAX_POINTS points; Draw New / Draw Over, Esc or the badge hide it.
+// and is capped at PREVIEW_MAX_POINTS points; the Draw button, Esc or the badge hide it.
 
 const PREVIEW_KEY = "LivePreview";
 const PREVIEW_MAX_POINTS = 60000;

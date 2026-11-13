@@ -10,9 +10,10 @@ No build step and no server: open `index.html` in a recent Chromium-based browse
 
 ## Using it
 
-- **Draw New** clears the canvas and draws; **Draw Over** draws on top of what is there and adds
-  another caption line (the canvas grows to fit it). Press Enter to draw.
-- **Randomize** (in the top bar beside Draw Over, or press R) draws a random closed curve with random colors (most of them dense, like the newer gallery presets: thin connected lines, many turns; about a third are tilted in 3D, with a gentle view angle and perspective); **Reset** (next to it) starts over: it stops a running animation and draws two simple rings with the default colors, unzoomed and in the front view (the Width, Dots, Animate, Caption and Fit settings are kept). Every Draw New (and Randomize, and Reset) is remembered. **History** (top bar) lists them all (up to 1000, for the current session) as thumbnails: click one to draw it again, or press ☆ to save it to your gallery.
+- **Draw** clears the canvas and draws (or press Enter). Turn on **Keep previous drawing** (Drawing card) to
+  draw on top of what is there instead; each such draw adds another caption line (the canvas grows to fit it).
+  The switch is not saved: it is off again after a reload. Randomize, Reset, History and the Gallery always clear.
+- **Randomize** (in the top bar beside Draw, or press R) draws a random closed curve with random colors (most of them dense, like the newer gallery presets: thin connected lines, many turns; about a third are tilted in 3D, with a gentle view angle and perspective); **Reset** (next to it) starts over: it stops a running animation and draws two simple rings with the default colors, unzoomed and in the front view (the Width, Dots, Animate, Caption and Fit settings are kept). Every draw on a clear canvas (Draw, Randomize and Reset) is remembered. **History** (top bar) lists them all (up to 1000, for the current session) as thumbnails: click one to draw it again, or press ☆ to save it to your gallery.
 - Every drawing gets a caption with its parameters, so saved images and videos can be reproduced. The **Caption** switch in the Style card turns it off.
 - On narrow screens the drawing buttons move to a bar at the bottom; Pause and Stop are there too (disabled until an animation runs).
 - **Zoom** (the + / − buttons on the canvas, the mouse wheel, or the + − 0 keys) redraws the curve larger, so it stays sharp; Shift- or right-drag to pan, pinch with two fingers on a touch screen, and the round button (e.g. 4.9×) or 0 returns to the whole picture. Zooming stops a running animation and shows the zoom in the caption; Save image saves what you see. A new curve (Randomize, History, Gallery) starts unzoomed. The zoom is not part of the saved parameters.
@@ -20,8 +21,8 @@ No build step and no server: open `index.html` in a recent Chromium-based browse
 - The **axis guide** in the canvas's top-left corner shows, as a CAD viewport does, where X (red, right), Y (green, up) and Z (blue, toward you) point in the current 3D view, with the View X / View Y angles under it. Click it to reset View X and View Y to 0 (the curve is redrawn). It is an overlay, not part of the drawing: it is not in videos, and it is in a saved image only when the **Axis guide in saved image** switch (3D view card, off by default) is on; the image then shows it in the top-left corner with the view the picture was drawn with.
 - The **?** buttons in the Rings, 3D view and Curve cards show short explanations.
 - **Animate** draws it progressively; **Pause** / **Resume** / **Stop** control it, and the bar under
-  them shows progress. **Save Video** records the animated draws since the last Draw New.
-- **AI** opens a sheet with a ready-made prompt (with an optional theme such as "a deep-sea jellyfish"). Copy it into any chatbot, paste the JSON it answers with into the box, and **Draw this curve** draws it like a Draw New. Nothing is sent from the app: you copy and paste by hand.
+  them shows progress. **Save Video** records the animated draws since the last clear draw.
+- **AI** opens a sheet with a ready-made prompt (with an optional theme such as "a deep-sea jellyfish"). Copy it into any chatbot, paste the JSON it answers with into the box, and **Draw this curve** draws it like Draw. Nothing is sent from the app: you copy and paste by hand.
 - **Copy / Paste** use the clipboard as JSON (to keep curves in the browser, use the Gallery); **Copy share link** makes a URL that opens the page with the same parameters.
   The parameters of the last draw are restored automatically on the next visit.
 
@@ -30,7 +31,7 @@ No build step and no server: open `index.html` in a recent Chromium-based browse
 While you change a value (typing, sliders, colours, shapes, switches) the curve is shown at once on a
 layer over the canvas, without drawing it: your real drawing and any recording are untouched. The
 preview is static, has no caption and uses at most 60,000 points (longer curves are sampled more
-coarsely and marked "approximate"). **Draw New / Draw Over**, **Esc** or the badge hide it; it is not
+coarsely and marked "approximate"). **Draw**, **Esc** or the badge hide it; it is not
 shown while an animation runs. The **Live preview** switch in the Drawing card turns it off.
 
 ## Gallery

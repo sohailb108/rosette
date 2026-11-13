@@ -4,7 +4,7 @@
 
 // The canvas is a square drawing area plus a strip below it for the parameter captions,
 // so the captions are part of saved images and videos and the curve never covers them.
-// "Draw New" starts the strip with one caption; each "Draw Over" makes the canvas taller
+// a draw on a clear canvas starts the strip with one caption; each draw with "Keep previous drawing" makes the canvas taller
 // by the height of its own caption.
 const CAPTION_FONT = 12, CAPTION_LINE_H = CAPTION_FONT * 1.3, CAPTION_PAD = 6, CAPTION_MARGIN = 8;
 const CAPTION_BASE = Math.ceil(2 * CAPTION_PAD + CAPTION_LINE_H); // one-line strip
@@ -71,7 +71,7 @@ new ResizeObserver(() => {
         setCaptionHeight(captionMin);
         sizeCanvas();
         cleanup();
-        showMessage("The canvas was resized and cleared. Press Draw New to redraw.", "warning");
+        showMessage("The canvas was resized and cleared. Press Draw to redraw.", "warning");
     }, 250);
 }).observe(canvas);
 
@@ -161,11 +161,11 @@ function setCaptionHeight(h) {
     wrapEl.style.setProperty("--caption-h", h + "px");
 }
 
-// Adds a caption to the strip below the drawing. With `replace` (Draw New) the strip
-// is cleared and holds only this caption; otherwise (Draw Over) the canvas is made
+// Adds a caption to the strip below the drawing. With `replace` (a draw on a clear canvas) the strip
+// is cleared and holds only this caption; otherwise (Keep previous drawing) the canvas is made
 // taller and the caption is added below the existing ones, keeping the pixels.
 // Resizing the buffer clears it, so the old pixels are copied back.
-// With text === null (captions off) Draw New leaves no strip at all and Draw Over adds nothing.
+// With text === null (captions off) a clear draw leaves no strip at all and a kept one adds nothing.
 function addCaption(text, replace) {
     if (text === null) {
         if (replace) {

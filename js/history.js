@@ -1,6 +1,6 @@
 "use strict";
 
-// The History list: thumbnails of the pictures drawn with Draw New in this session (random.js
+// The History list: thumbnails of the pictures drawn on a clear canvas in this session (random.js
 // keeps the entries). Thumbnails are made when a card scrolls into view, so a long history opens fast.
 
 const historyDialog = document.getElementById("history");

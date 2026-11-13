@@ -2,7 +2,7 @@
 //  - mouse or pen: dragging on the canvas orbits; Shift-drag or right-drag pans (zoom.js);
 //  - touch: two fingers pinch to zoom and move together to orbit (one finger pans when zoomed, else scrolls the page).
 // While you drag the curve is shown on the preview layer (fast, up to 60,000 points); when you let go it is
-// drawn properly, as a static Draw New that replaces the current History entry instead of adding one.
+// drawn properly, as a static clear draw that replaces the current History entry instead of adding one.
 // Clicking the axis guide (gizmo.js) turns the view back to the front.
 
 const ORBIT_DEGREES_PER_PIXEL = 0.5;

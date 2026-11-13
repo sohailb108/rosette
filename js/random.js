@@ -1,10 +1,10 @@
 "use strict";
 
 // Randomize: a random closed curve with random colors, drawn at once.
-// History: the settings of every Draw New (Randomize included) are kept, up to HISTORY_MAX,
+// History: the settings of every clear draw (Randomize included) are kept, up to HISTORY_MAX,
 // as { params, thumb } (the thumbnail is made when the History list needs it). historyPos is
 // the picture on the canvas; the History list moves it, and nothing is deleted by that.
-// A Draw New after going back adds a new entry at the end.
+// A clear draw after going back adds a new entry at the end.
 
 const DENSE_SHARE = 0.75; // how many random curves are the dense kind
 const THREED_SHARE = 0.35; // how many random curves are tilted in 3D (the rest stay flat)
@@ -79,7 +79,7 @@ function updateHistoryButton() {
 // The picture a set of params draws: the animation speed does not change it.
 const pictureKey = p => JSON.stringify({ ...p, pointsPerFrame: 0 });
 
-// Remember the settings of a picture drawn with Draw New (unless they draw the same picture as
+// Remember the settings of a picture drawn on a clear canvas (unless they draw the same picture as
 // the current entry; a changed animation speed only updates that entry).
 function recordDrawn(p = getParams()) {
     const cur = randomHistory[historyPos];
@@ -96,7 +96,7 @@ function recordDrawn(p = getParams()) {
 
 function randomize() {
     resetView(); // a new curve starts unzoomed
-    recordDrawn(); // settings edited since the last Draw New are not lost either
+    recordDrawn(); // settings edited since the last draw are not lost either
 
     const p = getParams();
     const dense = Math.random() < DENSE_SHARE;
@@ -131,7 +131,7 @@ const RESET_RINGS = [
 function resetAll() {
     stopAnimation();
     resetView();
-    recordDrawn(); // settings edited since the last Draw New are not lost
+    recordDrawn(); // settings edited since the last draw are not lost
     const p = getParams();
     Object.assign(p, {
         rings: RESET_RINGS.map(g => ({ ...g })),
