@@ -15,6 +15,8 @@ No build step and no server: open `index.html` in a recent Chromium-based browse
 - Every drawing gets a caption with its parameters, so saved images and videos can be reproduced. The **Caption** switch in the Style card turns it off.
 - On narrow screens the drawing buttons move to a bar at the bottom; Pause and Stop are there too (disabled until an animation runs).
 - **Zoom** (the + / − buttons on the canvas, the mouse wheel, or the + − 0 keys) redraws the curve larger, so it stays sharp; drag to pan, pinch with two fingers on a touch screen, and the round button (e.g. 4.9×) or 0 returns to the whole picture. Zooming stops a running animation and shows the zoom in the caption; Save image saves what you see. A new curve (Randomize, History, Gallery) starts unzoomed. The zoom is not part of the saved parameters.
+- **Orbit** (the round button under the zoom buttons, or key O): drag on the canvas to turn the 3D view. While you drag the curve shows as a fast preview; when you let go it is drawn properly (static) and replaces the current History entry. Shift-drag pans a zoomed picture.
+- The **axis guide** in the canvas's top-left corner shows where X (red), Y (green) and Z (blue) point in the current 3D view, with the View X / View Y angles under it. It is only an overlay: it is not in saved images or videos.
 - The **?** buttons in the Rings and Curve cards show short explanations.
 - **Animate** draws it progressively; **Pause** / **Resume** / **Stop** control it, and the bar under
   them shows progress. **Save Video** records the animated draws since the last Draw New.
@@ -43,6 +45,7 @@ the first time the gallery is opened and cached afterwards.
 | Field | Meaning |
 |---|---|
 | 3D: Tilt X / Tilt Y (per ring), View X / View Y | Degrees. A ring turns in a plane; its tilt turns that plane in space, and the view turns the whole curve before it is drawn from the front. All 0 = the flat curve. |
+| Perspective, Depth cue | Perspective (0 to 0.9) makes near parts bigger and far parts smaller; Depth cue also fades and thins the far parts (one stroke per segment, so slower on long curves). |
 | Radius1-3 | Radius of each circle (0 or more). |
 | Fit to canvas | Scale the radii down so the curve fits; otherwise it is clipped and a warning is shown. |
 | Shape1-3 | Path of each ring: circle, square or ellipse. |

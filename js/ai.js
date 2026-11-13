@@ -61,6 +61,7 @@ Field rules:
 - "putDots": false for connected lines (dense curves), true for separate dots.
 - "pointsPerFrame": animation speed, about total points / 3000, rounded, at least 20.
 - "viewX", "viewY": degrees (-180 to 180) that turn the whole curve in 3D before it is shown (0 = as is). Optional; 20-40 gives a gentle perspective on tilted rings.
+- "perspective": 0 to 0.9 (optional): makes the near parts of a tilted or turned curve bigger and the far parts smaller; 0.3-0.6 looks natural. "depthCue": true (optional) also fades and thins the far parts.
 - "fit": true scales the radii down so the curve fits the canvas.
 
 Design one curve inspired by: {THEME}`;

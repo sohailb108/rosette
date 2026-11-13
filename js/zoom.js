@@ -117,7 +117,7 @@ wrapEl.addEventListener("pointerdown", e => {
     if (e.target.closest("button"))
         return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (e.pointerType !== "touch" && view.zoom > 1)
+    if (e.pointerType !== "touch" && view.zoom > 1 && (!orbitOn || e.shiftKey))
         wrapEl.classList.add("panning");
 });
 wrapEl.addEventListener("pointermove", e => {
@@ -125,7 +125,7 @@ wrapEl.addEventListener("pointermove", e => {
     if (!prev)
         return;
     const now = { x: e.clientX, y: e.clientY };
-    if (pointers.size === 1 && e.pointerType !== "touch" && view.zoom > 1) {
+    if (pointers.size === 1 && e.pointerType !== "touch" && view.zoom > 1 && (!orbitOn || e.shiftKey)) {
         wrapEl.setPointerCapture(e.pointerId);
         changeView(() => { view.ox += now.x - prev.x; view.oy += now.y - prev.y; });
     } else if (pointers.size === 2) {

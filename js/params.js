@@ -24,6 +24,8 @@ const FIELDS = [
     { key: "caption", id: "chkCaption", type: "bool" },
     { key: "viewX", id: "txtViewX", type: "num", label: "View X" },
     { key: "viewY", id: "txtViewY", type: "num", label: "View Y" },
+    { key: "perspective", id: "txtPerspective", type: "num", label: "Perspective", min: 0, max: MAX_PERSPECTIVE },
+    { key: "depthCue", id: "chkDepthCue", type: "bool" },
 ];
 
 // The rings are not in FIELDS: there is a variable number of them (1..MAX_RINGS), one row each
@@ -108,6 +110,8 @@ function validateInputs(quiet = false) {
                 bad(f.id, `${f.label} must be a number`);
             else if (f.min !== undefined && v < f.min)
                 bad(f.id, `${f.label} must be ${f.min} or more`);
+            else if (f.max !== undefined && v > f.max)
+                bad(f.id, `${f.label} must be ${f.max} or less`);
             else if (f.gt !== undefined && v <= f.gt)
                 bad(f.id, `${f.label} must be greater than ${f.gt}`);
         } else if (f.type === "stops" && !parseStops(raw)) {
@@ -167,6 +171,8 @@ function applyParams(p) {
     // Params from before the 3D view show the curve flat, whatever the view was before.
     if (src.viewX === undefined) src.viewX = 0;
     if (src.viewY === undefined) src.viewY = 0;
+    if (src.perspective === undefined) src.perspective = 0;
+    if (src.depthCue === undefined) src.depthCue = false;
 
     const result = readInputs();
     result.rings = ringsFromParams(src, result.rings) || result.rings;

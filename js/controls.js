@@ -4,7 +4,7 @@
 // the colour mode, the export menu. The original inputs stay the source of truth (params.js reads them), so everything here only mirrors their values.
 
 const SLIDER_LIMITS = {
-    txtColorAngle: [0, 360, 5], txtViewX: [-180, 180, 1], txtViewY: [-180, 180, 1], txtDotSize: [1, 50, 1], txtPointsPerFrame: [1, 200, 1],
+    txtColorAngle: [0, 360, 5], txtViewX: [-180, 180, 1], txtViewY: [-180, 180, 1], txtPerspective: [0, MAX_PERSPECTIVE, 0.05], txtDotSize: [1, 50, 1], txtPointsPerFrame: [1, 200, 1],
 };
 const SHAPE_ICONS = {
     circle: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>',
@@ -199,6 +199,7 @@ ringList.addEventListener("click", e => {
 
 // Re-reads every input; call after the fields were set from code (load, paste, restore, Auto...).
 function sync() {
+    updateGizmo(); // the axis guide follows the View fields
     syncers.forEach(f => f());
     ringSyncers.forEach(f => f());
 }

@@ -41,7 +41,8 @@ function togglePause() {
     updateAnimationControls();
 }
 
-function draw(doClear) {
+// `still`: no animation (used after turning the view by hand, see orbit.js).
+function draw(doClear, still = false) {
     const errors = validateInputs();
     if (errors.length) {
         document.getElementById(errors[0].id).focus();
@@ -59,6 +60,8 @@ function draw(doClear) {
     // `curve` is a snapshot of everything the drawing needs, so editing the form
     // (or saving params) while an animation runs can't change it half way.
     const curve = { ...readInputs(), scale: 1 };
+    if (still)
+        curve.doAnimate = false;
     curve.rings = ringsOf(curve);
 
     const notes = []; // shown together after the checks below
@@ -215,7 +218,10 @@ function addPoint(p, i, last) {
             p.bucket = b;
         }
     }
-    if (p.putDots)
+    if (p.depthCue) {
+        drawCued(ctx, last, pt, p.dotSize, p.putDots);
+        ctx.beginPath(); // the frame's own stroke() has nothing left to draw
+    } else if (p.putDots)
         plot(pt.x, pt.y, p.dotSize);
     else
         ctx.lineTo(pt.x, pt.y);

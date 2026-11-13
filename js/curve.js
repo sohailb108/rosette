@@ -6,7 +6,8 @@
 const MAX_POINTS = 5000000; // cap on points per drawing
 const TWO_PI = 2 * Math.PI;
 const MAX_RINGS = 50; // most rings a curve can have
-const MAX_SMOOTH_ANGLE = 0.5; // largest angle between samples that still follows the curve
+const MAX_SMOOTH_ANGLE = 0.5;
+const MAX_PERSPECTIVE = 0.9; // the camera stays outside the curve // largest angle between samples that still follows the curve
 
 // Colours. A curve is coloured by a list of stops [[position 0..1, CSS colour], ...] (sorted)
 // in one of three modes: "gradient" (a linear gradient across the canvas at colorAngle degrees),
@@ -143,8 +144,11 @@ const matMul = (A, B) => A.map(row => [0, 1, 2].map(j => row[0] * B[0][j] + row[
 // list (r1..r3, s1, s2, shape1..3, e.g. saved gallery items) are read as three rings.
 // 3D: a ring turns in a plane tilted by tiltX then tiltY degrees (0, 0 = the screen plane), and the
 // whole curve is then turned by the view angles p.viewX, p.viewY and seen from the front (orthographic).
-// Each ring gets `m` = [mxx, mxy, myx, myy], how its in-plane point (x, y) lands on the screen, and
-// `turned` when any rotation applies (the ring can then reach farther than along its axes).
+// Each ring gets `m` = [mxx, mxy, myx, myy, mzx, mzy], how its in-plane point (x, y) lands on the screen
+// (and how far toward the viewer: z), and `turned` when any rotation applies (the ring can then reach
+// farther than along its axes). Perspective p.perspective (0 = none, at most MAX_PERSPECTIVE): the camera
+// sits T / perspective in front of the centre, T = the sum of the ring reaches, so a point at depth z
+// is magnified by 1 / (1 - perspective * z / T); `persp` and `invT` carry that to pointAt.
 function ringsOf(p) {
     // `ratio` (height / width) only matters for ellipses and rectangles; older params had one for all rings
     const ratio = g => +(g.ratio ?? p.ratio ?? 0.5);
@@ -157,10 +161,15 @@ function ringsOf(p) {
         ].map(g => ({ ...g, tiltX: 0, tiltY: 0 }));
     const viewX = +p.viewX || 0, viewY = +p.viewY || 0;
     const view = matMul(rotX(viewX), rotY(viewY));
+    const persp = Math.min(MAX_PERSPECTIVE, Math.max(0, +p.perspective || 0));
+    const invT = 1 / Math.max(1e-9, list.reduce((sum, ring) => sum + ringReach(ring), 0));
     for (const ring of list) {
         const M = matMul(view, matMul(rotY(ring.tiltY), rotX(ring.tiltX)));
-        ring.m = [M[0][0], M[0][1], M[1][0], M[1][1]];
+        ring.m = [M[0][0], M[0][1], M[1][0], M[1][1], M[2][0], M[2][1]];
         ring.turned = !!(viewX || viewY || ring.tiltX || ring.tiltY);
+        ring.persp = persp;
+        ring.invT = invT;
+        ring.depthCue = !!p.depthCue;
     }
     return list;
 }
@@ -178,25 +187,53 @@ function shapePoint(shape, a, ratio) {
     return { x: cos, y: sin };
 }
 
+// The farthest a ring's tip gets from its centre, in any direction.
+function ringReach(ring) {
+    return ring.r * (ring.shape === "square" ? Math.SQRT2 : ring.shape === "rectangle" ? Math.hypot(1, ring.ratio)
+        : ring.shape === "ellipse" ? Math.max(1, ring.ratio) : 1);
+}
+
 // How far a ring reaches from its centre along either axis.
 function ringExtent(ring) {
-    if (ring.turned) // anywhere on the shape can end up along an axis: use its farthest point
-        return ring.r * (ring.shape === "square" ? Math.SQRT2 : ring.shape === "rectangle" ? Math.hypot(1, ring.ratio)
-            : ring.shape === "ellipse" ? Math.max(1, ring.ratio) : 1);
+    if (ring.turned) // anywhere on the shape can end up along an axis; perspective magnifies what is near (about, not at worst)
+        return ringReach(ring) / (1 - ring.persp / 2);
     return ring.r * (ring.shape === "ellipse" || ring.shape === "rectangle" ? Math.max(1, ring.ratio) : 1);
 }
 
 function pointAt(p, i) {
     const a = i * p.step;
-    let x = 0, y = 0;
+    let x = 0, y = 0, z = 0;
     for (const ring of p.rings) {
         const s = shapePoint(ring.shape, a * ring.speed, ring.ratio);
         const m = ring.m;
         x += ring.r * (m[0] * s.x + m[1] * s.y);
         y += ring.r * (m[2] * s.x + m[3] * s.y);
+        z += ring.r * (m[4] * s.x + m[5] * s.y);
     }
+    const r0 = p.rings[0];
+    const f = r0.persp ? 1 / (1 - r0.persp * z * r0.invT) : 1; // perspective magnification
     // p.cx / p.cy: optional centre (the gallery thumbnails draw on their own small canvas)
-    return { x: p.scale * x + (p.cx ?? cw / 2), y: p.scale * y + (p.cy ?? plotH / 2) };
+    // d: depth, -1 (far) .. 1 (near), for the depth cue
+    return { x: p.scale * x * f + (p.cx ?? cw / 2), y: p.scale * y * f + (p.cy ?? plotH / 2), d: z * r0.invT };
+}
+
+// Depth cue: draws one segment (last -> pt) or one dot at pt, fainter and thinner the farther away it is.
+// `w` is the normal width; the fill / stroke style is set by the caller.
+function drawCued(g, last, pt, w, dots) {
+    const near = (pt.d + 1) / 2; // 0 far .. 1 near
+    const lw = w * (0.5 + near);
+    g.globalAlpha = 0.2 + 0.8 * near;
+    g.beginPath();
+    if (dots) {
+        g.arc(pt.x, pt.y, lw / 2, 0, TWO_PI);
+        g.fill();
+    } else if (last) {
+        g.moveTo(last.x, last.y);
+        g.lineTo(pt.x, pt.y);
+        g.lineWidth = lw;
+        g.stroke();
+    }
+    g.globalAlpha = 1;
 }
 
 // Paints a whole curve on context g, centred in a square of S pixels, as the main canvas
@@ -228,6 +265,15 @@ function paintCurve(g, params, S, mainSize, { maxPoints = 60000, boost = 1, view
     g.beginPath();
     for (let i = 0; i <= n; i++) {
         const pt = pointAt(p, i);
+        if (p.depthCue) { // one stroke per segment
+            if (paint.lut) {
+                const b = bucketOf(i, n);
+                if (b !== bucket) { setStyle(paint.lut[b]); bucket = b; }
+            }
+            drawCued(g, prev, pt, w, p.putDots);
+            prev = pt;
+            continue;
+        }
         if (paint.lut) {
             const b = bucketOf(i, n);
             if (b !== bucket) {

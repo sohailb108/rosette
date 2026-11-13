@@ -114,7 +114,8 @@ function captionFor(p) {
     const speeds = p.rings.slice(1).map((ring, k) => `S${k + 2}=${ring.speed}`).join(", ");
     const tilts = p.rings.map((ring, k) => ring.tiltX || ring.tiltY ? `, tilt${k + 1}=${ring.tiltX || 0}/${ring.tiltY || 0}` : "").join("");
     const view = p.viewX || p.viewY ? `, view=${p.viewX || 0}/${p.viewY || 0}` : "";
-    return `${radii}${shapes}${speeds ? ", " + speeds : ""}${tilts}${view}, P=${p.step}, T=${p.turns}, ${mode}, ${colorText}`;
+    const look = (p.perspective ? `, perspective=${p.perspective}` : "") + (p.depthCue ? ", depth cue" : "");
+    return `${radii}${shapes}${speeds ? ", " + speeds : ""}${tilts}${view}${look}, P=${p.step}, T=${p.turns}, ${mode}, ${colorText}`;
 }
 
 // Splits text into lines that fit the canvas width, breaking on spaces.

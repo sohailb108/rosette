@@ -134,9 +134,15 @@ body {
 .zoom-reset { font-size: 11px; font-weight: 650; }
 #canvasWrap.zoomed { cursor: grab; }
 #canvasWrap.panning { cursor: grabbing; }
+#canvasWrap.orbiting { cursor: move; touch-action: none; } /* the drag turns the view, so it must not scroll the page */
+.zoom-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+#orbitBtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; vertical-align: middle; }
 #canvasWrap { touch-action: pan-x pan-y; } /* one finger still scrolls the page; two fingers pinch the picture */
+.axis-gizmo { position: absolute; top: 8px; left: 8px; z-index: 1; pointer-events: none; display: flex; flex-direction: column; align-items: center; width: 72px; }
+.axis-gizmo svg { display: block; font: 700 11px sans-serif; overflow: visible; }
+.gizmo-angles { margin-top: -4px; font-size: 10px; color: var(--muted, #8a8aa0); font-variant-numeric: tabular-nums; }
 .preview-badge {
-    position: absolute; top: 10px; left: 10px; z-index: 2;
+    position: absolute; top: 10px; left: 88px; z-index: 2;
     padding: 4px 10px; font: inherit; font-size: 12px; color: var(--text);
     background: rgba(24, 24, 36, .85); border: 1px solid var(--accent); border-radius: 999px; cursor: pointer;
 }
