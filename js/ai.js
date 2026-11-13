@@ -1,0 +1,140 @@
+"use strict";
+
+// "AI" sheet: a prompt to give any chatbot (it answers with the parameters of a curve), and a box to
+// paste the answer into. Nothing is sent anywhere: the user copies and pastes by hand.
+
+const aiDialog = document.getElementById("aiSheet");
+const aiTheme = document.getElementById("aiTheme");
+const aiPromptBox = document.getElementById("aiPrompt");
+const aiAnswer = document.getElementById("aiAnswer");
+const aiError = document.getElementById("aiError");
+
+const AI_PROMPT = `You design curves for a Spirograph web app. Reply with ONLY one JSON object: no explanation, no markdown, no code fence. It describes one visually striking curve.
+
+## How the curve is made
+Rings are chained. Ring 1 is centred on the canvas. Each next ring's centre sits at the end of the previous ring's radius, and the tip of the LAST ring draws the curve. Each ring has:
+- "r": radius in pixels (number > 0)
+- "shape": "circle" | "square" | "rectangle" | "ellipse" (circle is the safe default; square and ellipse give corners and flattened loops)
+- "speed": rotation speed relative to ring 1. Ring 1 always has speed 1. The others can be any number, positive or negative (negative turns the other way)
+- "ratio": height / width, used only by "ellipse" and "rectangle"; use 0.5 for the others
+
+The curve is sampled at angles 0, step, 2*step, ... up to turns * 2π (the angle of ring 1). It closes after "turns" full turns of ring 1 when every speed is a rational number whose denominator divides "turns".
+
+## What makes a curve interesting
+1. Use 3 or 4 rings with decreasing radii: ring 1 about 200-230, ring 2 40-70% of that, ring 3 10-50%.
+2. Use a big speed contrast: ring 2 around 3 to 13, ring 3 around -7 to -25 (the opposite sign of ring 2).
+3. Make at least one speed slightly off a whole number (7.05, -13.2, 4.02). Each turn then lands slightly rotated from the last, and the lines fan out into a dense lace or net instead of a plain flower.
+4. Choose "turns" so the curve closes: the speed's fractional part must be a multiple of 1/turns. Speed 7.05 needs turns 20, 6.04 needs 25, 9.1 needs 10, 4.02 needs 50, 13.2 needs 5. Whole-number speeds close with turns 1.
+5. Choose "step" so the fastest ring moves at most about 0.02 rad per point: step <= 0.02 / max(|speed|). Dense curves usually use 0.001-0.002.
+6. Keep the total points (turns * 6.2832 / step) under 3,000,000.
+7. Prefer symmetry and a clear focal centre over noise. Avoid equal speeds on neighbouring rings (the rings just cancel).
+
+## Output format (exactly these keys)
+{
+  "rings": [
+    {"r": 220, "shape": "circle", "speed": 1, "ratio": 0.5},
+    {"r": 140, "shape": "circle", "speed": 7.05, "ratio": 0.5},
+    {"r": 60, "shape": "circle", "speed": -13, "ratio": 0.5}
+  ],
+  "step": 0.0015,
+  "turns": 20,
+  "fit": true,
+  "colorMode": "gradient",
+  "gradType": "radial",
+  "colorAngle": 180,
+  "stops": [[0, "#22d3ee"], [0.5, "#a78bfa"], [1, "#f472b6"]],
+  "dotSize": 1,
+  "putDots": false,
+  "doAnimate": true,
+  "pointsPerFrame": 600,
+  "caption": true
+}
+
+Field rules:
+- "colorMode": "gradient" (colour by position, uses gradType), "curve" (colours run along the line from start to end) or "solid" (first stop only).
+- "gradType": "linear" | "reflected" | "radial" | "angular". For "radial" use colorAngle 180; for the others colorAngle is a direction in degrees (0-360).
+- "stops": 2 to 5 colours as [position from 0 to 1, "#rrggbb"], positions ascending. Radial works best from a bright centre colour to a dark edge colour. Use harmonious palettes, not random hues.
+- "dotSize": line width. 1 (up to 1.5) for dense curves, 2-3 for sparse ones.
+- "putDots": false for connected lines (dense curves), true for separate dots.
+- "pointsPerFrame": animation speed, about total points / 3000, rounded, at least 20.
+- "fit": true scales the radii down so the curve fits the canvas.
+
+Design one curve inspired by: {THEME}`;
+
+function aiPromptText() {
+    return AI_PROMPT.replace("{THEME}", () => aiTheme.value.trim() || "anything you like, surprise me");
+}
+
+function openAI() {
+    aiPromptBox.value = aiPromptText();
+    aiAnswer.value = "";
+    setAIError("");
+    aiDialog.showModal();
+    aiTheme.focus();
+}
+
+function setAIError(text) {
+    aiError.textContent = text;
+    aiError.classList.toggle("hidden", !text);
+}
+
+function copyAIPrompt() {
+    navigator.clipboard.writeText(aiPromptText())
+        .then(() => showMessage("Prompt copied. Paste it into a chatbot.", "success"))
+        .catch(() => { // no clipboard permission: show the text so it can be copied by hand
+            document.getElementById("aiPromptDetails").open = true;
+            aiPromptBox.value = aiPromptText();
+            aiPromptBox.select();
+            showMessage("Could not copy automatically. The prompt is selected: press Ctrl+C.", "warning");
+        });
+}
+
+function pasteAIAnswer() {
+    navigator.clipboard.readText()
+        .then(text => { aiAnswer.value = text; setAIError(""); aiAnswer.focus(); })
+        .catch(() => setAIError("Could not read the clipboard. Paste into the box with Ctrl+V instead."));
+}
+
+// The first {...} object in the text (chatbots often add a sentence or a code fence around it).
+function extractJson(text) {
+    const start = text.indexOf("{"), end = text.lastIndexOf("}");
+    if (start < 0 || end < start)
+        throw new Error("no { ... } object found in the text");
+    return JSON.parse(text.slice(start, end + 1));
+}
+
+function drawAIAnswer() {
+    let params;
+    try {
+        params = extractJson(aiAnswer.value);
+        if (!params || typeof params !== "object" || Array.isArray(params))
+            throw new Error("not an object");
+    } catch (e) {
+        setAIError("That is not valid JSON: " + e.message + ".");
+        return;
+    }
+    const before = getParams();
+    try {
+        applyParams(params);
+    } catch (e) {
+        setAIError("The parameters were not accepted: " + e.message + ".");
+        return;
+    }
+    const errors = validateInputs(true);
+    if (errors.length) { // keep the sheet open, and leave what was on the canvas as it was
+        applyParams(before);
+        setAIError("Cannot draw this: " + errors.map(e => e.msg).join("; ") + ". Ask the chatbot to fix it.");
+        return;
+    }
+    applyParams(before);
+    recordDrawn(); // settings edited since the last Draw New are not lost
+    resetView();
+    applyParams(params);
+    aiDialog.close();
+    draw(true);
+    schedulePreview();
+}
+
+aiTheme.addEventListener("input", () => { aiPromptBox.value = aiPromptText(); });
+aiAnswer.addEventListener("input", () => setAIError(""));
+aiDialog.addEventListener("click", e => { if (e.target === aiDialog) aiDialog.close(); });

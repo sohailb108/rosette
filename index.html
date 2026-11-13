@@ -24,6 +24,7 @@
             <button data-action="stopAnimation" class="btn danger anim-btn" id="stopBtn" disabled>Stop</button>
         </div>
         <button data-action="openGallery" class="btn" title="Presets and your saved curves">Gallery</button>
+        <button data-action="openAI" class="btn" title="Design a curve with an AI chatbot">AI</button>
 
         <details class="menu" id="exportMenu">
             <summary class="btn">Export &amp; share <span aria-hidden="true">&#9662;</span></summary>
@@ -153,6 +154,31 @@
         </div>
     </dialog>
 
+    <dialog id="aiSheet" class="sheet" aria-labelledby="aiTitle">
+        <header class="sheet-head">
+            <h2 id="aiTitle">Design a curve with AI</h2>
+            <button type="button" class="btn icon" data-action="closeAI" aria-label="Close">&times;</button>
+        </header>
+        <div class="sheet-body ai-body">
+            <h3>1. Ask an AI</h3>
+            <div class="field"><label for="aiTheme">What should it look like? (optional)</label>
+                <input type="text" id="aiTheme" placeholder="a deep-sea jellyfish" autocomplete="off" spellcheck="false"></div>
+            <div class="ai-row">
+                <button type="button" class="btn primary" data-action="copyAIPrompt">Copy prompt</button>
+                <span class="hint">Paste it into ChatGPT, Claude, Gemini or any other chatbot.</span>
+            </div>
+            <details id="aiPromptDetails"><summary>Show the prompt</summary>
+                <textarea id="aiPrompt" readonly rows="10" aria-label="The prompt" spellcheck="false"></textarea></details>
+            <h3>2. Paste its answer</h3>
+            <textarea id="aiAnswer" rows="7" placeholder="Paste the JSON the chatbot gave you here" aria-label="The chatbot's answer" spellcheck="false"></textarea>
+            <p class="ai-error hidden" id="aiError" role="alert"></p>
+            <div class="ai-row">
+                <button type="button" class="btn" data-action="pasteAIAnswer">Paste from clipboard</button>
+                <button type="button" class="btn primary" data-action="drawAIAnswer">Draw this curve</button>
+            </div>
+        </div>
+    </dialog>
+
     <div id="colorPop" class="colorpop" popover role="dialog" aria-label="Color picker">
         <div class="sv-wrap"><canvas id="svCanvas" width="200" height="130"></canvas><div id="svMark" class="sv-mark"></div></div>
         <input type="range" id="hueRange" min="0" max="360" step="1" aria-label="Hue">
@@ -173,6 +199,7 @@
     <script src="js/render.js"></script>
     <script src="js/random.js"></script>
     <script src="js/history.js"></script>
+    <script src="js/ai.js"></script>
     <script src="js/zoom.js"></script>
     <script src="js/preview.js"></script>
     <script src="main.js"></script>

@@ -18,6 +18,7 @@ No build step and no server: open `index.html` in a recent Chromium-based browse
 - The **?** buttons in the Rings and Curve cards show short explanations.
 - **Animate** draws it progressively; **Pause** / **Resume** / **Stop** control it, and the bar under
   them shows progress. **Save Video** records the animated draws since the last Draw New.
+- **AI** opens a sheet with a ready-made prompt (with an optional theme such as "a deep-sea jellyfish"). Copy it into any chatbot, paste the JSON it answers with into the box, and **Draw this curve** draws it like a Draw New. Nothing is sent from the app: you copy and paste by hand.
 - **Copy / Paste** use the clipboard as JSON (to keep curves in the browser, use the Gallery); **Copy share link** makes a URL that opens the page with the same parameters.
   The parameters of the last draw are restored automatically on the next visit.
 
@@ -82,6 +83,7 @@ Paste with the **Paste** button:
 - `js/random.js` – Randomize, and the history of drawn pictures that Undo walks through
 - `js/zoom.js` – zoom and pan of the picture (a redraw at a larger scale)
 - `js/history.js` – the History sheet (thumbnails made as they scroll into view)
+- `js/ai.js` – the AI sheet (the prompt for a chatbot, and drawing its answer)
 - `main.js` – start-up
   (plain scripts sharing one global scope, loaded in this order by `index.html`, so the page still works from `file://`)
 - `lib/CanvasRecorder.js` – video recording

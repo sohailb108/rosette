@@ -460,3 +460,18 @@ dialog.sheet::backdrop { background: rgba(5, 5, 10, .7); backdrop-filter: blur(3
     .gcard-delete, .gcard-rename-btn, .gcard-save { width: 36px; height: 36px; font-size: 18px; }
     .menu-item { padding: 12px 10px; }
 }
+
+/* ---------- AI sheet ---------- */
+.ai-body { display: flex; flex-direction: column; gap: 10px; }
+.ai-body h3 { margin-bottom: 0; }
+.ai-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ai-row .hint { flex: 1; min-width: 160px; }
+.ai-row .primary:last-child { margin-left: auto; }
+.ai-body details summary { cursor: pointer; font-size: 12.5px; color: var(--muted); }
+.ai-body textarea {
+    width: 100%; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; resize: vertical;
+}
+.ai-body details textarea { margin-top: 8px; }
+.ai-body textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139, 92, 246, .25); }
+.ai-error { margin: 0; font-size: 12.5px; color: var(--danger); }
