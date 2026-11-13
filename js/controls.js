@@ -64,7 +64,6 @@ function addShapeButtons(id, list = syncers) {
 // ----- the ring rows -----
 const ringList = document.getElementById("ringList");
 const ringAddBtn = document.getElementById("ringAdd");
-const NEW_RING = { r: 20, shape: "circle", speed: 3, ratio: 0.5 };
 
 function ringColor(k) {
     return ["#ff3df0", "#ffe14d", "#ff4d4d"][k] || `hsl(${(k * 67 + 20) % 360} 90% 62%)`;
@@ -123,7 +122,7 @@ function setRings(rings) {
         });
     });
     ringAddBtn.disabled = rings.length >= MAX_RINGS;
-    ringAddBtn.title = ringAddBtn.disabled ? `At most ${MAX_RINGS} rings` : "Add another ring";
+    ringAddBtn.title = ringAddBtn.disabled ? `At most ${MAX_RINGS} rings` : "Add a ring with random values";
     sync();
 }
 
@@ -131,7 +130,7 @@ function setRings(rings) {
 ringAddBtn.addEventListener("click", () => {
     const rings = readRings(false);
     if (rings.length >= MAX_RINGS) return;
-    setRings([...rings, NEW_RING]);
+    setRings([...rings, randomRing(+rings[rings.length - 1].r)]); // js/random.js
     notifyInput(ringList);
 });
 ringList.addEventListener("click", e => {

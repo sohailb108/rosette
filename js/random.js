@@ -11,18 +11,22 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const randInt = (a, b) => Math.floor(rnd(a, b + 1));
 const pick = list => list[randInt(0, list.length - 1)];
 
+// A ring (not the first) chained after one of radius `prevR`: smaller, with a whole-number speed.
+function randomRing(prevR) {
+    return {
+        r: Math.round(Math.max(prevR || 0, 60) * rnd(0.25, 0.6)), // never tiny, even after many rings
+        shape: Math.random() < 0.85 ? "circle" : pick(["square", "rectangle", "ellipse"]),
+        speed: pick([-1, 1]) * randInt(2, 12),
+        ratio: +rnd(0.3, 2).toFixed(2),
+    };
+}
+
 // 2-4 chained rings with whole-number speeds, so the curve closes after one turn.
 function randomRings() {
     const count = pick([2, 3, 3, 4]);
     const rings = [{ r: randInt(120, 220), shape: "circle", speed: 1, ratio: 0.5 }];
-    for (let k = 1; k < count; k++) {
-        const speed = (pick([-1, 1])) * randInt(2, 12);
-        const shape = Math.random() < 0.85 ? "circle" : pick(["square", "rectangle", "ellipse"]);
-        rings.push({
-            r: Math.max(10, Math.round(rings[k - 1].r * rnd(0.25, 0.6))),
-            shape, speed, ratio: +rnd(0.3, 2).toFixed(2),
-        });
-    }
+    for (let k = 1; k < count; k++)
+        rings.push(randomRing(rings[k - 1].r));
     return rings;
 }
 
