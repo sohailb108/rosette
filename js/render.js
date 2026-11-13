@@ -3,6 +3,7 @@
 // Drawing a curve: the draw() entry point, chunked drawing and animation control.
 
 let didClear = true;
+let lastCurve = null; // the last curve that was drawn, before the zoom is applied
 let currentAnimation = null; // { raf } while an animation (or its recording tail) is active
 
 // Cancels a running (or paused) animation; what has been drawn so far stays on the canvas.
@@ -75,6 +76,21 @@ function draw(doClear) {
     if (curve.step * fastest > MAX_SMOOTH_ANGLE)
         notes.push(`Step \u00d7 fastest speed is ${+(curve.step * fastest).toPrecision(3)} rad per point (over ${MAX_SMOOTH_ANGLE}), so this will look like a sampling pattern rather than a smooth curve. For a smooth curve use Step \u2264 ${+(MAX_SMOOTH_ANGLE / fastest).toPrecision(2)}.`);
 
+    curve.fitScale = curve.scale; // the zoom (zoom.js) multiplies this
+    lastCurve = { ...curve };
+    finishDraw(curve, doClear, notes, true);
+}
+
+// Draws the last curve again with the current zoom and pan (zoom.js): static, as Draw New.
+function redrawLast() {
+    if (lastCurve)
+        finishDraw({ ...lastCurve, doAnimate: false }, true, [], false);
+}
+
+// The part of drawing shared by Draw New / Draw Over (`fresh`) and a redraw for a new zoom.
+function finishDraw(curve, doClear, notes, fresh) {
+    applyView(curve);
+
     curve.paint = makePaint(ctx, curve, cw, plotH);
     curve.bucket = -1; // the palette colour in use ("curve" mode)
 
@@ -83,7 +99,7 @@ function draw(doClear) {
     if (doClear)
         resetVideo();
     didClear = doClear;
-    addCaption(curve.caption ? captionFor(curve) : null, doClear);
+    addCaption(curve.caption ? captionFor(curve) + zoomNote() : null, doClear);
 
     if (curve.paint.style)
         ctx.strokeStyle = ctx.fillStyle = curve.paint.style;
@@ -91,11 +107,12 @@ function draw(doClear) {
     if (notes.length)
         showMessage(notes.join(" "), "warning");
 
-    try { localStorage.setItem(LAST_PARAMS_KEY, JSON.stringify(getParams())); } catch (e) { /* storage unavailable */ }
-
-    if (doClear && !undoing)
-        recordDrawn();
-    updateStar();
+    if (fresh) {
+        try { localStorage.setItem(LAST_PARAMS_KEY, JSON.stringify(getParams())); } catch (e) { /* storage unavailable */ }
+        if (doClear && !undoing)
+            recordDrawn();
+        updateStar();
+    }
 
     imageBtn.disabled = true; // the canvas is incomplete until the drawing finishes
     if (curve.doAnimate)

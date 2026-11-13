@@ -14,6 +14,7 @@ No build step and no server: open `index.html` in a recent Chromium-based browse
 - **Randomize** (the first row of the parameter panel, or press R) draws a random closed curve with random colors (most of them dense, like the newer gallery presets: thin connected lines, many turns); **Undo** (↶) goes back to the previous picture: every Draw New (and Randomize) is remembered. **History** lists them all (up to 1000, for the current session) as thumbnails: click one to draw it again, or press ☆ to save it to your gallery.
 - Every drawing gets a caption with its parameters, so saved images and videos can be reproduced. The **Caption** switch in the Style card turns it off.
 - On narrow screens the drawing buttons move to a bar at the bottom; Pause and Stop appear there only while an animation runs.
+- **Zoom** (the + / − buttons on the canvas, the mouse wheel, or the + − 0 keys) redraws the curve larger, so it stays sharp; drag to pan, pinch with two fingers on a touch screen, and the round button (e.g. 4.9×) or 0 returns to the whole picture. Zooming stops a running animation and shows the zoom in the caption; Save image saves what you see. A new curve (Randomize, History, Gallery) starts unzoomed. The zoom is not part of the saved parameters.
 - The **?** buttons in the Rings and Curve cards show short explanations.
 - **Animate** draws it progressively; **Pause** / **Resume** / **Stop** control it, and the bar under
   them shows progress. **Save Video** records the animated draws since the last Draw New.
@@ -79,6 +80,7 @@ Paste with the **Paste** button:
 - `js/canvas.js` – canvas size, caption strip, saving the image
 - `js/render.js` – `draw()`, chunked drawing, Pause / Stop
 - `js/random.js` – Randomize, and the history of drawn pictures that Undo walks through
+- `js/zoom.js` – zoom and pan of the picture (a redraw at a larger scale)
 - `js/history.js` – the History sheet (thumbnails made as they scroll into view)
 - `main.js` – start-up
   (plain scripts sharing one global scope, loaded in this order by `index.html`, so the page still works from `file://`)

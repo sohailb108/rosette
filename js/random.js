@@ -70,6 +70,7 @@ function recordDrawn(p = getParams()) {
 }
 
 function randomize() {
+    resetView(); // a new curve starts unzoomed
     recordDrawn(); // settings edited since the last Draw New are not lost either
 
     const p = getParams();
@@ -96,6 +97,7 @@ function goToHistory(i) {
         return;
     historyPos = i;
     updateUndoButton();
+    resetView();
     applyParams(randomHistory[i].params);
     undoing = true;
     try { draw(true); } finally { undoing = false; }

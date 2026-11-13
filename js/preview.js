@@ -44,7 +44,7 @@ function renderPreview() {
     previewCtx.beginPath();
     previewCtx.rect(0, 0, w, w);
     previewCtx.clip();
-    const approx = paintCurve(previewCtx, readInputs(), w, w, { maxPoints: PREVIEW_MAX_POINTS });
+    const approx = paintCurve(previewCtx, readInputs(), w, w, { maxPoints: PREVIEW_MAX_POINTS, view });
     previewCtx.restore();
     document.getElementById("previewNote").textContent = approx ? "Preview (approximate)" : "Preview";
     previewCanvas.classList.remove("hidden");

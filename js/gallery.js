@@ -241,6 +241,7 @@ document.addEventListener("input", updateStar);
 document.addEventListener("change", updateStar);
 
 function openFromGallery(params) {
+    resetView();
     applyParams(params);
     galleryDialog.close();
     draw(true);

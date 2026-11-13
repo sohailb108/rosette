@@ -22,6 +22,9 @@ const ACTIONS = {
     randomize: () => randomize(),
     undoRandomize: () => undoRandomize(),
     starCurrent: () => starCurrent(),
+    zoomIn: () => zoomBy(ZOOM_BUTTON_STEP),
+    zoomOut: () => zoomBy(1 / ZOOM_BUTTON_STEP),
+    zoomReset: () => zoomTo(1),
     openHistory: () => openHistory(),
     closeHistory: () => historyDialog.close(),
     saveImage: () => saveImage(),
@@ -50,6 +53,13 @@ document.addEventListener("keydown", function (event) {
     if (event.key === "r" || event.key === "R") { // R: a random curve, unless the user is typing
         if (!event.target.closest("input, select, textarea, button, a, dialog[open]"))
             randomize();
+        return;
+    }
+    if ("+=-0".includes(event.key) && event.key.length === 1) { // zoom, unless the user is typing
+        if (!event.target.closest("input, select, textarea, button, a, dialog[open]")) {
+            event.key === "0" ? zoomTo(1) : zoomBy(event.key === "-" ? 1 / ZOOM_BUTTON_STEP : ZOOM_BUTTON_STEP);
+            event.preventDefault();
+        }
         return;
     }
     if (event.key !== "Enter")

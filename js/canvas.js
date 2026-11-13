@@ -66,6 +66,7 @@ new ResizeObserver(() => {
         if (Math.floor(canvas.clientWidth) === cw && Math.floor(canvas.clientHeight) === ch)
             return;
         stopAnimation();
+        resetView();
         resetVideo(); // the frame size of the video would change
         setCaptionHeight(captionMin);
         sizeCanvas();

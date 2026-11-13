@@ -182,13 +182,13 @@ function pointAt(p, i) {
 // (`mainSize` pixels wide) would show it, scaled by S / mainSize. Curves with more than
 // `maxPoints` points are sampled more coarsely (but still go all the way round).
 // `boost` thickens lines and dots (thumbnails are small). Returns true if it had to coarsen.
-function paintCurve(g, params, S, mainSize, { maxPoints = 60000, boost = 1 } = {}) {
+function paintCurve(g, params, S, mainSize, { maxPoints = 60000, boost = 1, view = null } = {}) {
     const k = S / mainSize; // real pixels -> target pixels
-    const p = { ...params, cx: S / 2, cy: S / 2 };
+    const p = { ...params, cx: S / 2 + (view ? view.ox * k : 0), cy: S / 2 + (view ? view.oy * k : 0) }; // `view`: the zoom and pan of the main canvas
     p.rings = ringsOf(p);
     const total = p.rings.reduce((sum, ring) => sum + ringExtent(ring), 0);
     const maxTotal = Math.max(1, mainSize / 2 - p.dotSize);
-    p.scale = (p.fit && total > maxTotal ? maxTotal / total : 1) * k;
+    p.scale = (p.fit && total > maxTotal ? maxTotal / total : 1) * k * (view ? view.zoom : 1);
     const coarse = pointCount(p) > maxPoints;
     if (coarse)
         p.step = p.turns * TWO_PI / maxPoints;
