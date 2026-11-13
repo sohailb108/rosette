@@ -32,7 +32,7 @@ function updateZoomUI() {
     wrapEl.classList.toggle("zoomed", zoomed);
     zoomOutBtn.disabled = !zoomed;
     zoomInBtn.disabled = view.zoom >= ZOOM_MAX;
-    zoomResetBtn.classList.toggle("hidden", !zoomed);
+    zoomResetBtn.classList.toggle("hidden", !zoomed && !view.ox && !view.oy); // also when only panned
     zoomResetBtn.textContent = +view.zoom.toFixed(view.zoom < 10 ? 1 : 0) + "×";
 }
 
@@ -61,7 +61,6 @@ function changeView(change) {
     const limit = view.zoom * cw / 2; // the picture's centre stays on the canvas
     view.ox = Math.max(-limit, Math.min(limit, view.ox));
     view.oy = Math.max(-limit, Math.min(limit, view.oy));
-    if (view.zoom === 1) view.ox = view.oy = 0;
     updateZoomUI();
     if (!lastCurve)
         return;
@@ -96,11 +95,11 @@ function zoomAround(factor, mx = 0, my = 0) {
 }
 const zoomBy = factor => zoomAround(factor);
 function zoomTo(z) {
-    if (z === 1 && view.zoom > 1)
-        changeView(() => { view.zoom = 1; });
+    if (z === 1 && (view.zoom > 1 || view.ox || view.oy))
+        changeView(() => { view.zoom = 1; view.ox = view.oy = 0; });
 }
 
-// Mouse wheel / trackpad pinch: zoom at the pointer. Drag: pan. Two fingers: pinch and pan.
+// Mouse wheel / trackpad pinch: zoom at the pointer. Shift- or right-drag: pan. Two fingers: pinch zooms and moving them orbits.
 function canvasPoint(e) {
     const r = canvas.getBoundingClientRect();
     return { x: e.clientX - r.left - cw / 2, y: e.clientY - r.top - plotH / 2 };
@@ -112,12 +111,16 @@ wrapEl.addEventListener("wheel", e => {
     zoomAround(Math.exp(-e.deltaY * unit * (e.ctrlKey ? 0.01 : 0.0015)), x, y);
 }, { passive: false });
 
+// Panning: Shift-drag or right-drag with a mouse (zoomed or not), one finger on a touch screen only when
+// zoomed (otherwise it scrolls the page). A plain mouse drag orbits (orbit.js).
+const canPan = e => e.pointerType === "touch" ? view.zoom > 1 : e.shiftKey || e.button === 2 || (e.buttons & 2) !== 0;
+wrapEl.addEventListener("contextmenu", e => e.preventDefault()); // a right-drag pans
 const pointers = new Map(); // pointerId -> { x, y }
 wrapEl.addEventListener("pointerdown", e => {
     if (e.target.closest("button"))
         return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (e.pointerType !== "touch" && view.zoom > 1 && (!orbitOn || e.shiftKey))
+    if (canPan(e))
         wrapEl.classList.add("panning");
 });
 wrapEl.addEventListener("pointermove", e => {
@@ -125,7 +128,7 @@ wrapEl.addEventListener("pointermove", e => {
     if (!prev)
         return;
     const now = { x: e.clientX, y: e.clientY };
-    if (pointers.size === 1 && e.pointerType !== "touch" && view.zoom > 1 && (!orbitOn || e.shiftKey)) {
+    if (pointers.size === 1 && canPan(e)) {
         wrapEl.setPointerCapture(e.pointerId);
         changeView(() => { view.ox += now.x - prev.x; view.oy += now.y - prev.y; });
     } else if (pointers.size === 2) {
@@ -137,15 +140,14 @@ wrapEl.addEventListener("pointermove", e => {
         const r = canvas.getBoundingClientRect();
         const mx = c1.x - r.left - cw / 2, my = c1.y - r.top - plotH / 2;
         const z = Math.max(1, Math.min(ZOOM_MAX, view.zoom * (d0 > 0 ? d1 / d0 : 1)));
-        changeView(() => {
-            const f = z / view.zoom;
-            view.ox = mx - (mx - view.ox) * f + (c1.x - c0.x);
-            view.oy = my - (my - view.oy) * f + (c1.y - c0.y);
-            view.zoom = z;
-        });
+        viewGesture(c1.x - c0.x, c1.y - c0.y, z, mx, my); // pinch zooms, moving both fingers orbits (orbit.js)
     }
     pointers.set(e.pointerId, now);
 });
-const endPointer = e => { pointers.delete(e.pointerId); if (!pointers.size) wrapEl.classList.remove("panning"); };
+const endPointer = e => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) endGesture();
+    if (!pointers.size) wrapEl.classList.remove("panning");
+};
 wrapEl.addEventListener("pointerup", endPointer);
 wrapEl.addEventListener("pointercancel", endPointer);

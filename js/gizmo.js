@@ -2,7 +2,7 @@
 
 // The axis guide on the canvas (like a CAD viewport's): shows where the X, Y and Z axes of the 3D view
 // point, from the View X / View Y fields. X is right, Y is down and Z comes toward you when the view is 0.
-// It is an overlay (never part of the saved image) and ignores the mouse, so orbit drags go through it.
+// It is an overlay (never part of the saved image). Clicking it turns the view back to the front (orbit.js).
 
 const gizmoEl = document.getElementById("axisGizmo");
 const GIZMO_AXES = [["X", "#ff5d5d"], ["Y", "#5fd35f"], ["Z", "#5da8ff"]];
@@ -30,3 +30,6 @@ function updateGizmo() {
 }
 
 document.querySelector(".panel").addEventListener("input", e => { if (e.target.id === "txtViewX" || e.target.id === "txtViewY") updateGizmo(); });
+
+gizmoEl.addEventListener("pointerdown", e => e.stopPropagation()); // not the start of an orbit drag or a pan
+gizmoEl.addEventListener("click", () => resetOrbitView());

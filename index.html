@@ -51,11 +51,10 @@
             <canvas id="myCanvas">Your browser does not support the HTML5 canvas tag.</canvas>
             <canvas id="previewCanvas" class="hidden" aria-hidden="true"></canvas>
             <button type="button" id="starBtn" class="star-btn" data-action="starCurrent" aria-pressed="false" title="Add to gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17.1 6.6 19.9l1.1-6.1L3.2 9.6l6.1-.8z"/></svg></button>
-            <div class="axis-gizmo" id="axisGizmo" aria-hidden="true" title="Current 3D view (View X / View Y)"><svg viewBox="0 0 72 72" width="72" height="72"></svg><span class="gizmo-angles"></span></div>
+            <button type="button" class="axis-gizmo" id="axisGizmo" aria-label="Reset the 3D view to the front" title="Current 3D view (View X / View Y). Click to reset it."><svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"></svg><span class="gizmo-angles"></span></button>
             <div class="zoom-tools" id="zoomTools">
                 <button type="button" class="zoom-btn" id="zoomInBtn" data-action="zoomIn" title="Zoom in (+, or the mouse wheel)" aria-label="Zoom in">+</button>
                 <button type="button" class="zoom-btn" id="zoomOutBtn" data-action="zoomOut" title="Zoom out (-)" aria-label="Zoom out" disabled>&minus;</button>
-                <button type="button" class="zoom-btn" id="orbitBtn" aria-pressed="false" title="Turn the view by dragging (Shift-drag pans when zoomed; key: O)" aria-label="Orbit: turn the view by dragging"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2.4"/></svg></button>
                 <button type="button" class="zoom-btn zoom-reset hidden" id="zoomResetBtn" data-action="zoomReset" title="Back to the whole picture (0)">1&times;</button>
             </div>
             <button type="button" id="previewBadge" class="preview-badge hidden" title="Hide the preview (Esc)"><span id="previewNote">Preview</span> &mdash; press a Draw button to render <b>&times;</b></button>
@@ -100,7 +99,7 @@
 
         <section class="card">
             <div class="card-head"><h2>3D view</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="viewHelp" title="How the 3D view works">?</button></div>
-            <p class="lede hidden" id="viewHelp">Each ring turns in a flat plane. <b>Tilt X / Tilt Y</b> (in each ring) tilt that plane in space, and <b>View X / View Y</b> turn the whole curve, seen from the front. All at 0 gives the flat curve. <b>Perspective</b> makes what is near bigger and what is far smaller; <b>Depth cue</b> also fades and thins the far parts (slower to draw). The button on the canvas lets you turn the view by dragging.</p>
+            <p class="lede hidden" id="viewHelp">Each ring turns in a flat plane. <b>Tilt X / Tilt Y</b> (in each ring) tilt that plane in space, and <b>View X / View Y</b> turn the whole curve, seen from the front. All at 0 gives the flat curve. <b>Perspective</b> makes what is near bigger and what is far smaller; <b>Depth cue</b> also fades and thins the far parts (slower to draw). You can also drag on the canvas to turn the view, or click the axis guide to reset it.</p>
             <div class="grid2">
                 <div class="field"><label for="txtViewX">View X (°)</label><input type="text" id="txtViewX" value="0" autocomplete="off" spellcheck="false"></div>
                 <div class="field"><label for="txtViewY">View Y (°)</label><input type="text" id="txtViewY" value="0" autocomplete="off" spellcheck="false"></div>
