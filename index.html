@@ -46,7 +46,7 @@
         <div id="canvasWrap">
             <canvas id="myCanvas">Your browser does not support the HTML5 canvas tag.</canvas>
             <canvas id="previewCanvas" class="hidden" aria-hidden="true"></canvas>
-            <button type="button" id="previewBadge" class="preview-badge hidden" title="Hide the preview (Esc)"><span id="previewNote">Preview</span> &mdash; press Draw New to render <b>&times;</b></button>
+            <button type="button" id="previewBadge" class="preview-badge hidden" title="Hide the preview (Esc)"><span id="previewNote">Preview</span> &mdash; press a Draw button to render <b>&times;</b></button>
         </div>
     </main>
 
@@ -64,17 +64,6 @@
             <div id="ringList"></div>
             <button type="button" class="btn ring-add" id="ringAdd">Add ring</button>
             <label class="switch" for="chkFit"><span>Fit to canvas<small class="hint">Scale the radii down to fit</small></span><input type="checkbox" id="chkFit" checked></label>
-        </section>
-
-        <section class="card">
-            <div class="card-head"><h2>Curve</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="curveHelp" title="What Step and Turns do">?</button></div>
-            <p class="lede hidden" id="curveHelp"><b>Step</b> is the angle between two points, in radians: smaller is smoother (<b>Smooth</b> picks a value). <b>Turns</b> is how many full rotations of ring 1 are drawn (<b>Auto</b> picks the number where the curve closes).</p>
-            <div class="grid2">
-                <div class="field"><div class="label-row"><label for="txtStep">Step</label><button type="button" data-action="smoothStep" class="link" title="Set Step small enough for a smooth curve (from the speeds)">Smooth</button></div><input type="text" id="txtStep" value="0.005" autocomplete="off" spellcheck="false"></div>
-                <div class="field"><div class="label-row"><label for="txtTurns">Turns</label><button type="button" data-action="autoTurns" class="link" title="Set Turns to the number after which the curve closes (from the speeds)">Auto</button></div>
-                    <input type="text" id="txtTurns" value="2" autocomplete="off" spellcheck="false"></div>
-            </div>
-            <label class="switch" for="chkPreview"><span>Live preview<small class="hint">Show changes before drawing</small></span><input type="checkbox" id="chkPreview" checked></label>
         </section>
         </div>
 
@@ -113,6 +102,16 @@
             <div class="grid2"><div class="field"><label for="txtPointsPerFrame">Points per frame</label><input type="text" id="txtPointsPerFrame" value="20" autocomplete="off" spellcheck="false" ></div></div>
         </section>
 
+        <section class="card">
+            <div class="card-head"><h2>Curve</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="curveHelp" title="What Step and Turns do">?</button></div>
+            <p class="lede hidden" id="curveHelp"><b>Step</b> is the angle between two points, in radians: smaller is smoother (<b>Smooth</b> picks a value). <b>Turns</b> is how many full rotations of ring 1 are drawn (<b>Auto</b> picks the number where the curve closes).</p>
+            <div class="grid2">
+                <div class="field"><div class="label-row"><label for="txtStep">Step</label><button type="button" data-action="smoothStep" class="link" title="Set Step small enough for a smooth curve (from the speeds)">Smooth</button></div><input type="text" id="txtStep" value="0.005" autocomplete="off" spellcheck="false"></div>
+                <div class="field"><div class="label-row"><label for="txtTurns">Turns</label><button type="button" data-action="autoTurns" class="link" title="Set Turns to the number after which the curve closes (from the speeds)">Auto</button></div>
+                    <input type="text" id="txtTurns" value="2" autocomplete="off" spellcheck="false"></div>
+            </div>
+            <label class="switch" for="chkPreview"><span>Live preview<small class="hint">Show changes before drawing</small></span><input type="checkbox" id="chkPreview" checked></label>
+        </section>
         </div>
 
     </aside>
