@@ -216,6 +216,30 @@ function importGallery(file) {
     }).catch(e => showMessage("Could not import: " + e.message, "danger"));
 }
 
+// The star on the canvas: filled when the current settings are in "My gallery".
+const starBtn = document.getElementById("starBtn");
+let starTimer = 0;
+function updateStar() {
+    cancelAnimationFrame(starTimer);
+    starTimer = requestAnimationFrame(() => {
+        const key = JSON.stringify(getParams());
+        const saved = galleryItems.some(it => JSON.stringify(it.params) === key);
+        starBtn.setAttribute("aria-pressed", saved);
+        starBtn.title = saved ? "In your gallery (click to remove)" : "Add to gallery";
+    });
+}
+function starCurrent() {
+    if (starBtn.getAttribute("aria-pressed") !== "true")
+        return saveToGallery();
+    const key = JSON.stringify(getParams()); // filled: take the curve (every saved copy of it) out again
+    galleryItems = galleryItems.filter(it => JSON.stringify(it.params) !== key);
+    storeGallery();
+    renderGallery();
+    showMessage("Removed from the gallery.", "success");
+}
+document.addEventListener("input", updateStar);
+document.addEventListener("change", updateStar);
+
 function openFromGallery(params) {
     applyParams(params);
     galleryDialog.close();
@@ -277,6 +301,7 @@ function renderGallery() {
         return card(it.name, it.thumb, () => openFromGallery(it.params), () => deleteFromGallery(it.id), label => startRename(it.id, label));
     }));
     myEmpty.classList.toggle("hidden", galleryItems.length > 0);
+    updateStar();
 }
 
 // Makes the missing thumbnails of saved curves (e.g. after an import), one per animation frame.

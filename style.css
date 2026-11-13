@@ -114,8 +114,18 @@ body {
 }
 
 #previewCanvas { pointer-events: none; }
+.star-btn {
+    position: absolute; top: 10px; right: 10px; z-index: 2; width: 34px; height: 34px; padding: 0;
+    display: grid; place-items: center; color: var(--text); cursor: pointer;
+    background: rgba(24, 24, 36, .75); border: 1px solid var(--border); border-radius: 50%;
+    transition: color .15s, border-color .15s, background .15s;
+}
+.star-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.star-btn:hover { border-color: var(--accent); }
+.star-btn[aria-pressed="true"] { color: #fbbf24; border-color: #fbbf24; }
+.star-btn[aria-pressed="true"] svg { fill: currentColor; }
 .preview-badge {
-    position: absolute; top: 10px; right: 10px; z-index: 2;
+    position: absolute; top: 10px; left: 10px; z-index: 2;
     padding: 4px 10px; font: inherit; font-size: 12px; color: var(--text);
     background: rgba(24, 24, 36, .85); border: 1px solid var(--accent); border-radius: 999px; cursor: pointer;
 }
@@ -155,6 +165,7 @@ body {
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-bottom: 4px; }
 .grid2 > .field:only-child { grid-column: 1 / -1; } /* a lone field (and its slider) takes the full card width */
 input[type=range].span-row { grid-column: 1 / -1; margin-top: -6px; }
+.ring .field[id^="speedField"], .ring .field[id^="ratioField"] { grid-column: 1 / -1; } /* their own rows, so the slider right below clearly belongs to each */
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .field label { font-size: 12px; font-weight: 550; color: var(--muted); }
 .hint { display: block; font-size: 11.5px; color: var(--muted); opacity: .8; font-weight: 400; line-height: 1.3; }
@@ -411,6 +422,7 @@ dialog.sheet::backdrop { background: rgba(5, 5, 10, .7); backdrop-filter: blur(3
 
 /* ---------- touch screens: bigger targets (about 44px, the usual minimum for a fingertip) ---------- */
 @media (pointer: coarse) {
+    .star-btn { width: 44px; height: 44px; }
     .btn { min-height: 44px; }
     input[type=text], select { min-height: 44px; }
     .swatch { min-height: 44px; width: 44px; }

@@ -12,7 +12,7 @@ const SHAPE_ICONS = {
     rectangle: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="1"/></svg>',
     ellipse: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5"/></svg>',
 };
-const RING_RADIUS_LIMITS = [0, 400, 1], RING_RATIO_LIMITS = [0.1, 3, 0.05];
+const RING_RADIUS_LIMITS = [0, 400, 1], RING_RATIO_LIMITS = [0.1, 3, 0.05], RING_SPEED_LIMITS = [-50, 50, 0.05]; // the field itself accepts any number
 const syncers = [];
 const ringSyncers = []; // the same, for the ring rows (rebuilt whenever the rings change)
 
@@ -92,7 +92,7 @@ function setRings(rings) {
         const row = document.createElement("div");
         row.className = "ring";
         row.style.setProperty("--ring", ringColor(k));
-        const speed = k === 0 ? "" : `<div class="field"><label for="txtSpeed${n}">Speed</label><input type="text" id="txtSpeed${n}" autocomplete="off" spellcheck="false"></div>`;
+        const speed = k === 0 ? "" : `<div class="field" id="speedField${n}"><label for="txtSpeed${n}">Speed</label><input type="text" id="txtSpeed${n}" autocomplete="off" spellcheck="false"></div>`;
         row.innerHTML = `<div class="ring-head"><span class="dot"></span>Ring ${n}` +
             (k === 0 ? "" : `<button type="button" class="link ring-remove" data-ring="${k}" title="Remove ring ${n}">Remove</button>`) + `</div>` +
             `<div class="grid2"><div class="field"><label for="txtRadius${n}">Radius</label><input type="text" id="txtRadius${n}" autocomplete="off" spellcheck="false"></div>` +
@@ -113,6 +113,11 @@ function setRings(rings) {
         ratioSlider.classList.add("span-row");
         grid.children[1].after(radiusSlider); // after the Radius and Shape fields
         grid.append(ratioSlider);
+        if (k) {
+            const speedSlider = addSlider("txtSpeed" + n, RING_SPEED_LIMITS, ringSyncers);
+            speedSlider.classList.add("span-row");
+            row.querySelector("#speedField" + n).after(speedSlider);
+        }
         addShapeButtons("selShape" + n, ringSyncers);
         // the ratio only matters for ellipses and rectangles
         ringSyncers.push(() => {

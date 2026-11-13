@@ -21,6 +21,7 @@ const ACTIONS = {
     stopAnimation: () => stopAnimation(),
     randomize: () => randomize(),
     undoRandomize: () => undoRandomize(),
+    starCurrent: () => starCurrent(),
     openHistory: () => openHistory(),
     closeHistory: () => historyDialog.close(),
     saveImage: () => saveImage(),

@@ -95,6 +95,7 @@ function draw(doClear) {
 
     if (doClear && !undoing)
         recordDrawn();
+    updateStar();
 
     imageBtn.disabled = true; // the canvas is incomplete until the drawing finishes
     if (curve.doAnimate)
