@@ -16,12 +16,14 @@
             <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2" opacity=".7"/><circle cx="16" cy="16" r="2.5" fill="currentColor"/></svg>
             <h1>Spirograph</h1><span class="version" id="appVersion">v3.2.0</span>
         </div>
-        <div class="actions">
+        <div class="actions idle" id="actions">
             <button data-action="drawNew" class="btn primary" title="Clear the canvas and draw (Enter)">Draw New</button>
             <button data-action="drawOver" class="btn" title="Draw on top of the current picture">Draw Over</button>
-            <span class="sep"></span>
-            <button data-action="togglePause" class="btn" id="pauseBtn" disabled>Pause</button>
-            <button data-action="stopAnimation" class="btn danger" id="stopBtn" disabled>Stop</button>
+            <button data-action="randomize" class="btn" id="randomBtn" title="A random curve with random colors, drawn right away (R)">Randomize</button>
+            <button data-action="undoRandomize" class="btn icon" id="undoBtn" title="Back to the settings from before the last Randomize" aria-label="Undo Randomize" disabled>&#8630;</button>
+            <span class="sep anim-btn"></span>
+            <button data-action="togglePause" class="btn anim-btn" id="pauseBtn" disabled>Pause</button>
+            <button data-action="stopAnimation" class="btn danger anim-btn" id="stopBtn" disabled>Stop</button>
         </div>
         <button data-action="openGallery" class="btn" title="Presets and your saved curves">Gallery</button>
 
@@ -54,11 +56,22 @@
 
         <div class="col">
         <section class="card">
-            <h2>Rings</h2>
-            <p class="lede">Add up to 12 rings. They are chained: each one's centre sits at the end of the previous one's radius, and the tip of the last one draws the curve. Speeds are relative to ring 1.</p>
+            <div class="card-head"><h2>Rings</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="ringsHelp" title="How rings work">?</button></div>
+            <p class="lede hidden" id="ringsHelp">Add up to 12 rings. They are chained: each one's centre sits at the end of the previous one's radius, and the tip of the last one draws the curve. Speeds are relative to ring 1.</p>
             <div id="ringList"></div>
             <button type="button" class="btn ring-add" id="ringAdd">Add ring</button>
-            <label class="switch" for="chkFit"><span>Fit to canvas<small class="hint">Scale radii down so the curve fits</small></span><input type="checkbox" id="chkFit" checked></label>
+            <label class="switch" for="chkFit"><span>Fit to canvas<small class="hint">Scale the radii down to fit</small></span><input type="checkbox" id="chkFit" checked></label>
+        </section>
+
+        <section class="card">
+            <div class="card-head"><h2>Curve</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="curveHelp" title="What Step and Turns do">?</button></div>
+            <p class="lede hidden" id="curveHelp"><b>Step</b> is the angle between two points, in radians: smaller is smoother (<b>Smooth</b> picks a value). <b>Turns</b> is how many full rotations of ring 1 are drawn (<b>Auto</b> picks the number where the curve closes).</p>
+            <div class="grid2">
+                <div class="field"><div class="label-row"><label for="txtStep">Step</label><button type="button" data-action="smoothStep" class="link" title="Set Step small enough for a smooth curve (from the speeds)">Smooth</button></div><input type="text" id="txtStep" value="0.005" autocomplete="off" spellcheck="false"></div>
+                <div class="field"><div class="label-row"><label for="txtTurns">Turns</label><button type="button" data-action="autoTurns" class="link" title="Set Turns to the number after which the curve closes (from the speeds)">Auto</button></div>
+                    <input type="text" id="txtTurns" value="2" autocomplete="off" spellcheck="false"></div>
+            </div>
+            <label class="switch" for="chkPreview"><span>Live preview<small class="hint">Show changes before drawing</small></span><input type="checkbox" id="chkPreview" checked></label>
         </section>
         </div>
 
@@ -87,25 +100,16 @@
         <section class="card">
             <h2>Style</h2>
             <div class="grid2"><div class="field"><label for="txtDotSize">Line / dot width</label><input type="text" id="txtDotSize" value="2" autocomplete="off" spellcheck="false"></div></div>
-            <label class="switch" for="chkDots"><span>Use dots<small class="hint">Separate dots instead of a connected line</small></span><input type="checkbox" id="chkDots" checked></label>
+            <label class="switch" for="chkDots" title="Separate dots instead of a connected line"><span>Use dots</span><input type="checkbox" id="chkDots" checked></label>
+            <label class="switch" for="chkCaption" title="Write the parameters under the picture; they are saved with the image"><span>Caption</span><input type="checkbox" id="chkCaption" checked></label>
         </section>
 
         <section class="card">
             <h2>Animation</h2>
-            <label class="switch" for="chkAnimate"><span>Animate<small class="hint">Pause or stop it while it runs</small></span><input type="checkbox" id="chkAnimate" checked></label>
+            <label class="switch" for="chkAnimate"><span>Animate</span><input type="checkbox" id="chkAnimate" checked></label>
             <div class="grid2"><div class="field"><label for="txtPointsPerFrame">Points per frame</label><input type="text" id="txtPointsPerFrame" value="20" autocomplete="off" spellcheck="false" ></div></div>
         </section>
 
-        <section class="card">
-            <h2>Curve</h2>
-            <div class="grid2">
-                <div class="field"><div class="label-row"><label for="txtStep">Step</label><button type="button" data-action="smoothStep" class="link" title="Set Step small enough for a smooth curve (from the speeds)">Smooth</button></div><input type="text" id="txtStep" value="0.005" autocomplete="off" spellcheck="false"><small class="hint">Angle increment in radians. Smooth picks a value that draws a clean curve.</small></div>
-                <div class="field"><div class="label-row"><label for="txtTurns">Turns</label><button type="button" data-action="autoTurns" class="link" title="Set Turns to the number after which the curve closes (from the speeds)">Auto</button></div>
-                    <input type="text" id="txtTurns" value="2" autocomplete="off" spellcheck="false">
-                    <small class="hint">Full rotations of ring 1. Auto picks the number where the curve closes.</small></div>
-            </div>
-            <label class="switch" for="chkPreview"><span>Live preview<small class="hint">Show the curve while you change a value, without drawing it</small></span><input type="checkbox" id="chkPreview" checked></label>
-        </section>
         </div>
 
     </aside>
@@ -147,6 +151,7 @@
     <script src="js/video.js"></script>
     <script src="js/canvas.js"></script>
     <script src="js/render.js"></script>
+    <script src="js/random.js"></script>
     <script src="js/preview.js"></script>
     <script src="main.js"></script>
 </body>

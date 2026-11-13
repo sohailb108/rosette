@@ -9,6 +9,7 @@
 const CAPTION_FONT = 12, CAPTION_LINE_H = CAPTION_FONT * 1.3, CAPTION_PAD = 6, CAPTION_MARGIN = 8;
 const CAPTION_BASE = Math.ceil(2 * CAPTION_PAD + CAPTION_LINE_H); // one-line strip
 let captionH = CAPTION_BASE; // current height of the caption strip
+let captionMin = CAPTION_BASE; // height of an empty one-caption strip: 0 when captions are off
 const wrapEl = document.getElementById("canvasWrap");
 wrapEl.style.setProperty("--caption-base", CAPTION_BASE + "px");
 wrapEl.style.setProperty("--caption-h", captionH + "px");
@@ -66,7 +67,7 @@ new ResizeObserver(() => {
             return;
         stopAnimation();
         resetVideo(); // the frame size of the video would change
-        setCaptionHeight(CAPTION_BASE);
+        setCaptionHeight(captionMin);
         sizeCanvas();
         cleanup();
         showMessage("The canvas was resized and cleared. Press Draw New to redraw.", "warning");
@@ -130,6 +131,11 @@ function wrapCaption(text) {
     return lines;
 }
 
+function setCaptionBase(h) {
+    captionMin = h;
+    wrapEl.style.setProperty("--caption-base", h + "px");
+}
+
 function setCaptionHeight(h) {
     captionH = h;
     wrapEl.style.setProperty("--caption-h", h + "px");
@@ -139,7 +145,19 @@ function setCaptionHeight(h) {
 // is cleared and holds only this caption; otherwise (Draw Over) the canvas is made
 // taller and the caption is added below the existing ones, keeping the pixels.
 // Resizing the buffer clears it, so the old pixels are copied back.
+// With text === null (captions off) Draw New leaves no strip at all and Draw Over adds nothing.
 function addCaption(text, replace) {
+    if (text === null) {
+        if (replace) {
+            setCaptionBase(0);
+            setCaptionHeight(0);
+            sizeCanvas();
+            cleanup();
+        }
+        return;
+    }
+    if (replace)
+        setCaptionBase(CAPTION_BASE);
     const lines = wrapCaption(text);
     const h = Math.ceil(2 * CAPTION_PAD + lines.length * CAPTION_LINE_H);
 

@@ -11,7 +11,10 @@ No build step and no server: open `index.html` in a recent Chromium-based browse
 
 - **Draw New** clears the canvas and draws; **Draw Over** draws on top of what is there and adds
   another caption line (the canvas grows to fit it). Press Enter to draw.
-- Every drawing gets a caption with its parameters, so saved images and videos can be reproduced.
+- **Randomize** (or press R) draws a random closed curve with random colors; **Undo** (↶) goes back to the settings from before the last Randomize.
+- Every drawing gets a caption with its parameters, so saved images and videos can be reproduced. The **Caption** switch in the Style card turns it off.
+- On narrow screens the drawing buttons move to a bar at the bottom; Pause and Stop appear there only while an animation runs.
+- The **?** buttons in the Rings and Curve cards show short explanations.
 - **Animate** draws it progressively; **Pause** / **Resume** / **Stop** control it, and the bar under
   them shows progress. **Save Video** records the animated draws since the last Draw New.
 - **Copy / Paste** use the clipboard as JSON (to keep curves in the browser, use the Gallery); **Copy share link** makes a URL that opens the page with the same parameters.
@@ -50,6 +53,7 @@ the first time the gallery is opened and cached afterwards.
 | Palettes, Reverse, Shuffle | Twelve ready-made palettes as small chips, a button to flip the color order and one for a random palette; all stay editable. |
 | Line/Dot Width | Line thickness or dot diameter. |
 | Use Dots | Draw separate dots instead of a connected line. |
+| Caption | Write the parameters under the picture (saved with the image). |
 | Animate | Animate the drawing. |
 | Speed (points/frame) | Points drawn per animation frame when animating. |
 

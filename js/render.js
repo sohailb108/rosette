@@ -83,7 +83,7 @@ function draw(doClear) {
     if (doClear)
         resetVideo();
     didClear = doClear;
-    addCaption(captionFor(curve), doClear);
+    addCaption(curve.caption ? captionFor(curve) : null, doClear);
 
     if (curve.paint.style)
         ctx.strokeStyle = ctx.fillStyle = curve.paint.style;

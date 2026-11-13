@@ -6,6 +6,7 @@ const videoBtn = document.getElementById("saveVideo");
 const imageBtn = document.getElementById("saveImage");
 const pauseBtn = document.getElementById("pauseBtn");
 const stopBtn = document.getElementById("stopBtn");
+const actionsEl = document.getElementById("actions");
 const progressEl = document.getElementById("progress");
 const progressBar = document.getElementById("progressBar");
 
@@ -18,6 +19,8 @@ const ACTIONS = {
     drawOver: () => draw(false),
     togglePause: () => togglePause(),
     stopAnimation: () => stopAnimation(),
+    randomize: () => randomize(),
+    undoRandomize: () => undoRandomize(),
     saveImage: () => saveImage(),
     saveVideo: () => saveVideo(),
     autoTurns: () => { autoTurns(); schedulePreview(); },
@@ -39,7 +42,14 @@ document.addEventListener("click", function (event) {
 
 // Enter draws, except when focus is on something that handles Enter itself.
 document.addEventListener("keydown", function (event) {
-    if (event.key !== "Enter" || event.repeat)
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey)
+        return;
+    if (event.key === "r" || event.key === "R") { // R: a random curve, unless the user is typing
+        if (!event.target.closest("input, select, textarea, button, a, dialog[open]"))
+            randomize();
+        return;
+    }
+    if (event.key !== "Enter")
         return;
     if (event.target.closest("button, a, select, textarea, input[type=checkbox]"))
         return;
@@ -88,6 +98,7 @@ function updateAnimationControls() {
     pauseBtn.disabled = !a || a.finished;
     pauseBtn.textContent = a && a.paused ? "Resume" : "Pause";
     stopBtn.disabled = !a;
+    actionsEl.classList.toggle("idle", !a); // on narrow screens Pause and Stop show only while animating
 }
 
 function setProgress(fraction) {
@@ -95,3 +106,6 @@ function setProgress(fraction) {
     progressBar.style.width = pct + "%";
     progressEl.setAttribute("aria-valuenow", pct);
 }
+
+// On narrow screens the actions are a fixed bar at the bottom: keep the page and toasts clear of it.
+new ResizeObserver(() => document.documentElement.style.setProperty("--actions-h", actionsEl.offsetHeight + "px")).observe(actionsEl);

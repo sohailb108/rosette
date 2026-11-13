@@ -136,7 +136,14 @@ body {
 .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
 .card h2 { margin: 0 0 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 650; }
-.lede { margin: -4px 0 12px; color: var(--muted); font-size: 12.5px; }
+.lede { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.card-head h2 { margin: 0; }
+.help-btn {
+    width: 20px; height: 20px; padding: 0; font: inherit; font-size: 12px; font-weight: 650; line-height: 1;
+    color: var(--muted); background: transparent; border: 1px solid var(--border); border-radius: 50%; cursor: pointer;
+}
+.help-btn:hover, .help-btn[aria-expanded=true] { color: var(--text); border-color: var(--accent); }
 .group-label { font-size: 12px; color: var(--muted); margin: 10px 0 6px; }
 .group-label:first-of-type { margin-top: 0; }
 
@@ -213,19 +220,28 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
 @media (min-width: 1100px) and (min-aspect-ratio: 4/3) {
     :root { --panel-w: 720px; }
     .panel { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 14px; }
-    .panel .col:first-child { order: 2; } /* looks and playback on the left, geometry on the right */
 }
 
 /* ---------- narrow screens: stack, page scrolls ---------- */
 @media (max-width: 900px) {
     .app { display: block; height: auto; }
-    .topbar { flex-wrap: wrap; height: auto; padding: 10px 14px; gap: 10px; position: sticky; top: 0; z-index: 5; }
-    .brand { width: 100%; }
+    .app { padding-bottom: var(--actions-h, 64px); }
+    .topbar { height: auto; padding: 8px 14px; gap: 8px; position: sticky; top: 0; z-index: 5; }
+    .version { display: none; }
+    /* the drawing actions move to a bar at the bottom, within thumb reach */
+    .actions {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; flex-wrap: wrap; gap: 6px;
+        padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+        background: var(--surface); border-top: 1px solid var(--border);
+    }
+    .actions .btn { flex: 1 1 auto; padding: 10px 6px; font-size: 13px; }
+    .actions .btn.icon { flex: 0 0 auto; padding: 6px 14px; }
+    .actions.idle .anim-btn { display: none; }
     .stage { overflow: visible; padding: 14px; }
     #canvasWrap { --w: min(100%, calc(100vw - 28px)); }
     .panel { border-left: 0; border-top: 1px solid var(--border); }
     .topbar .sep { display: none; }
-    .toast { inset: auto 12px 12px 12px; max-width: none; }
+    .toast { inset: auto 12px calc(var(--actions-h, 64px) + 12px) 12px; max-width: none; }
     dialog#gallery { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); border-radius: 12px; }
     .sheet-head { flex-wrap: wrap; padding: 12px 14px; }
     .sheet-head h2 { flex: 1; }
@@ -387,3 +403,30 @@ dialog#gallery::backdrop { background: rgba(5, 5, 10, .7); backdrop-filter: blur
 /* ---------- ring list ---------- */
 .ring-head .ring-remove { margin-left: auto; }
 .ring-add { width: 100%; margin: 2px 0 10px; }
+
+/* ---------- touch screens: bigger targets (about 44px, the usual minimum for a fingertip) ---------- */
+@media (pointer: coarse) {
+    .btn { min-height: 44px; }
+    input[type=text], select { min-height: 44px; }
+    .swatch { min-height: 44px; width: 44px; }
+    .segmented button { height: 40px; }
+    .segmented svg { width: 20px; height: 20px; }
+    .link { padding: 12px 6px; margin: -12px -6px; }          /* Smooth, Auto, Remove: bigger hit area, same look */
+    .help-btn, .stop { position: relative; }
+    .help-btn::after, .stop::after { content: ""; position: absolute; inset: -14px; }  /* invisible hit area around a small button */
+    .stop { position: absolute; }
+    .gbar-wrap { margin: 18px 14px 16px; }
+    .chip { height: 36px; }
+    .palettes { gap: 8px; }
+    .solids { gap: 6px; }
+    .dot-chip { width: 36px; height: 36px; }
+    .switch { padding: 12px 0; }
+    .switch input { width: 46px; height: 28px; }
+    .switch input::after { width: 22px; height: 22px; }
+    .switch input:checked::after { transform: translateX(18px); }
+    input[type=range] { height: 32px; margin: 0; }
+    input[type=range]::-webkit-slider-thumb { width: 26px; height: 26px; margin-top: -11px; }
+    input[type=range]::-moz-range-thumb { width: 22px; height: 22px; }
+    .gcard-delete, .gcard-rename-btn { width: 36px; height: 36px; font-size: 18px; }
+    .menu-item { padding: 12px 10px; }
+}

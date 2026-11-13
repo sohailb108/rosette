@@ -98,7 +98,7 @@ function setRings(rings) {
             `<div class="grid2"><div class="field"><label for="txtRadius${n}">Radius</label><input type="text" id="txtRadius${n}" autocomplete="off" spellcheck="false"></div>` +
             `<div class="field"><label for="selShape${n}">Shape</label><select id="selShape${n}">` +
             SHAPES.map(s => `<option value="${s}">${s[0].toUpperCase() + s.slice(1)}</option>`).join("") + `</select></div>${speed}` +
-            `<div class="field" id="ratioField${n}"><label for="txtRatio${n}">Ratio</label><input type="text" id="txtRatio${n}" autocomplete="off" spellcheck="false"><small class="hint">Height / width</small></div></div>`;
+            `<div class="field" id="ratioField${n}"><label for="txtRatio${n}">Ratio (height / width)</label><input type="text" id="txtRatio${n}" autocomplete="off" spellcheck="false"></div></div>`;
         ringList.append(row);
         row.querySelector(`#txtRadius${n}`).value = g.r;
         row.querySelector(`#selShape${n}`).value = g.shape;
@@ -148,3 +148,12 @@ const exportMenu = document.getElementById("exportMenu");
 exportMenu.addEventListener("click", e => { if (e.target.closest(".menu-item")) exportMenu.open = false; });
 document.addEventListener("click", e => { if (!exportMenu.contains(e.target)) exportMenu.open = false; });
 document.addEventListener("keydown", e => { if (e.key === "Escape") exportMenu.open = false; });
+
+// "?" buttons show or hide a card's explanation.
+document.addEventListener("click", e => {
+    const b = e.target.closest(".help-btn");
+    if (!b) return;
+    const open = b.getAttribute("aria-expanded") !== "true";
+    b.setAttribute("aria-expanded", open);
+    document.getElementById(b.getAttribute("aria-controls")).classList.toggle("hidden", !open);
+});

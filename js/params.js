@@ -21,6 +21,7 @@ const FIELDS = [
     { key: "putDots", id: "chkDots", type: "bool" },
     { key: "doAnimate", id: "chkAnimate", type: "bool" },
     { key: "pointsPerFrame", id: "txtPointsPerFrame", type: "num", label: "Speed (points/frame)", gt: 0 },
+    { key: "caption", id: "chkCaption", type: "bool" },
 ];
 
 // The rings are not in FIELDS: there is a variable number of them (1..MAX_RINGS), one row each
