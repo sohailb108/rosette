@@ -265,7 +265,7 @@
     }
 
     function openPicker() {
-        const sel = stops[isSolid() ? 0 : selected];
+        const sel = stops[isSolid() ? solidIndex() : selected];
         const hsv = toHsv(parseColor(sel[1]));
         if (hsv.h !== null) hue = hsv.h;
         sat = hsv.s; val = hsv.v;

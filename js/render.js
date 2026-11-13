@@ -25,14 +25,17 @@ function togglePause() {
         return;
     if (a.paused) {
         a.paused = false;
-        beginVideo();
+        if (a.record) { // static draws are never recorded
+            beginVideo();
+            videoBtn.disabled = true;
+        }
         imageBtn.disabled = true;
-        videoBtn.disabled = true;
         a.raf = requestAnimationFrame(a.frame);
     } else {
         a.paused = true;
         cancelAnimationFrame(a.raf);
-        pauseVideo();
+        if (a.record)
+            pauseVideo();
         imageBtn.disabled = false;
     }
     updateAnimationControls();
@@ -67,7 +70,7 @@ function draw(doClear) {
         if (curve.fit)
             curve.scale = maxTotal / total;
         else
-            notes.push(`The combined size of the three circles (${Math.round(total)}) is larger than the canvas allows (${Math.floor(maxTotal)}), so the drawing will be clipped. Enable "Fit to canvas" to scale it down.`);
+            notes.push(`The combined size of the rings (${Math.round(total)}) is larger than the canvas allows (${Math.floor(maxTotal)}), so the drawing will be clipped. Enable "Fit to canvas" to scale it down.`);
     }
 
     // Sampling check: if a ring turns far more than ~0.5 rad between two samples, the
@@ -140,7 +143,7 @@ function drawCurve(p) {
     if (animate)
         beginVideo();
 
-    const animation = { raf: 0, paused: false, finished: false, frame: null };
+    const animation = { raf: 0, paused: false, finished: false, frame: null, record: !!animate };
     currentAnimation = animation;
     let tailStart = null;
     setProgress(0);

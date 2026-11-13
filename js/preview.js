@@ -56,7 +56,7 @@ const panelEl = document.querySelector(".panel");
 panelEl.addEventListener("input", e => { if (e.target !== previewSwitch) schedulePreview(); });
 panelEl.addEventListener("change", e => { if (e.target !== previewSwitch) schedulePreview(); });
 
-previewSwitch.checked = localStorage.getItem(PREVIEW_KEY) !== "off";
+try { previewSwitch.checked = localStorage.getItem(PREVIEW_KEY) !== "off"; } catch (e) { previewSwitch.checked = true; } // storage may be blocked
 previewSwitch.addEventListener("change", () => {
     try { localStorage.setItem(PREVIEW_KEY, previewSwitch.checked ? "on" : "off"); } catch (e) { /* only a preference */ }
     if (!previewSwitch.checked)

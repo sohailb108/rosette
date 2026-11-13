@@ -69,7 +69,7 @@ document.addEventListener("keydown", function (event) {
     }
     if (event.key !== "Enter")
         return;
-    if (event.target.closest("button, a, select, textarea, input[type=checkbox]"))
+    if (event.target.closest("button, a, select, textarea, input[type=checkbox], dialog[open]"))
         return;
     event.preventDefault();
     draw(didClear);

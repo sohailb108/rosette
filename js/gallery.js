@@ -79,6 +79,8 @@ function renderThumb(params) {
     const g = c.getContext("2d");
     g.fillStyle = "#000";
     g.fillRect(0, 0, S, S);
+    // Stored params may be an older format or incomplete: normalise the rings the way applyParams does.
+    params = { ...params, rings: ringsFromParams(params, DEFAULT_RINGS) || DEFAULT_RINGS };
     paintCurve(g, params, S, cw || 800, { maxPoints: THUMB_MAX_POINTS, boost: 1.6 });
     return c.toDataURL("image/jpeg", 0.85);
 }
