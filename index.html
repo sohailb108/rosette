@@ -106,6 +106,8 @@
                 <div class="field"><label for="txtPerspective">Perspective</label><input type="text" id="txtPerspective" value="0" autocomplete="off" spellcheck="false"></div>
             </div>
             <label class="switch" for="chkDepthCue" title="Far parts fainter and thinner; slower to draw"><span>Depth cue<small class="hint">Fade and thin the far parts</small></span><input type="checkbox" id="chkDepthCue"></label>
+            <div class="grid2"><div class="field"><label for="txtSpinSpeed" title="Degrees per second; negative turns the other way">Spin speed (°/s)</label><input type="text" id="txtSpinSpeed" value="30" autocomplete="off" spellcheck="false"></div></div>
+            <button type="button" class="btn wide" id="spinBtn" data-action="toggleSpin" aria-pressed="false" title="Turn the curve around (View Y) all the time, also while it is being drawn. Dragging the canvas, Reset or the axis guide stop it.">Spin</button>
             <label class="switch" for="chkGizmoImage" title="Draw the axis guide in the corner of the image that Save image makes"><span>Axis guide in saved image<small class="hint">Not in videos</small></span><input type="checkbox" id="chkGizmoImage"></label>
         </section>
 
@@ -218,6 +220,7 @@
     <script src="js/zoom.js"></script>
     <script src="js/preview.js"></script>
     <script src="js/orbit.js"></script>
+    <script src="js/spin.js"></script>
     <script src="main.js"></script>
 </body>
 

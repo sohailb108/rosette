@@ -129,6 +129,7 @@ const RESET_RINGS = [
 ];
 
 function resetAll() {
+    stopSpin(false); // back to the front view
     stopAnimation();
     resetView();
     recordDrawn(); // settings edited since the last draw are not lost

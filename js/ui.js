@@ -22,6 +22,7 @@ const ACTIONS = {
     stopAnimation: () => stopAnimation(),
     randomize: () => randomize(),
     resetAll: () => resetAll(),
+    toggleSpin: () => toggleSpin(),
     starCurrent: () => starCurrent(),
     zoomIn: () => zoomBy(ZOOM_BUTTON_STEP),
     zoomOut: () => zoomBy(1 / ZOOM_BUTTON_STEP),

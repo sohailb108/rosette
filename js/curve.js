@@ -240,8 +240,9 @@ function drawCued(g, last, pt, w, dots) {
 // Paints a whole curve on context g, centred in a square of S pixels, as the main canvas
 // (`mainSize` pixels wide) would show it, scaled by S / mainSize. Curves with more than
 // `maxPoints` points are sampled more coarsely (but still go all the way round).
-// `boost` thickens lines and dots (thumbnails are small). Returns true if it had to coarsen.
-function paintCurve(g, params, S, mainSize, { maxPoints = 60000, boost = 1, view = null } = {}) {
+// `boost` thickens lines and dots (thumbnails are small). `fraction`: paint only that first part of the curve.
+// Returns true if it had to coarsen.
+function paintCurve(g, params, S, mainSize, { maxPoints = 60000, boost = 1, view = null, fraction = 1 } = {}) {
     const k = S / mainSize; // real pixels -> target pixels
     const p = { ...params, cx: S / 2 + (view ? view.ox * k : 0), cy: S / 2 + (view ? view.oy * k : 0) }; // `view`: the zoom and pan of the main canvas
     p.rings = ringsOf(p);
@@ -252,6 +253,7 @@ function paintCurve(g, params, S, mainSize, { maxPoints = 60000, boost = 1, view
     if (coarse)
         p.step = p.turns * TWO_PI / maxPoints;
     const n = pointCount(p);
+    const shown = Math.round(fraction * (n + 1)); // points 0..shown-1
 
     const paint = makePaint(g, p, S, S);
     const setStyle = style => { g.strokeStyle = g.fillStyle = style; };
@@ -264,7 +266,7 @@ function paintCurve(g, params, S, mainSize, { maxPoints = 60000, boost = 1, view
     const paintPath = () => { if (p.putDots) g.fill(); else g.stroke(); };
     let bucket = -1, prev = null;
     g.beginPath();
-    for (let i = 0; i <= n; i++) {
+    for (let i = 0; i < shown; i++) {
         const pt = pointAt(p, i);
         if (p.depthCue) { // one stroke per segment
             if (paint.lut) {

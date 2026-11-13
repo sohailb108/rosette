@@ -28,6 +28,7 @@ function turnView(dx, dy) {
 wrapEl.addEventListener("pointerdown", e => {
     if (e.pointerType === "touch" || e.shiftKey || e.button !== 0 || e.target.closest("button") || orbitDrag)
         return;
+    stopSpin();
     stopAnimation(); // its next points would be drawn with the old view
     orbitDrag = { id: e.pointerId, x: e.clientX, y: e.clientY };
     wrapEl.setPointerCapture(e.pointerId);
@@ -48,6 +49,7 @@ wrapEl.addEventListener("pointermove", e => {
 function viewGesture(dx, dy, z, mx, my) {
     if (!gestureOn) {
         gestureOn = true;
+        stopSpin();
         stopAnimation();
     }
     const f = z / view.zoom;
@@ -97,6 +99,7 @@ function commitView() {
 
 // Back to the front view (a click on the axis guide).
 function resetOrbitView() {
+    stopSpin(false);
     if (!+viewXInput.value && !+viewYInput.value)
         return;
     stopAnimation();

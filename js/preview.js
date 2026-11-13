@@ -25,13 +25,13 @@ function hidePreview() {
 
 // Asks for a preview of the current form; edits that arrive close together share one redraw.
 function schedulePreview() {
-    if (!previewSwitch.checked || currentAnimation || previewFrame)
+    if (!previewSwitch.checked || currentAnimation || previewFrame || spinActive())
         return;
     previewFrame = requestAnimationFrame(() => { previewFrame = 0; renderPreview(); });
 }
 
 function renderPreview() {
-    if (currentAnimation || validateInputs(true).length)
+    if (currentAnimation || spinActive() || validateInputs(true).length)
         return; // keep what is shown; no error messages while typing
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.clientWidth, h = canvas.clientHeight;

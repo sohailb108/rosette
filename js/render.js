@@ -3,6 +3,7 @@
 // Drawing a curve: the draw() entry point, chunked drawing and animation control.
 
 let lastCurve = null; // the last curve that was drawn, before the zoom is applied
+let drawnFraction = 1; // how much of lastCurve is on the canvas (a stopped animation leaves part of it)
 let currentAnimation = null; // { raf } while an animation (or its recording tail) is active
 
 // Cancels a running (or paused) animation; what has been drawn so far stays on the canvas.
@@ -61,6 +62,7 @@ function draw(doClear, still = false) {
     const curve = { ...readInputs(), scale: 1 };
     if (still)
         curve.doAnimate = false;
+    curve.rawRings = curve.rings; // as typed: the spin (spin.js) turns the view and works the rings out again
     curve.rings = ringsOf(curve);
 
     const notes = []; // shown together after the checks below
@@ -144,7 +146,8 @@ function drawCurve(p) {
     if (animate)
         beginVideo();
 
-    const animation = { raf: 0, paused: false, finished: false, frame: null, record: !!animate };
+    drawnFraction = 0;
+    const animation = { raf: 0, paused: false, finished: false, frame: null, record: !!animate, resync: false };
     currentAnimation = animation;
     let tailStart = null;
     setProgress(0);
@@ -166,25 +169,44 @@ function drawCurve(p) {
             return;
         }
 
-        if (!p.putDots) {
-            ctx.beginPath();
-            ctx.moveTo(last.x, last.y);
-        }
-        if (animate) {
-            budget += p.pointsPerFrame;
-            let count = Math.floor(budget);
-            budget -= count;
-            for (; count > 0 && i <= n; count--, i++)
-                last = addPoint(p, i, last);
+        if (spinActive()) { // spinning: the picture so far is drawn again from its points at the new angle
+            if (animate) {
+                budget += p.pointsPerFrame;
+                const count = Math.floor(budget);
+                budget -= count;
+                i = Math.min(n + 1, i + count);
+            } else
+                i = n + 1;
+            drawnFraction = i / (n + 1);
+            spinPaint(drawnFraction);
+            animation.resync = true;
         } else {
-            const t0 = performance.now();
-            while (i <= n && (i & 255 || performance.now() - t0 < 12)) {
-                last = addPoint(p, i, last);
-                i++;
+            if (animation.resync) { // the spin has stopped: carry on from the last point, at the angle it ended on
+                animation.resync = false;
+                p.rings = lastCurve.rings;
+                last = pointAt(p, Math.max(0, i - 1));
             }
+            if (!p.putDots) {
+                ctx.beginPath();
+                ctx.moveTo(last.x, last.y);
+            }
+            if (animate) {
+                budget += p.pointsPerFrame;
+                let count = Math.floor(budget);
+                budget -= count;
+                for (; count > 0 && i <= n; count--, i++)
+                    last = addPoint(p, i, last);
+            } else {
+                const t0 = performance.now();
+                while (i <= n && (i & 255 || performance.now() - t0 < 12)) {
+                    last = addPoint(p, i, last);
+                    i++;
+                }
+            }
+            if (!p.putDots)
+                ctx.stroke();
+            drawnFraction = Math.min(1, i / (n + 1));
         }
-        if (!p.putDots)
-            ctx.stroke();
 
         captureFrame();
         setProgress(i / (n + 1));
