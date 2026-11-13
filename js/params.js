@@ -53,6 +53,7 @@ function ringsFromParams(src, current) {
                 r: +g.r, shape: SHAPES.includes(g.shape) ? g.shape : "circle", speed: k && isNum(g.speed) ? +g.speed : 1,
                 ratio: ratioOf(g.ratio) ?? ratioOf(src.ratio) ?? 0.5,
                 tiltX: isNum(g.tiltX) ? +g.tiltX : 0, tiltY: isNum(g.tiltY) ? +g.tiltY : 0,
+                ...(g.off === true ? { off: true } : {}),
             }));
         return list.length ? list : null;
     }
@@ -119,6 +120,8 @@ function validateInputs(quiet = false) {
         }
     }
 
+    if (document.querySelector("#ringList .ring:not(.off)") === null)
+        errors.push({ id: "ringList", msg: "At least one ring must be switched on" });
     document.querySelectorAll("#ringList .ring").forEach((row, k) => {
         const check = (id, label, { min, gt } = {}) => {
             const raw = el(id)?.value;
@@ -260,9 +263,9 @@ function fromClipboard() {
         .catch(e => showMessage("Could not paste parameters: " + e.message, "danger"));
 }
 
-// The speed fields of rings 2.. (ring 1 has none: its speed is 1).
+// The speed fields of rings 2.. that are switched on (ring 1 has none: its speed is 1).
 function ringSpeedInputs() {
-    return [...document.querySelectorAll("#ringList [id^=txtSpeed]")];
+    return [...document.querySelectorAll("#ringList .ring:not(.off) [id^=txtSpeed]")];
 }
 
 function readInputs() {

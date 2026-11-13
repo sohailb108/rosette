@@ -120,15 +120,15 @@ function saveImage() {
 // Builds the parameter caption text for a curve.
 function captionFor(p) {
     const mode = p.putDots ? `dots ${p.dotSize}px` : `lines ${p.dotSize}px`;
-    const shapes = p.rings.map((ring, k) => ring.shape === "circle" ? "" :
-        `, shape${k + 1}=${ring.shape}` + (ring.shape === "ellipse" || ring.shape === "rectangle" ? ` ${ring.ratio}` : "")).join("");
+    const shapes = p.rings.map(ring => ring.shape === "circle" ? "" :
+        `, shape${ring.n}=${ring.shape}` + (ring.shape === "ellipse" || ring.shape === "rectangle" ? ` ${ring.ratio}` : "")).join("");
     const colors = p.stops.map(s => s[1]).join(", ");
     const colorText = p.colorMode === "solid" ? `Color: ${p.stops[0][1]}`
         : p.colorMode === "curve" ? `Colors along the curve: ${colors}`
         : `Colors (${p.gradType || "linear"} gradient, ${p.colorAngle}\u00b0): ${colors}`;
-    const radii = p.rings.map((ring, k) => `R${k + 1}=${ring.r}`).join(", ");
-    const speeds = p.rings.slice(1).map((ring, k) => `S${k + 2}=${ring.speed}`).join(", ");
-    const tilts = p.rings.map((ring, k) => ring.tiltX || ring.tiltY ? `, tilt${k + 1}=${ring.tiltX || 0}/${ring.tiltY || 0}` : "").join("");
+    const radii = p.rings.map(ring => `R${ring.n}=${ring.r}`).join(", ");
+    const speeds = p.rings.filter(ring => ring.n > 1).map(ring => `S${ring.n}=${ring.speed}`).join(", ");
+    const tilts = p.rings.map(ring => ring.tiltX || ring.tiltY ? `, tilt${ring.n}=${ring.tiltX || 0}/${ring.tiltY || 0}` : "").join("");
     const view = p.viewX || p.viewY ? `, view=${p.viewX || 0}/${p.viewY || 0}` : "";
     const look = (p.perspective ? `, perspective=${p.perspective}` : "") + (p.depthCue ? ", depth cue" : "");
     return `${radii}${shapes}${speeds ? ", " + speeds : ""}${tilts}${view}${look}, P=${p.step}, T=${p.turns}, ${mode}, ${colorText}`;

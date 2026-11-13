@@ -82,6 +82,7 @@ function readRings(numbers = true) {
             ratio: numbers ? +get("txtRatio" + n).value : get("txtRatio" + n).value,
             tiltX: numbers ? +get("txtTiltX" + n).value : get("txtTiltX" + n).value,
             tiltY: numbers ? +get("txtTiltY" + n).value : get("txtTiltY" + n).value,
+            ...(row.classList.contains("off") ? { off: true } : {}),
         };
     });
 }
@@ -96,9 +97,11 @@ function setRings(rings) {
         const row = document.createElement("div");
         row.className = "ring";
         row.style.setProperty("--ring", ringColor(k));
+        row.classList.toggle("off", g.off === true);
         const speed = k === 0 ? `<div class="field ring-ref"><span class="field-label">Speed</span><span class="ref-value">1 (reference)</span></div>` : `<div class="field" id="speedField${n}"><label for="txtSpeed${n}">Speed</label><input type="text" id="txtSpeed${n}" autocomplete="off" spellcheck="false"></div>`;
         row.innerHTML = `<div class="ring-head"><button type="button" class="ring-toggle" aria-controls="ringBody${n}"><span class="chev" aria-hidden="true"></span><span class="dot"></span>Ring ${n}<span class="ring-sum"></span></button>` +
-            (k === 0 ? "" : `<button type="button" class="link ring-remove" data-ring="${k}" title="Remove ring ${n}">Remove</button>`) + `</div>` +
+            `<button type="button" class="btn small ring-power" title="Switch ring ${n} off (it stays here, but is left out of the curve)">Turn off</button>` +
+            (k === 0 ? "" : `<button type="button" class="btn small danger ring-remove" data-ring="${k}" title="Remove ring ${n}">Remove</button>`) + `</div>` +
             `<div class="grid2" id="ringBody${n}"><div class="field"><label for="txtRadius${n}">Radius</label><input type="text" id="txtRadius${n}" autocomplete="off" spellcheck="false"></div>` +
             `<div class="field"><label for="selShape${n}">Shape</label><select id="selShape${n}">` +
             SHAPES.map(s => `<option value="${s}">${s[0].toUpperCase() + s.slice(1)}</option>`).join("") + `</select></div>${speed}` +
@@ -133,6 +136,10 @@ function setRings(rings) {
         const updateSummary = () => {
             const get = id => row.querySelector("#" + id).value;
             row.querySelector(".ring-sum").textContent = [get("txtRadius" + n), get("selShape" + n), k ? "\u00d7" + get("txtSpeed" + n) : ""].filter(Boolean).join(" \u00b7 ");
+            const power = row.querySelector(".ring-power"), off = row.classList.contains("off");
+            power.textContent = off ? "Turn on" : "Turn off";
+            power.title = off ? `Switch ring ${n} on again` : `Switch ring ${n} off (it stays here, but is left out of the curve)`;
+            if (off) row.querySelector(".ring-sum").textContent += " \u00b7 off";
         };
         row.addEventListener("input", updateSummary);
         row.addEventListener("change", updateSummary);
@@ -186,6 +193,14 @@ ringList.addEventListener("click", e => {
         const k = [...ringList.children].indexOf(t.closest(".ring"));
         ringCollapsed[k] = !ringCollapsed[k];
         showCollapsed();
+        return;
+    }
+    const power = e.target.closest(".ring-power");
+    if (power) {
+        const row = power.closest(".ring");
+        row.classList.toggle("off");
+        ringSyncers.forEach(f => f());
+        notifyInput(ringList);
         return;
     }
     const b = e.target.closest(".ring-remove");

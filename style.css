@@ -455,7 +455,11 @@ dialog.sheet::backdrop { background: rgba(5, 5, 10, .7); backdrop-filter: blur(3
 .dot-chip[aria-pressed=true] { box-shadow: 0 0 0 2px var(--accent-hover); }
 
 /* ---------- ring list ---------- */
-.ring-head .ring-remove { margin-left: auto; }
+.ring-head .btn { padding: 3px 10px; font-size: 12px; font-weight: 500; }
+.ring-head .ring-power { margin-left: auto; }
+.ring-head .ring-remove { margin-left: 0; }
+.ring.off { opacity: .55; border-left-style: dashed; }
+.ring.off .ring-sum { display: inline; font-style: italic; }
 .ring-actions { display: flex; gap: 8px; margin: 2px 0 4px; }
 .ring-add { flex: 1; }
 .ring-toggle { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding: 0; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }

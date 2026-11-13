@@ -152,13 +152,14 @@ const matMul = (A, B) => A.map(row => [0, 1, 2].map(j => row[0] * B[0][j] + row[
 function ringsOf(p) {
     // `ratio` (height / width) only matters for ellipses and rectangles; older params had one for all rings
     const ratio = g => +(g.ratio ?? p.ratio ?? 0.5);
-    const list = Array.isArray(p.rings)
-        ? p.rings.map((g, k) => ({ r: +g.r, speed: k ? +g.speed : 1, shape: g.shape, ratio: ratio(g), tiltX: +g.tiltX || 0, tiltY: +g.tiltY || 0 }))
+    let list = Array.isArray(p.rings)
+        ? p.rings.map((g, k) => ({ r: +g.r, speed: k ? +g.speed : 1, shape: g.shape, ratio: ratio(g), tiltX: +g.tiltX || 0, tiltY: +g.tiltY || 0, n: k + 1, off: g.off === true }))
         : [
             { r: p.r1, speed: 1, shape: p.shape1, ratio: ratio({}) },
             { r: p.r2, speed: p.s1, shape: p.shape2, ratio: ratio({}) },
             { r: p.r3, speed: p.s2, shape: p.shape3, ratio: ratio({}) },
-        ].map(g => ({ ...g, tiltX: 0, tiltY: 0 }));
+        ].map((g, k) => ({ ...g, tiltX: 0, tiltY: 0, n: k + 1 }));
+    list = list.filter(g => !g.off); // a ring that is switched off is left out; the others keep their own speed and number `n`
     const viewX = +p.viewX || 0, viewY = +p.viewY || 0;
     const view = matMul(rotX(viewX), rotY(viewY));
     const persp = Math.min(MAX_PERSPECTIVE, Math.max(0, +p.perspective || 0));
