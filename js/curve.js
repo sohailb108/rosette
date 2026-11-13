@@ -133,19 +133,36 @@ function pointCount(p) {
     return Math.ceil(p.turns * TWO_PI / p.step);
 }
 
+// 3x3 rotation matrices (row-major arrays of rows), angles in degrees.
+const rotX = d => { const a = d * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [[1, 0, 0], [0, c, -s], [0, s, c]]; };
+const rotY = d => { const a = d * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; };
+const matMul = (A, B) => A.map(row => [0, 1, 2].map(j => row[0] * B[0][j] + row[1] * B[1][j] + row[2] * B[2][j]));
+
 // The rings of a curve: ring k has radius r, rotates at `speed` times the base angle
 // and has the given shape. Ring 1 is the base ring (speed 1). Params from before the rings
 // list (r1..r3, s1, s2, shape1..3, e.g. saved gallery items) are read as three rings.
+// 3D: a ring turns in a plane tilted by tiltX then tiltY degrees (0, 0 = the screen plane), and the
+// whole curve is then turned by the view angles p.viewX, p.viewY and seen from the front (orthographic).
+// Each ring gets `m` = [mxx, mxy, myx, myy], how its in-plane point (x, y) lands on the screen, and
+// `turned` when any rotation applies (the ring can then reach farther than along its axes).
 function ringsOf(p) {
     // `ratio` (height / width) only matters for ellipses and rectangles; older params had one for all rings
     const ratio = g => +(g.ratio ?? p.ratio ?? 0.5);
-    if (Array.isArray(p.rings))
-        return p.rings.map((g, k) => ({ r: +g.r, speed: k ? +g.speed : 1, shape: g.shape, ratio: ratio(g) }));
-    return [
-        { r: p.r1, speed: 1, shape: p.shape1, ratio: ratio({}) },
-        { r: p.r2, speed: p.s1, shape: p.shape2, ratio: ratio({}) },
-        { r: p.r3, speed: p.s2, shape: p.shape3, ratio: ratio({}) },
-    ];
+    const list = Array.isArray(p.rings)
+        ? p.rings.map((g, k) => ({ r: +g.r, speed: k ? +g.speed : 1, shape: g.shape, ratio: ratio(g), tiltX: +g.tiltX || 0, tiltY: +g.tiltY || 0 }))
+        : [
+            { r: p.r1, speed: 1, shape: p.shape1, ratio: ratio({}) },
+            { r: p.r2, speed: p.s1, shape: p.shape2, ratio: ratio({}) },
+            { r: p.r3, speed: p.s2, shape: p.shape3, ratio: ratio({}) },
+        ].map(g => ({ ...g, tiltX: 0, tiltY: 0 }));
+    const viewX = +p.viewX || 0, viewY = +p.viewY || 0;
+    const view = matMul(rotX(viewX), rotY(viewY));
+    for (const ring of list) {
+        const M = matMul(view, matMul(rotY(ring.tiltY), rotX(ring.tiltX)));
+        ring.m = [M[0][0], M[0][1], M[1][0], M[1][1]];
+        ring.turned = !!(viewX || viewY || ring.tiltX || ring.tiltY);
+    }
+    return list;
 }
 
 // Point on a unit shape at angle a (a is a continuous parameter, so the point moves
@@ -163,6 +180,9 @@ function shapePoint(shape, a, ratio) {
 
 // How far a ring reaches from its centre along either axis.
 function ringExtent(ring) {
+    if (ring.turned) // anywhere on the shape can end up along an axis: use its farthest point
+        return ring.r * (ring.shape === "square" ? Math.SQRT2 : ring.shape === "rectangle" ? Math.hypot(1, ring.ratio)
+            : ring.shape === "ellipse" ? Math.max(1, ring.ratio) : 1);
     return ring.r * (ring.shape === "ellipse" || ring.shape === "rectangle" ? Math.max(1, ring.ratio) : 1);
 }
 
@@ -171,8 +191,9 @@ function pointAt(p, i) {
     let x = 0, y = 0;
     for (const ring of p.rings) {
         const s = shapePoint(ring.shape, a * ring.speed, ring.ratio);
-        x += ring.r * s.x;
-        y += ring.r * s.y;
+        const m = ring.m;
+        x += ring.r * (m[0] * s.x + m[1] * s.y);
+        y += ring.r * (m[2] * s.x + m[3] * s.y);
     }
     // p.cx / p.cy: optional centre (the gallery thumbnails draw on their own small canvas)
     return { x: p.scale * x + (p.cx ?? cw / 2), y: p.scale * y + (p.cy ?? plotH / 2) };

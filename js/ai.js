@@ -17,6 +17,7 @@ Rings are chained. Ring 1 is centred on the canvas. Each next ring's centre sits
 - "shape": "circle" | "square" | "rectangle" | "ellipse" (circle is the safe default; square and ellipse give corners and flattened loops)
 - "speed": rotation speed relative to ring 1. Ring 1 always has speed 1. The others can be any number, positive or negative (negative turns the other way)
 - "ratio": height / width, used only by "ellipse" and "rectangle"; use 0.5 for the others
+- "tiltX", "tiltY" (optional): degrees (-180 to 180) that tilt the plane the ring turns in, for a 3D look; 0 and 0 = flat. Tilting some rings by 30-70 degrees gives a woven, spherical look
 
 The curve is sampled at angles 0, step, 2*step, ... up to turns * 2π (the angle of ring 1). It closes after "turns" full turns of ring 1 when every speed is a rational number whose denominator divides "turns".
 
@@ -47,7 +48,9 @@ The curve is sampled at angles 0, step, 2*step, ... up to turns * 2π (the angle
   "putDots": false,
   "doAnimate": true,
   "pointsPerFrame": 600,
-  "caption": true
+  "caption": true,
+  "viewX": 0,
+  "viewY": 0
 }
 
 Field rules:
@@ -57,6 +60,7 @@ Field rules:
 - "dotSize": line width. 1 (up to 1.5) for dense curves, 2-3 for sparse ones.
 - "putDots": false for connected lines (dense curves), true for separate dots.
 - "pointsPerFrame": animation speed, about total points / 3000, rounded, at least 20.
+- "viewX", "viewY": degrees (-180 to 180) that turn the whole curve in 3D before it is shown (0 = as is). Optional; 20-40 gives a gentle perspective on tilted rings.
 - "fit": true scales the radii down so the curve fits the canvas.
 
 Design one curve inspired by: {THEME}`;

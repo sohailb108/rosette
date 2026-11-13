@@ -22,15 +22,17 @@ const FIELDS = [
     { key: "doAnimate", id: "chkAnimate", type: "bool" },
     { key: "pointsPerFrame", id: "txtPointsPerFrame", type: "num", label: "Draw speed (points/frame)", gt: 0 },
     { key: "caption", id: "chkCaption", type: "bool" },
+    { key: "viewX", id: "txtViewX", type: "num", label: "View X" },
+    { key: "viewY", id: "txtViewY", type: "num", label: "View Y" },
 ];
 
 // The rings are not in FIELDS: there is a variable number of them (1..MAX_RINGS), one row each
-// (js/controls.js), with fields txtRadius<k>, selShape<k>, txtRatio<k> (height / width, for ellipses and rectangles) and, from ring 2 on,
-// txtSpeed<k> (k from 1). In params they are `rings: [{ r, shape, speed, ratio }, ...]`; ring 1 has speed 1.
+// (js/controls.js), with fields txtRadius<k>, selShape<k>, txtRatio<k> (height / width, for ellipses and rectangles), txtTiltX<k>, txtTiltY<k> (degrees, 3D) and, from ring 2 on,
+// txtSpeed<k> (k from 1). In params they are `rings: [{ r, shape, speed, ratio, tiltX, tiltY }, ...]`; ring 1 has speed 1.
 const DEFAULT_RINGS = [
-    { r: 200, shape: "circle", speed: 1, ratio: 0.5 },
-    { r: 100, shape: "circle", speed: 500, ratio: 0.5 },
-    { r: 20, shape: "circle", speed: 5, ratio: 0.5 },
+    { r: 200, shape: "circle", speed: 1, ratio: 0.5, tiltX: 0, tiltY: 0 },
+    { r: 100, shape: "circle", speed: 500, ratio: 0.5, tiltX: 0, tiltY: 0 },
+    { r: 20, shape: "circle", speed: 5, ratio: 0.5, tiltX: 0, tiltY: 0 },
 ];
 
 const ratioOf = v => isNum(v) && +v > 0 ? +v : null;
@@ -48,6 +50,7 @@ function ringsFromParams(src, current) {
             .map((g, k) => ({
                 r: +g.r, shape: SHAPES.includes(g.shape) ? g.shape : "circle", speed: k && isNum(g.speed) ? +g.speed : 1,
                 ratio: ratioOf(g.ratio) ?? ratioOf(src.ratio) ?? 0.5,
+                tiltX: isNum(g.tiltX) ? +g.tiltX : 0, tiltY: isNum(g.tiltY) ? +g.tiltY : 0,
             }));
         return list.length ? list : null;
     }
@@ -62,6 +65,7 @@ function ringsFromParams(src, current) {
             shape: SHAPES.includes(src[shk]) ? src[shk] : cur.shape,
             speed: k === 0 ? 1 : sk && isNum(src[sk]) ? +src[sk] : cur.speed,
             ratio: ratioOf(src.ratio) ?? cur.ratio,
+            tiltX: 0, tiltY: 0,
         };
     });
 }
@@ -122,6 +126,8 @@ function validateInputs(quiet = false) {
         };
         check("txtRadius" + (k + 1), "Radius", { min: 0 });
         check("txtSpeed" + (k + 1), "Speed");
+        check("txtTiltX" + (k + 1), "Tilt X");
+        check("txtTiltY" + (k + 1), "Tilt Y");
         if (!el("txtRatio" + (k + 1)).closest(".field").classList.contains("hidden"))
             check("txtRatio" + (k + 1), "Ratio", { gt: 0 });
     });
@@ -157,6 +163,10 @@ function applyParams(p) {
     // Older format: three colours `color1..3` instead of a list of stops.
     if (src.stops === undefined && [src.color1, src.color2, src.color3].every(c => typeof c === "string"))
         src.stops = [[0, src.color1], [0.5, src.color2], [1, src.color3]];
+
+    // Params from before the 3D view show the curve flat, whatever the view was before.
+    if (src.viewX === undefined) src.viewX = 0;
+    if (src.viewY === undefined) src.viewY = 0;
 
     const result = readInputs();
     result.rings = ringsFromParams(src, result.rings) || result.rings;

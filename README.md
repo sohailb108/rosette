@@ -42,6 +42,7 @@ the first time the gallery is opened and cached afterwards.
 
 | Field | Meaning |
 |---|---|
+| 3D: Tilt X / Tilt Y (per ring), View X / View Y | Degrees. A ring turns in a plane; its tilt turns that plane in space, and the view turns the whole curve before it is drawn from the front. All 0 = the flat curve. |
 | Radius1-3 | Radius of each circle (0 or more). |
 | Fit to canvas | Scale the radii down so the curve fits; otherwise it is clipped and a warning is shown. |
 | Shape1-3 | Path of each ring: circle, square or ellipse. |

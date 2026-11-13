@@ -65,7 +65,7 @@
         <div class="col">
         <section class="card">
             <div class="card-head"><h2>Rings</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="ringsHelp" title="How rings work">?</button></div>
-            <p class="lede hidden" id="ringsHelp">Add up to 50 rings. They are chained: each one's centre sits at the end of the previous one's radius, and the tip of the last one draws the curve. Speeds are relative to ring 1.</p>
+            <p class="lede hidden" id="ringsHelp">Add up to 50 rings. They are chained: each one's centre sits at the end of the previous one's radius, and the tip of the last one draws the curve. Speeds are relative to ring 1. Tilt X / Y turn a ring's plane in 3D.</p>
             <div class="ring-actions">
                 <button type="button" class="btn ring-add" id="ringAdd">Add ring</button>
                 <button type="button" class="btn" id="ringToggleAll">Collapse all</button>
@@ -94,6 +94,15 @@
             </div>
             <div class="field hidden" id="gradTypeField"><label for="selGradType">Gradient type</label><select id="selGradType"><option value="linear" selected>Linear</option><option value="reflected">Reflected</option><option value="radial">Radial (centered)</option><option value="angular">Angular</option></select></div>
             <div class="field hidden" id="angleField"><label for="txtColorAngle">Angle</label><input type="text" id="txtColorAngle" value="45" autocomplete="off" spellcheck="false"></div>
+        </section>
+
+        <section class="card">
+            <div class="card-head"><h2>3D view</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="viewHelp" title="How the 3D view works">?</button></div>
+            <p class="lede hidden" id="viewHelp">Each ring turns in a flat plane. <b>Tilt X / Tilt Y</b> (in each ring) tilt that plane in space, and <b>View X / View Y</b> turn the whole curve, seen from the front. All at 0 gives the flat curve.</p>
+            <div class="grid2">
+                <div class="field"><label for="txtViewX">View X (°)</label><input type="text" id="txtViewX" value="0" autocomplete="off" spellcheck="false"></div>
+                <div class="field"><label for="txtViewY">View Y (°)</label><input type="text" id="txtViewY" value="0" autocomplete="off" spellcheck="false"></div>
+            </div>
         </section>
 
         <section class="card">

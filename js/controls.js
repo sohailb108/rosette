@@ -4,7 +4,7 @@
 // the colour mode, the export menu. The original inputs stay the source of truth (params.js reads them), so everything here only mirrors their values.
 
 const SLIDER_LIMITS = {
-    txtColorAngle: [0, 360, 5], txtDotSize: [1, 50, 1], txtPointsPerFrame: [1, 200, 1],
+    txtColorAngle: [0, 360, 5], txtViewX: [-180, 180, 1], txtViewY: [-180, 180, 1], txtDotSize: [1, 50, 1], txtPointsPerFrame: [1, 200, 1],
 };
 const SHAPE_ICONS = {
     circle: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>',
@@ -12,7 +12,7 @@ const SHAPE_ICONS = {
     rectangle: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="1"/></svg>',
     ellipse: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5"/></svg>',
 };
-const RING_RADIUS_LIMITS = [0, 400, 1], RING_RATIO_LIMITS = [0.1, 3, 0.05], RING_SPEED_LIMITS = [-50, 50, 0.05]; // the field itself accepts any number
+const RING_RADIUS_LIMITS = [0, 400, 1], RING_RATIO_LIMITS = [0.1, 3, 0.05], RING_SPEED_LIMITS = [-50, 50, 0.05], TILT_LIMITS = [-180, 180, 1]; // the field itself accepts any number
 const syncers = [];
 const ringSyncers = []; // the same, for the ring rows (rebuilt whenever the rings change)
 
@@ -80,6 +80,8 @@ function readRings(numbers = true) {
             shape: get("selShape" + n).value,
             speed: k === 0 ? 1 : numbers ? +get("txtSpeed" + n).value : get("txtSpeed" + n).value,
             ratio: numbers ? +get("txtRatio" + n).value : get("txtRatio" + n).value,
+            tiltX: numbers ? +get("txtTiltX" + n).value : get("txtTiltX" + n).value,
+            tiltY: numbers ? +get("txtTiltY" + n).value : get("txtTiltY" + n).value,
         };
     });
 }
@@ -100,11 +102,15 @@ function setRings(rings) {
             `<div class="grid2" id="ringBody${n}"><div class="field"><label for="txtRadius${n}">Radius</label><input type="text" id="txtRadius${n}" autocomplete="off" spellcheck="false"></div>` +
             `<div class="field"><label for="selShape${n}">Shape</label><select id="selShape${n}">` +
             SHAPES.map(s => `<option value="${s}">${s[0].toUpperCase() + s.slice(1)}</option>`).join("") + `</select></div>${speed}` +
-            `<div class="field" id="ratioField${n}"><label for="txtRatio${n}">Ratio (height / width)</label><input type="text" id="txtRatio${n}" autocomplete="off" spellcheck="false"></div></div>`;
+            `<div class="field" id="ratioField${n}"><label for="txtRatio${n}">Ratio (height / width)</label><input type="text" id="txtRatio${n}" autocomplete="off" spellcheck="false"></div>` +
+            `<div class="field"><label for="txtTiltX${n}">Tilt X (\u00b0)</label><input type="text" id="txtTiltX${n}" autocomplete="off" spellcheck="false"></div>` +
+            `<div class="field"><label for="txtTiltY${n}">Tilt Y (\u00b0)</label><input type="text" id="txtTiltY${n}" autocomplete="off" spellcheck="false"></div></div>`;
         ringList.append(row);
         row.querySelector(`#txtRadius${n}`).value = g.r;
         row.querySelector(`#selShape${n}`).value = g.shape;
         row.querySelector(`#txtRatio${n}`).value = g.ratio ?? 0.5;
+        row.querySelector(`#txtTiltX${n}`).value = g.tiltX ?? 0;
+        row.querySelector(`#txtTiltY${n}`).value = g.tiltY ?? 0;
         if (k)
             row.querySelector(`#txtSpeed${n}`).value = g.speed;
         // the sliders span the whole ring row instead of sitting in a half-width field
@@ -115,6 +121,8 @@ function setRings(rings) {
         ratioSlider.classList.add("span-row");
         grid.children[1].after(radiusSlider); // after the Radius and Shape fields
         grid.append(ratioSlider);
+        addSlider("txtTiltX" + n, TILT_LIMITS, ringSyncers); // each under its own field
+        addSlider("txtTiltY" + n, TILT_LIMITS, ringSyncers);
         if (k) {
             const speedSlider = addSlider("txtSpeed" + n, RING_SPEED_LIMITS, ringSyncers);
             speedSlider.classList.add("span-row");
