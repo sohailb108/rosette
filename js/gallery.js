@@ -42,7 +42,8 @@ const PRESETS = [
     P("Flat spiral", { r1: 210, r2: 110, r3: 30, s1: 13, s2: 2, shape1: "ellipse", shape2: "ellipse", shape3: "ellipse", ratio: 0.3, step: 0.002, turns: 1, colors: ["#38bdf8", "#34d399", "#fde047"] }),
     P("Crown", { r1: 180, r2: 80, r3: 50, s1: 8, s2: -16, turns: 1, dotSize: 2, colors: ["#facc15", "#f97316", "#dc2626"] }),
     P("Dream", { r1: 220, r2: 100, r3: 20, s1: 9.5, s2: 4.5, turns: 2, step: 0.002, dotSize: 1, colors: ["#818cf8", "#f0abfc", "#67e8f9"] }),
-    P("Spiderweb", { r1: 200, r2: 120, r3: 40, s1: 19, s2: -21, step: 0.001, turns: 1, dotSize: 1, colors: ["#d1d5db", "#9ca3af", "#ffffff"] }),
+    P("Spiderweb", { r1: 200, r2: 120, r3: 40, s1: 19, s2: -21, step: 0.001, turns: 1, dotSize: 1, colors: ["#d1d5db", "#9ca3af", "#ffffff"] }),    P("Dahlia", { rings: [{ r: 212, shape: "circle", speed: 1, ratio: 0.5 }, { r: 356, shape: "circle", speed: 6, ratio: 0.5 }, { r: 122, shape: "circle", speed: -9.15, ratio: 0.5 }],
+        step: 0.001, turns: 20, colorMode: "gradient", gradType: "radial", colorAngle: 180, dotSize: 1.5, doAnimate: false, pointsPerFrame: 100, caption: false, colors: ["#fff200", "#00f0ff", "#ff00e5"] }),
 ];
 
 function loadJson(key, fallback) {
