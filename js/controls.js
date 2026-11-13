@@ -4,7 +4,7 @@
 // the colour mode, the export menu. The original inputs stay the source of truth (params.js reads them), so everything here only mirrors their values.
 
 const SLIDER_LIMITS = {
-    txtColorAngle: [0, 360, 5], txtDotSize: [1, 10, 1], txtPointsPerFrame: [1, 200, 1],
+    txtColorAngle: [0, 360, 5], txtDotSize: [1, 50, 1], txtPointsPerFrame: [1, 200, 1],
 };
 const SHAPE_ICONS = {
     circle: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>',
