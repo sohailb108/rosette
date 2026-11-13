@@ -93,6 +93,9 @@ function draw(doClear) {
 
     try { localStorage.setItem(LAST_PARAMS_KEY, JSON.stringify(getParams())); } catch (e) { /* storage unavailable */ }
 
+    if (doClear && !undoing)
+        recordDrawn();
+
     imageBtn.disabled = true; // the canvas is incomplete until the drawing finishes
     if (curve.doAnimate)
         videoBtn.disabled = true;

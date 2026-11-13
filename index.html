@@ -54,7 +54,8 @@
 
         <div class="panel-tools">
             <button data-action="randomize" class="btn" id="randomBtn" title="A random curve with random colors, drawn right away (R)">Randomize</button>
-            <button data-action="undoRandomize" class="btn" id="undoBtn" title="Back to the settings from before the last Randomize" disabled>&#8630; Undo</button>
+            <button data-action="undoRandomize" class="btn" id="undoBtn" title="Back to the settings of the previous Draw New" disabled>&#8630; Undo</button>
+            <button data-action="openHistory" class="btn" id="historyBtn" title="Every picture drawn with Draw New in this session" disabled>History</button>
         </div>
 
         <div class="col">
@@ -117,7 +118,7 @@
     </aside>
 
 
-    <dialog id="gallery" aria-labelledby="galleryTitle">
+    <dialog id="gallery" class="sheet" aria-labelledby="galleryTitle">
         <header class="sheet-head">
             <h2 id="galleryTitle">Gallery</h2>
             <button data-action="importGallery" class="btn" title="Add curves from a gallery file">Import</button>
@@ -132,6 +133,17 @@
             <h3>My gallery</h3>
             <p class="hint hidden" id="myEmpty">Nothing saved yet. Set up a curve and press &ldquo;Save current to gallery&rdquo;. Saved curves stay in this browser.</p>
             <div class="ggrid" id="myGrid"></div>
+        </div>
+    </dialog>
+
+    <dialog id="history" class="sheet" aria-labelledby="historyTitle">
+        <header class="sheet-head">
+            <h2 id="historyTitle">History</h2>
+            <button type="button" class="btn icon" data-action="closeHistory" aria-label="Close">&times;</button>
+        </header>
+        <div class="sheet-body">
+            <p class="hint">Pictures drawn with Draw New in this session, newest first. Click one to draw it again; &#9734; saves it to your gallery.</p>
+            <div class="ggrid" id="historyGrid"></div>
         </div>
     </dialog>
 
@@ -154,6 +166,7 @@
     <script src="js/canvas.js"></script>
     <script src="js/render.js"></script>
     <script src="js/random.js"></script>
+    <script src="js/history.js"></script>
     <script src="js/preview.js"></script>
     <script src="main.js"></script>
 </body>

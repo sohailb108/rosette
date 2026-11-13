@@ -80,13 +80,13 @@ function storeGallery() {
     }
 }
 
-function saveToGallery() {
-    const errors = validateInputs();
+function saveToGallery(params = null) { // the current form, or the given params (from the History list)
+    const errors = params ? [] : validateInputs();
     if (errors.length)
         return showMessage("Fix the highlighted fields first: " + errors.map(e => e.msg).join(". ") + ".", "danger");
     if (galleryItems.length >= GALLERY_MAX_ITEMS)
         return showMessage(`The gallery is full (${GALLERY_MAX_ITEMS} curves). Delete one first.`, "warning");
-    const params = getParams();
+    params = params || getParams();
     const now = new Date();
     const item = {
         id: "u" + now.getTime().toString(36) + Math.random().toString(36).slice(2, 6),

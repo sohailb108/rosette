@@ -1,11 +1,17 @@
 "use strict";
 
-// Randomize: a random closed curve with random colors, drawn at once. The settings from before
-// each Randomize are kept (up to HISTORY_MAX), and Undo brings the last one back.
+// Randomize: a random closed curve with random colors, drawn at once.
+// History: the settings of every Draw New (Randomize included) are kept, up to HISTORY_MAX,
+// as { params, thumb } (the thumbnail is made when the History list needs it). historyPos is
+// the picture on the canvas; Undo and the History list move it, and nothing is deleted by that.
+// A Draw New after going back adds a new entry at the end.
 
-const HISTORY_MAX = 30;
+const HISTORY_MAX = 1000; // a few hundred bytes each, so memory is no concern
 const randomHistory = [];
+let historyPos = -1;
+let undoing = false; // set while Undo redraws, so that the redraw is not recorded again
 const undoBtn = document.getElementById("undoBtn");
+const historyBtn = document.getElementById("historyBtn");
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const randInt = (a, b) => Math.floor(rnd(a, b + 1));
@@ -31,14 +37,24 @@ function randomRings() {
 }
 
 function updateUndoButton() {
-    undoBtn.disabled = !randomHistory.length;
+    undoBtn.disabled = historyPos < 1;
+    historyBtn.disabled = !randomHistory.length;
+}
+
+// Remember the settings of a picture drawn with Draw New (unless they equal the current entry).
+function recordDrawn(p = getParams()) {
+    const cur = randomHistory[historyPos];
+    if (cur && JSON.stringify(cur.params) === JSON.stringify(p))
+        return;
+    randomHistory.push({ params: p });
+    if (randomHistory.length > HISTORY_MAX)
+        randomHistory.shift();
+    historyPos = randomHistory.length - 1;
+    updateUndoButton();
 }
 
 function randomize() {
-    randomHistory.push(getParams());
-    if (randomHistory.length > HISTORY_MAX)
-        randomHistory.shift();
-    updateUndoButton();
+    recordDrawn(); // settings edited since the last Draw New are not lost either
 
     const p = getParams();
     p.rings = randomRings();
@@ -51,11 +67,18 @@ function randomize() {
     draw(true);
 }
 
-function undoRandomize() {
-    const p = randomHistory.pop();
-    updateUndoButton();
-    if (!p)
+// Back to history entry i: its settings are applied and drawn.
+function goToHistory(i) {
+    if (!randomHistory[i])
         return;
-    applyParams(p);
-    draw(true);
+    historyPos = i;
+    updateUndoButton();
+    applyParams(randomHistory[i].params);
+    undoing = true;
+    try { draw(true); } finally { undoing = false; }
+}
+
+function undoRandomize() {
+    if (historyPos > 0)
+        goToHistory(historyPos - 1);
 }
