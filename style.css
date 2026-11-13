@@ -152,6 +152,8 @@ body {
 .ring .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ring); box-shadow: 0 0 8px var(--ring); }
 
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-bottom: 4px; }
+.grid2 > .field:only-child { grid-column: 1 / -1; } /* a lone field (and its slider) takes the full card width */
+input[type=range].span-row { grid-column: 1 / -1; margin-top: -6px; }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .field label { font-size: 12px; font-weight: 550; color: var(--muted); }
 .hint { display: block; font-size: 11.5px; color: var(--muted); opacity: .8; font-weight: 400; line-height: 1.3; }

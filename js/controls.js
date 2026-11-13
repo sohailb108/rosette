@@ -34,6 +34,7 @@ function addSlider(id, [min, max, step], list = syncers) {
     input.addEventListener("input", () => { slider.value = input.value; });
     input.after(slider);
     list.push(() => { slider.value = input.value; });
+    return slider;
 }
 
 function addShapeButtons(id, list = syncers) {
@@ -105,12 +106,21 @@ function setRings(rings) {
         row.querySelector(`#txtRatio${n}`).value = g.ratio ?? 0.5;
         if (k)
             row.querySelector(`#txtSpeed${n}`).value = g.speed;
-        addSlider("txtRadius" + n, RING_RADIUS_LIMITS, ringSyncers);
-        addSlider("txtRatio" + n, RING_RATIO_LIMITS, ringSyncers);
+        // the sliders span the whole ring row instead of sitting in a half-width field
+        const grid = row.querySelector(".grid2");
+        const radiusSlider = addSlider("txtRadius" + n, RING_RADIUS_LIMITS, ringSyncers);
+        const ratioSlider = addSlider("txtRatio" + n, RING_RATIO_LIMITS, ringSyncers);
+        radiusSlider.classList.add("span-row");
+        ratioSlider.classList.add("span-row");
+        grid.children[1].after(radiusSlider); // after the Radius and Shape fields
+        grid.append(ratioSlider);
         addShapeButtons("selShape" + n, ringSyncers);
         // the ratio only matters for ellipses and rectangles
-        ringSyncers.push(() => row.querySelector(".field:has(#txtRatio" + n + ")").classList.toggle("hidden",
-            !["ellipse", "rectangle"].includes(row.querySelector("#selShape" + n).value)));
+        ringSyncers.push(() => {
+            const hide = !["ellipse", "rectangle"].includes(row.querySelector("#selShape" + n).value);
+            row.querySelector(".field:has(#txtRatio" + n + ")").classList.toggle("hidden", hide);
+            ratioSlider.classList.toggle("hidden", hide);
+        });
     });
     ringAddBtn.disabled = rings.length >= MAX_RINGS;
     ringAddBtn.title = ringAddBtn.disabled ? `At most ${MAX_RINGS} rings` : "Add another ring";
