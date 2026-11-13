@@ -222,7 +222,7 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
 /* ---------- landscape screens: the panel gets two columns ---------- */
 @media (min-width: 1100px) and (min-aspect-ratio: 4/3) {
     :root { --panel-w: 720px; }
-    .panel { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 14px; }
+    .panel { display: grid; grid-template-columns: 1fr 1fr; align-items: start; align-content: start; gap: 14px; }
     .panel-tools { grid-column: 1 / -1; }
 }
 
