@@ -17,10 +17,10 @@ const FIELDS = [
     { key: "colorMode", id: "selColorMode", type: "choice", options: COLOR_MODES },
     { key: "gradType", id: "selGradType", type: "choice", options: GRADIENT_TYPES },
     { key: "colorAngle", id: "txtColorAngle", type: "num", label: "Angle" },
-    { key: "dotSize", id: "txtDotSize", type: "num", label: "Line/Dot Width", gt: 0 },
+    { key: "dotSize", id: "txtDotSize", type: "num", label: "Width", gt: 0 },
     { key: "putDots", id: "chkDots", type: "bool" },
     { key: "doAnimate", id: "chkAnimate", type: "bool" },
-    { key: "pointsPerFrame", id: "txtPointsPerFrame", type: "num", label: "Speed (points/frame)", gt: 0 },
+    { key: "pointsPerFrame", id: "txtPointsPerFrame", type: "num", label: "Draw speed (points/frame)", gt: 0 },
     { key: "caption", id: "chkCaption", type: "bool" },
 ];
 

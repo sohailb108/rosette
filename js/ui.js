@@ -20,7 +20,6 @@ const ACTIONS = {
     togglePause: () => togglePause(),
     stopAnimation: () => stopAnimation(),
     randomize: () => randomize(),
-    undoRandomize: () => undoRandomize(),
     starCurrent: () => starCurrent(),
     zoomIn: () => zoomBy(ZOOM_BUTTON_STEP),
     zoomOut: () => zoomBy(1 / ZOOM_BUTTON_STEP),
@@ -41,7 +40,6 @@ const ACTIONS = {
     shareLink: () => shareLink(),
     openGallery: () => openGallery(),
     closeGallery: () => galleryDialog.close(),
-    saveToGallery: () => saveToGallery(),
     exportGallery: () => exportGallery(),
     importGallery: () => document.getElementById("galleryImportFile").click(),
 };
@@ -116,7 +114,6 @@ function updateAnimationControls() {
     pauseBtn.disabled = !a || a.finished;
     pauseBtn.textContent = a && a.paused ? "Resume" : "Pause";
     stopBtn.disabled = !a;
-    actionsEl.classList.toggle("idle", !a); // on narrow screens Pause and Stop show only while animating
 }
 
 function setProgress(fraction) {

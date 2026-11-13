@@ -154,9 +154,8 @@ body {
     flex-direction: column;
     gap: 14px;
 }
-.panel-tools { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; }
-#cardsToggleAll { display: grid; place-items: center; padding: 0 9px; }
-#cardsToggleAll svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#cardsToggleAll { display: grid; place-items: center; padding: 7px 9px; line-height: 1; } /* same height as the other top-bar buttons: 7px padding + a 20px line */
+#cardsToggleAll svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
 .card h2 { margin: 0 0 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 650; }
@@ -185,9 +184,11 @@ body {
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-bottom: 4px; }
 .grid2 > .field:only-child { grid-column: 1 / -1; } /* a lone field (and its slider) takes the full card width */
 input[type=range].span-row { grid-column: 1 / -1; margin-top: -6px; }
-.ring .field[id^="speedField"], .ring .field[id^="ratioField"] { grid-column: 1 / -1; } /* their own rows, so the slider right below clearly belongs to each */
+.ring .field[id^="speedField"], .ring .field[id^="ratioField"], .ring .ring-ref { grid-column: 1 / -1; } /* their own rows, so the slider right below clearly belongs to each */
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.field label { font-size: 12px; font-weight: 550; color: var(--muted); }
+.field label, .field-label { font-size: 12px; font-weight: 550; color: var(--muted); }
+.ring-ref { flex-direction: row; justify-content: space-between; align-items: baseline; }
+.ref-value { font-size: 13px; color: var(--muted); }
 .hint { display: block; font-size: 11.5px; color: var(--muted); opacity: .8; font-weight: 400; line-height: 1.3; }
 
 input[type=text], select {
@@ -254,15 +255,14 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
 @media (min-width: 1100px) and (min-aspect-ratio: 4/3) {
     .app {
         grid-template-columns: var(--side-w) minmax(0, 1fr) var(--side-w);
-        grid-template-rows: var(--topbar-h) auto minmax(0, 1fr);
-        grid-template-areas: "top top top" "tools stage right" "left stage right";
+        grid-template-rows: var(--topbar-h) minmax(0, 1fr);
+        grid-template-areas: "top top top" "left stage right";
     }
     :root { --side-w: 368px; }
-    .panel { display: contents; } /* its children (the tools row and the two columns) are placed by the .app grid */
-    .panel-tools { grid-area: tools; padding: 16px 16px 0; background: var(--surface); border-right: 1px solid var(--border); }
+    .panel { display: contents; } /* its children (the two columns) are placed by the .app grid */
     .col { overflow-y: auto; scrollbar-width: thin; padding: 16px; background: var(--surface); }
     .col:has(#ringList) { grid-area: left; border-right: 1px solid var(--border); }
-    .col:not(:has(#ringList)) { grid-area: right; grid-row: 2 / 4; border-left: 1px solid var(--border); }
+    .col:not(:has(#ringList)) { grid-area: right; border-left: 1px solid var(--border); }
 }
 
 /* ---------- narrow screens: stack, page scrolls ---------- */
@@ -278,7 +278,6 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
         background: var(--surface); border-top: 1px solid var(--border);
     }
     .actions .btn { flex: 1 1 auto; padding: 10px 6px; font-size: 13px; }
-    .actions.idle .anim-btn { display: none; }
     .stage { overflow: visible; padding: 14px; }
     #canvasWrap { --w: min(100%, calc(100vw - 28px)); }
     .panel { border-left: 0; border-top: 1px solid var(--border); }
@@ -297,6 +296,9 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
 .label-row { display: flex; align-items: baseline; justify-content: space-between; }
 .link { font: inherit; font-size: 12px; font-weight: 600; color: var(--accent-hover); background: none; border: 0; padding: 0; cursor: pointer; }
 .link:hover { text-decoration: underline; }
+/* small bordered button in a field's label row (Smooth, Auto) */
+.mini { font: inherit; font-size: 11.5px; font-weight: 600; color: var(--accent-hover); background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+.mini:hover { border-color: var(--accent-hover); }
 
 /* ---------- sliders ---------- */
 input[type=range] {
@@ -333,6 +335,9 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 
 .segmented button { display: grid; place-items: center; height: 28px; background: transparent; border: 0; border-radius: 6px; color: var(--muted); cursor: pointer; }
 .segmented button:hover { color: var(--text); }
 .segmented button[aria-pressed=true] { background: var(--accent); color: #fff; }
+/* text-only groups (Color mode): sized by their labels */
+.segmented:not(:has(svg)) { grid-auto-columns: auto; }
+.segmented:not(:has(svg)) button { padding: 0 8px; font: inherit; font-size: 12px; white-space: nowrap; }
 .segmented svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
 
 /* ---------- export menu ---------- */
@@ -468,7 +473,8 @@ dialog.sheet::backdrop { background: rgba(5, 5, 10, .7); backdrop-filter: blur(3
     .swatch { min-height: 44px; width: 44px; }
     .segmented button { height: 40px; }
     .segmented svg { width: 20px; height: 20px; }
-    .link { padding: 12px 6px; margin: -12px -6px; }          /* Smooth, Auto, Remove: bigger hit area, same look */
+    .link { padding: 12px 6px; margin: -12px -6px; }          /* Remove: bigger hit area, same look */
+    .mini { padding: 8px 10px; }
     .help-btn, .stop { position: relative; }
     .help-btn::after, .stop::after { content: ""; position: absolute; inset: -14px; }  /* invisible hit area around a small button */
     .stop { position: absolute; }

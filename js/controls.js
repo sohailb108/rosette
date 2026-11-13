@@ -94,7 +94,7 @@ function setRings(rings) {
         const row = document.createElement("div");
         row.className = "ring";
         row.style.setProperty("--ring", ringColor(k));
-        const speed = k === 0 ? "" : `<div class="field" id="speedField${n}"><label for="txtSpeed${n}">Speed</label><input type="text" id="txtSpeed${n}" autocomplete="off" spellcheck="false"></div>`;
+        const speed = k === 0 ? `<div class="field ring-ref"><span class="field-label">Speed</span><span class="ref-value">1 (reference)</span></div>` : `<div class="field" id="speedField${n}"><label for="txtSpeed${n}">Speed</label><input type="text" id="txtSpeed${n}" autocomplete="off" spellcheck="false"></div>`;
         row.innerHTML = `<div class="ring-head"><button type="button" class="ring-toggle" aria-controls="ringBody${n}"><span class="chev" aria-hidden="true"></span><span class="dot"></span>Ring ${n}<span class="ring-sum"></span></button>` +
             (k === 0 ? "" : `<button type="button" class="link ring-remove" data-ring="${k}" title="Remove ring ${n}">Remove</button>`) + `</div>` +
             `<div class="grid2" id="ringBody${n}"><div class="field"><label for="txtRadius${n}">Radius</label><input type="text" id="txtRadius${n}" autocomplete="off" spellcheck="false"></div>` +

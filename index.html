@@ -16,18 +16,20 @@
             <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2" opacity=".7"/><circle cx="16" cy="16" r="2.5" fill="currentColor"/></svg>
             <h1>Spirograph</h1><span class="version" id="appVersion">v3.2.0</span>
         </div>
-        <div class="actions idle" id="actions">
+        <div class="actions" id="actions">
             <button data-action="drawNew" class="btn primary" title="Clear the canvas and draw (Enter)">Draw New</button>
             <button data-action="drawOver" class="btn" title="Draw on top of the current picture">Draw Over</button>
-            <span class="sep anim-btn"></span>
-            <button data-action="togglePause" class="btn anim-btn" id="pauseBtn" disabled>Pause</button>
-            <button data-action="stopAnimation" class="btn danger anim-btn" id="stopBtn" disabled>Stop</button>
+            <button data-action="randomize" class="btn" id="randomBtn" title="A random curve with random colors, drawn right away (R)">Randomize</button>
+            <span class="sep"></span>
+            <button data-action="togglePause" class="btn" id="pauseBtn" disabled>Pause</button>
+            <button data-action="stopAnimation" class="btn danger" id="stopBtn" disabled>Stop</button>
         </div>
+        <button data-action="openHistory" class="btn" id="historyBtn" title="Every picture drawn with Draw New in this session" disabled>History</button>
         <button data-action="openGallery" class="btn" title="Presets and your saved curves">Gallery</button>
         <button data-action="openAI" class="btn" title="Design a curve with an AI chatbot">AI</button>
 
         <details class="menu" id="exportMenu">
-            <summary class="btn">Export &amp; share <span aria-hidden="true">&#9662;</span></summary>
+            <summary class="btn">Share <span aria-hidden="true">&#9662;</span></summary>
             <div class="menu-list">
                 <div class="menu-title">Export</div>
                 <button data-action="saveImage" class="menu-item" id="saveImage">Save image (PNG)</button>
@@ -38,6 +40,7 @@
                 <button data-action="fromClipboard" class="menu-item">Paste parameters</button>
             </div>
         </details>
+        <button type="button" class="btn icon" id="cardsToggleAll" aria-label="Collapse all sections"></button>
         <div class="progress" role="progressbar" aria-label="Animation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
             <div class="progress-bar" id="progressBar"></div>
         </div>
@@ -59,13 +62,6 @@
 
     <aside class="panel" aria-label="Parameters">
 
-        <div class="panel-tools">
-            <button data-action="randomize" class="btn" id="randomBtn" title="A random curve with random colors, drawn right away (R)">Randomize</button>
-            <button data-action="undoRandomize" class="btn" id="undoBtn" title="Back to the settings of the previous Draw New" disabled>&#8630; Undo</button>
-            <button data-action="openHistory" class="btn" id="historyBtn" title="Every picture drawn with Draw New in this session" disabled>History</button>
-            <button type="button" class="btn icon" id="cardsToggleAll" aria-label="Collapse all sections"></button>
-        </div>
-
         <div class="col">
         <section class="card">
             <div class="card-head"><h2>Rings</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="ringsHelp" title="How rings work">?</button></div>
@@ -74,7 +70,6 @@
                 <button type="button" class="btn ring-add" id="ringAdd">Add ring</button>
                 <button type="button" class="btn" id="ringToggleAll">Collapse all</button>
             </div>
-            <label class="switch" for="chkFit"><span>Fit to canvas<small class="hint">Scale the radii down to fit</small></span><input type="checkbox" id="chkFit" checked></label>
             <div id="ringList"></div>
         </section>
         </div>
@@ -89,13 +84,13 @@
             <div class="palettes" id="palettes" role="group" aria-label="Palettes"></div>
             <div class="solids hidden" id="solids" role="group" aria-label="Ready-made colors"></div>
             <div class="gbar-wrap" id="gradBarWrap"><div class="gbar" id="gradBar" title="Click to add a color stop"></div></div>
+            <div class="color-tools" id="colorTools">
+                <button type="button" class="btn" id="colorShuffle" title="A random color or palette">Shuffle</button>
+                <button type="button" class="btn" id="colorReverse" title="Flip the order of the colors">Reverse</button>
+            </div>
             <div class="stop-edit" id="stopEdit">
                 <div class="color-wrap"><button type="button" class="swatch" id="stopSwatch" aria-label="Pick the color of the selected stop" aria-haspopup="dialog" popovertarget="colorPop"></button><input type="text" id="stopText" autocomplete="off" spellcheck="false" aria-label="Color of the selected stop (any CSS color)"></div>
-                <button type="button" class="btn" id="colorShuffle" title="A random color or palette">Shuffle</button>
                 <button type="button" class="btn" id="stopRemove" title="Remove the selected color stop">Remove</button>
-            </div>
-            <div class="color-tools" id="colorTools">
-                <button type="button" class="btn" id="colorReverse" title="Flip the order of the colors">Reverse</button>
             </div>
             <div class="field hidden" id="gradTypeField"><label for="selGradType">Gradient type</label><select id="selGradType"><option value="linear" selected>Linear</option><option value="reflected">Reflected</option><option value="radial">Radial (centered)</option><option value="angular">Angular</option></select></div>
             <div class="field hidden" id="angleField"><label for="txtColorAngle">Angle</label><input type="text" id="txtColorAngle" value="45" autocomplete="off" spellcheck="false"></div>
@@ -103,26 +98,28 @@
 
         <section class="card">
             <h2>Style</h2>
-            <div class="grid2"><div class="field"><label for="txtDotSize">Line / dot width</label><input type="text" id="txtDotSize" value="2" autocomplete="off" spellcheck="false"></div></div>
+            <div class="grid2"><div class="field"><label for="txtDotSize">Width</label><input type="text" id="txtDotSize" value="2" autocomplete="off" spellcheck="false"></div></div>
             <label class="switch" for="chkDots" title="Separate dots instead of a connected line"><span>Use dots</span><input type="checkbox" id="chkDots" checked></label>
+            <label class="switch" for="chkFit"><span>Fit to canvas<small class="hint">Scale the radii down to fit</small></span><input type="checkbox" id="chkFit" checked></label>
             <label class="switch" for="chkCaption" title="Write the parameters under the picture; they are saved with the image"><span>Caption</span><input type="checkbox" id="chkCaption" checked></label>
         </section>
 
         <section class="card">
-            <h2>Animation</h2>
+            <h2>Drawing</h2>
             <label class="switch" for="chkAnimate"><span>Animate</span><input type="checkbox" id="chkAnimate" checked></label>
-            <div class="grid2"><div class="field"><label for="txtPointsPerFrame">Points per frame</label><input type="text" id="txtPointsPerFrame" value="20" autocomplete="off" spellcheck="false" ></div></div>
+            <div class="grid2"><div class="field"><div class="label-row"><label for="txtPointsPerFrame">Draw speed</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="speedHelp" title="What Draw speed does">?</button></div><input type="text" id="txtPointsPerFrame" value="20" autocomplete="off" spellcheck="false" ></div></div>
+            <p class="lede hidden" id="speedHelp">How many points are drawn in each animation frame (about 60 frames per second, depending on your screen refresh rate): higher is faster. It only changes how quickly the picture appears while <b>Animate</b> is on; the finished picture is the same.</p>
+            <label class="switch" for="chkPreview"><span>Live preview<small class="hint">Show changes before drawing</small></span><input type="checkbox" id="chkPreview" checked></label>
         </section>
 
         <section class="card">
             <div class="card-head"><h2>Curve</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="curveHelp" title="What Step and Turns do">?</button></div>
             <p class="lede hidden" id="curveHelp"><b>Step</b> is the angle between two points, in radians: smaller is smoother (<b>Smooth</b> picks a value). <b>Turns</b> is how many full rotations of ring 1 are drawn (<b>Auto</b> picks the number where the curve closes).</p>
             <div class="grid2">
-                <div class="field"><div class="label-row"><label for="txtStep">Step</label><button type="button" data-action="smoothStep" class="link" title="Set Step small enough for a smooth curve (from the speeds)">Smooth</button></div><input type="text" id="txtStep" value="0.005" autocomplete="off" spellcheck="false"></div>
-                <div class="field"><div class="label-row"><label for="txtTurns">Turns</label><button type="button" data-action="autoTurns" class="link" title="Set Turns to the number after which the curve closes (from the speeds)">Auto</button></div>
+                <div class="field"><div class="label-row"><label for="txtStep">Step</label><button type="button" data-action="smoothStep" class="mini" title="Set Step small enough for a smooth curve (from the speeds)">Smooth</button></div><input type="text" id="txtStep" value="0.005" autocomplete="off" spellcheck="false"></div>
+                <div class="field"><div class="label-row"><label for="txtTurns">Turns</label><button type="button" data-action="autoTurns" class="mini" title="Set Turns to the number after which the curve closes (from the speeds)">Auto</button></div>
                     <input type="text" id="txtTurns" value="2" autocomplete="off" spellcheck="false"></div>
             </div>
-            <label class="switch" for="chkPreview"><span>Live preview<small class="hint">Show changes before drawing</small></span><input type="checkbox" id="chkPreview" checked></label>
         </section>
         </div>
 
@@ -135,14 +132,13 @@
             <button data-action="importGallery" class="btn" title="Add curves from a gallery file">Import</button>
             <button data-action="exportGallery" class="btn" title="Save your curves to a file">Export</button>
             <input type="file" id="galleryImportFile" accept=".json,application/json" hidden>
-            <button data-action="saveToGallery" class="btn primary" title="Save the current parameters, with a thumbnail">Save current to gallery</button>
             <button type="button" class="btn icon" data-action="closeGallery" aria-label="Close">&times;</button>
         </header>
         <div class="sheet-body">
             <h3>Presets</h3>
             <div class="ggrid" id="presetGrid"></div>
             <h3>My gallery</h3>
-            <p class="hint hidden" id="myEmpty">Nothing saved yet. Set up a curve and press &ldquo;Save current to gallery&rdquo;. Saved curves stay in this browser.</p>
+            <p class="hint hidden" id="myEmpty">Nothing saved yet. Set up a curve and press the star on the canvas. Saved curves stay in this browser.</p>
             <div class="ggrid" id="myGrid"></div>
         </div>
     </dialog>

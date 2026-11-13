@@ -11,9 +11,9 @@ No build step and no server: open `index.html` in a recent Chromium-based browse
 
 - **Draw New** clears the canvas and draws; **Draw Over** draws on top of what is there and adds
   another caption line (the canvas grows to fit it). Press Enter to draw.
-- **Randomize** (the first row of the parameter panel, or press R) draws a random closed curve with random colors (most of them dense, like the newer gallery presets: thin connected lines, many turns); **Undo** (↶) goes back to the previous picture: every Draw New (and Randomize) is remembered. **History** lists them all (up to 1000, for the current session) as thumbnails: click one to draw it again, or press ☆ to save it to your gallery.
+- **Randomize** (in the top bar beside Draw Over, or press R) draws a random closed curve with random colors (most of them dense, like the newer gallery presets: thin connected lines, many turns); every Draw New (and Randomize) is remembered. **History** (top bar) lists them all (up to 1000, for the current session) as thumbnails: click one to draw it again, or press ☆ to save it to your gallery.
 - Every drawing gets a caption with its parameters, so saved images and videos can be reproduced. The **Caption** switch in the Style card turns it off.
-- On narrow screens the drawing buttons move to a bar at the bottom; Pause and Stop appear there only while an animation runs.
+- On narrow screens the drawing buttons move to a bar at the bottom; Pause and Stop are there too (disabled until an animation runs).
 - **Zoom** (the + / − buttons on the canvas, the mouse wheel, or the + − 0 keys) redraws the curve larger, so it stays sharp; drag to pan, pinch with two fingers on a touch screen, and the round button (e.g. 4.9×) or 0 returns to the whole picture. Zooming stops a running animation and shows the zoom in the caption; Save image saves what you see. A new curve (Randomize, History, Gallery) starts unzoomed. The zoom is not part of the saved parameters.
 - The **?** buttons in the Rings and Curve cards show short explanations.
 - **Animate** draws it progressively; **Pause** / **Resume** / **Stop** control it, and the bar under
@@ -28,12 +28,11 @@ While you change a value (typing, sliders, colours, shapes, switches) the curve 
 layer over the canvas, without drawing it: your real drawing and any recording are untouched. The
 preview is static, has no caption and uses at most 60,000 points (longer curves are sampled more
 coarsely and marked "approximate"). **Draw New / Draw Over**, **Esc** or the badge hide it; it is not
-shown while an animation runs. The **Live preview** switch in the Curve card turns it off.
+shown while an animation runs. The **Live preview** switch in the Drawing card turns it off.
 
 ## Gallery
 
-**Gallery** opens a sheet with built-in presets and the curves you saved with **Save current to
-gallery** (up to 60, kept in this browser's local storage). Click a thumbnail to load and draw it;
+**Gallery** opens a sheet with built-in presets and the curves you saved with the star on the canvas (up to 60, kept in this browser's local storage). Click a thumbnail to load and draw it;
 hover a saved curve to rename it (✎) or delete it (×). **Export** saves your curves to a
 `spirograph-gallery.json` file and **Import** adds the curves of such a file (thumbnails are made again). Thumbnails are drawn offscreen at 192 px and stored as
 small JPEGs: a saved curve keeps its thumbnail with its parameters, and the preset thumbnails are made
@@ -53,11 +52,11 @@ the first time the gallery is opened and cached afterwards.
 | Color: Mode | **Gradient** (laid over the canvas at the chosen angle), **Along curve** (the color follows the curve from its first point to its last) or **Solid**. |
 | Color stops | Click the gradient bar to add a stop (up to 8), drag a stop to move it, drag it away from the bar or press Delete to remove it. The selected stop's color can be any CSS color, typed or picked (square + hue slider). |
 | Palettes, Reverse, Shuffle | Twelve ready-made palettes as small chips, a button to flip the color order and one for a random palette; all stay editable. |
-| Line/Dot Width | Line thickness or dot diameter. |
+| Width | Line thickness or dot diameter. |
 | Use Dots | Draw separate dots instead of a connected line. |
 | Caption | Write the parameters under the picture (saved with the image). |
 | Animate | Animate the drawing. |
-| Speed (points/frame) | Points drawn per animation frame when animating. |
+| Draw speed (points/frame) | Points drawn per animation frame when animating. |
 
 ## Cool Params
 
@@ -80,7 +79,7 @@ Paste with the **Paste** button:
 - `js/video.js` – video recording session
 - `js/canvas.js` – canvas size, caption strip, saving the image
 - `js/render.js` – `draw()`, chunked drawing, Pause / Stop
-- `js/random.js` – Randomize, and the history of drawn pictures that Undo walks through
+- `js/random.js` – Randomize, and the history of drawn pictures
 - `js/zoom.js` – zoom and pan of the picture (a redraw at a larger scale)
 - `js/history.js` – the History sheet (thumbnails made as they scroll into view)
 - `js/ai.js` – the AI sheet (the prompt for a chatbot, and drawing its answer)

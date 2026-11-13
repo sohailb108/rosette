@@ -3,15 +3,14 @@
 // Randomize: a random closed curve with random colors, drawn at once.
 // History: the settings of every Draw New (Randomize included) are kept, up to HISTORY_MAX,
 // as { params, thumb } (the thumbnail is made when the History list needs it). historyPos is
-// the picture on the canvas; Undo and the History list move it, and nothing is deleted by that.
+// the picture on the canvas; the History list moves it, and nothing is deleted by that.
 // A Draw New after going back adds a new entry at the end.
 
 const DENSE_SHARE = 0.75; // how many random curves are the dense kind
 const HISTORY_MAX = 1000; // a few hundred bytes each, so memory is no concern
 const randomHistory = [];
 let historyPos = -1;
-let undoing = false; // set while Undo redraws, so that the redraw is not recorded again
-const undoBtn = document.getElementById("undoBtn");
+let undoing = false; // set while a History pick redraws, so that the redraw is not recorded again
 const historyBtn = document.getElementById("historyBtn");
 
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -52,8 +51,7 @@ function randomDenseRings() {
     return { rings, turns };
 }
 
-function updateUndoButton() {
-    undoBtn.disabled = historyPos < 1;
+function updateHistoryButton() {
     historyBtn.disabled = !randomHistory.length;
 }
 
@@ -72,7 +70,7 @@ function recordDrawn(p = getParams()) {
     if (randomHistory.length > HISTORY_MAX)
         randomHistory.shift();
     historyPos = randomHistory.length - 1;
-    updateUndoButton();
+    updateHistoryButton();
 }
 
 function randomize() {
@@ -102,14 +100,9 @@ function goToHistory(i) {
     if (!randomHistory[i])
         return;
     historyPos = i;
-    updateUndoButton();
+    updateHistoryButton();
     resetView();
     applyParams(randomHistory[i].params);
     undoing = true;
     try { draw(true); } finally { undoing = false; }
-}
-
-function undoRandomize() {
-    if (historyPos > 0)
-        goToHistory(historyPos - 1);
 }

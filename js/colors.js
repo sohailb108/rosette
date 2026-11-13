@@ -15,7 +15,7 @@
     const edit = document.getElementById("stopEdit");
     const swatch = document.getElementById("stopSwatch");
     const palettesEl = document.getElementById("palettes");
-        const tools = document.getElementById("colorTools");
+    const reverseBtn = document.getElementById("colorReverse");
     const solidsEl = document.getElementById("solids");
     const text = document.getElementById("stopText");
     const removeBtn = document.getElementById("stopRemove");
@@ -96,7 +96,7 @@
         solidsEl.classList.toggle("hidden", !solid);
         for (const b of solidsEl.children)
             b.setAttribute("aria-pressed", b.dataset.color === stops[solidIndex()][1].toLowerCase());
-        tools.classList.toggle("hidden", solid);
+        reverseBtn.classList.toggle("hidden", solid); // Shuffle also works on a single color
         removeBtn.classList.toggle("hidden", solid);
         removeBtn.disabled = stops.length <= MIN_STOPS;
 
