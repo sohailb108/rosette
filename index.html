@@ -19,8 +19,6 @@
         <div class="actions idle" id="actions">
             <button data-action="drawNew" class="btn primary" title="Clear the canvas and draw (Enter)">Draw New</button>
             <button data-action="drawOver" class="btn" title="Draw on top of the current picture">Draw Over</button>
-            <button data-action="randomize" class="btn" id="randomBtn" title="A random curve with random colors, drawn right away (R)">Randomize</button>
-            <button data-action="undoRandomize" class="btn icon" id="undoBtn" title="Back to the settings from before the last Randomize" aria-label="Undo Randomize" disabled>&#8630;</button>
             <span class="sep anim-btn"></span>
             <button data-action="togglePause" class="btn anim-btn" id="pauseBtn" disabled>Pause</button>
             <button data-action="stopAnimation" class="btn danger anim-btn" id="stopBtn" disabled>Stop</button>
@@ -53,6 +51,11 @@
     </main>
 
     <aside class="panel" aria-label="Parameters">
+
+        <div class="panel-tools">
+            <button data-action="randomize" class="btn" id="randomBtn" title="A random curve with random colors, drawn right away (R)">Randomize</button>
+            <button data-action="undoRandomize" class="btn" id="undoBtn" title="Back to the settings from before the last Randomize" disabled>&#8630; Undo</button>
+        </div>
 
         <div class="col">
         <section class="card">

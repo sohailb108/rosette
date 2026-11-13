@@ -133,6 +133,7 @@ body {
     flex-direction: column;
     gap: 14px;
 }
+.panel-tools { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
 .card h2 { margin: 0 0 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 650; }
@@ -222,6 +223,7 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
 @media (min-width: 1100px) and (min-aspect-ratio: 4/3) {
     :root { --panel-w: 720px; }
     .panel { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 14px; }
+    .panel-tools { grid-column: 1 / -1; }
 }
 
 /* ---------- narrow screens: stack, page scrolls ---------- */
@@ -237,7 +239,6 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
         background: var(--surface); border-top: 1px solid var(--border);
     }
     .actions .btn { flex: 1 1 auto; padding: 10px 6px; font-size: 13px; }
-    .actions .btn.icon { flex: 0 0 auto; padding: 6px 14px; }
     .actions.idle .anim-btn { display: none; }
     .stage { overflow: visible; padding: 14px; }
     #canvasWrap { --w: min(100%, calc(100vw - 28px)); }
