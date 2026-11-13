@@ -57,11 +57,17 @@ function updateUndoButton() {
     historyBtn.disabled = !randomHistory.length;
 }
 
-// Remember the settings of a picture drawn with Draw New (unless they equal the current entry).
+// The picture a set of params draws: the animation speed does not change it.
+const pictureKey = p => JSON.stringify({ ...p, pointsPerFrame: 0 });
+
+// Remember the settings of a picture drawn with Draw New (unless they draw the same picture as
+// the current entry; a changed animation speed only updates that entry).
 function recordDrawn(p = getParams()) {
     const cur = randomHistory[historyPos];
-    if (cur && JSON.stringify(cur.params) === JSON.stringify(p))
+    if (cur && pictureKey(cur.params) === pictureKey(p)) {
+        cur.params = p;
         return;
+    }
     randomHistory.push({ params: p });
     if (randomHistory.length > HISTORY_MAX)
         randomHistory.shift();
