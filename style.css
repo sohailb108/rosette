@@ -241,11 +241,19 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
 .toast-danger { border-left-color: var(--danger); }
 .hidden { display: none !important; }
 
-/* ---------- landscape screens: the panel gets two columns ---------- */
+/* ---------- landscape screens: the two settings columns go on either side of the canvas ---------- */
 @media (min-width: 1100px) and (min-aspect-ratio: 4/3) {
-    :root { --panel-w: 720px; }
-    .panel { display: grid; grid-template-columns: 1fr 1fr; align-items: start; align-content: start; gap: 14px; }
-    .panel-tools { grid-column: 1 / -1; }
+    .app {
+        grid-template-columns: var(--side-w) minmax(0, 1fr) var(--side-w);
+        grid-template-rows: var(--topbar-h) auto minmax(0, 1fr);
+        grid-template-areas: "top top top" "tools stage right" "left stage right";
+    }
+    :root { --side-w: 368px; }
+    .panel { display: contents; } /* its children (the tools row and the two columns) are placed by the .app grid */
+    .panel-tools { grid-area: tools; padding: 16px 16px 0; background: var(--surface); border-right: 1px solid var(--border); }
+    .col { overflow-y: auto; scrollbar-width: thin; padding: 16px; background: var(--surface); }
+    .col:has(#ringList) { grid-area: left; border-right: 1px solid var(--border); }
+    .col:not(:has(#ringList)) { grid-area: right; grid-row: 2 / 4; border-left: 1px solid var(--border); }
 }
 
 /* ---------- narrow screens: stack, page scrolls ---------- */
@@ -429,7 +437,17 @@ dialog.sheet::backdrop { background: rgba(5, 5, 10, .7); backdrop-filter: blur(3
 
 /* ---------- ring list ---------- */
 .ring-head .ring-remove { margin-left: auto; }
-.ring-add { width: 100%; margin: 2px 0 10px; }
+.ring-actions { display: flex; gap: 8px; margin: 2px 0 4px; }
+.ring-add { flex: 1; }
+.ring-toggle { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding: 0; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
+.ring-toggle .chev { width: 7px; height: 7px; margin: 0 3px 2px 1px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; flex: none; }
+.ring.collapsed .chev { transform: rotate(-45deg); margin-bottom: 0; }
+.ring-sum { margin-left: 4px; font-size: 12px; font-weight: 450; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ring:not(.collapsed) .ring-sum { display: none; }
+.ring.collapsed { padding-bottom: 10px; }
+.ring.collapsed .ring-head { margin-bottom: 0; }
+.ring.collapsed .grid2 { display: none; }
+#ringList { margin-top: 10px; }
 
 /* ---------- touch screens: bigger targets (about 44px, the usual minimum for a fingertip) ---------- */
 @media (pointer: coarse) {

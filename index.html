@@ -68,10 +68,13 @@
         <div class="col">
         <section class="card">
             <div class="card-head"><h2>Rings</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="ringsHelp" title="How rings work">?</button></div>
-            <p class="lede hidden" id="ringsHelp">Add up to 12 rings. They are chained: each one's centre sits at the end of the previous one's radius, and the tip of the last one draws the curve. Speeds are relative to ring 1.</p>
-            <div id="ringList"></div>
-            <button type="button" class="btn ring-add" id="ringAdd">Add ring</button>
+            <p class="lede hidden" id="ringsHelp">Add up to 50 rings. They are chained: each one's centre sits at the end of the previous one's radius, and the tip of the last one draws the curve. Speeds are relative to ring 1.</p>
+            <div class="ring-actions">
+                <button type="button" class="btn ring-add" id="ringAdd">Add ring</button>
+                <button type="button" class="btn" id="ringToggleAll">Collapse all</button>
+            </div>
             <label class="switch" for="chkFit"><span>Fit to canvas<small class="hint">Scale the radii down to fit</small></span><input type="checkbox" id="chkFit" checked></label>
+            <div id="ringList"></div>
         </section>
         </div>
 

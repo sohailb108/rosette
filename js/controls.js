@@ -64,6 +64,8 @@ function addShapeButtons(id, list = syncers) {
 // ----- the ring rows -----
 const ringList = document.getElementById("ringList");
 const ringAddBtn = document.getElementById("ringAdd");
+const ringToggleAllBtn = document.getElementById("ringToggleAll");
+const ringCollapsed = []; // per ring: shown as one row only (a ring that has no entry is open)
 
 function ringColor(k) {
     return ["#ff3df0", "#ffe14d", "#ff4d4d"][k] || `hsl(${(k * 67 + 20) % 360} 90% 62%)`;
@@ -93,9 +95,9 @@ function setRings(rings) {
         row.className = "ring";
         row.style.setProperty("--ring", ringColor(k));
         const speed = k === 0 ? "" : `<div class="field" id="speedField${n}"><label for="txtSpeed${n}">Speed</label><input type="text" id="txtSpeed${n}" autocomplete="off" spellcheck="false"></div>`;
-        row.innerHTML = `<div class="ring-head"><span class="dot"></span>Ring ${n}` +
+        row.innerHTML = `<div class="ring-head"><button type="button" class="ring-toggle" aria-controls="ringBody${n}"><span class="chev" aria-hidden="true"></span><span class="dot"></span>Ring ${n}<span class="ring-sum"></span></button>` +
             (k === 0 ? "" : `<button type="button" class="link ring-remove" data-ring="${k}" title="Remove ring ${n}">Remove</button>`) + `</div>` +
-            `<div class="grid2"><div class="field"><label for="txtRadius${n}">Radius</label><input type="text" id="txtRadius${n}" autocomplete="off" spellcheck="false"></div>` +
+            `<div class="grid2" id="ringBody${n}"><div class="field"><label for="txtRadius${n}">Radius</label><input type="text" id="txtRadius${n}" autocomplete="off" spellcheck="false"></div>` +
             `<div class="field"><label for="selShape${n}">Shape</label><select id="selShape${n}">` +
             SHAPES.map(s => `<option value="${s}">${s[0].toUpperCase() + s.slice(1)}</option>`).join("") + `</select></div>${speed}` +
             `<div class="field" id="ratioField${n}"><label for="txtRatio${n}">Ratio (height / width)</label><input type="text" id="txtRatio${n}" autocomplete="off" spellcheck="false"></div></div>`;
@@ -119,6 +121,14 @@ function setRings(rings) {
             row.querySelector("#speedField" + n).after(speedSlider);
         }
         addShapeButtons("selShape" + n, ringSyncers);
+        // the one-row summary of a collapsed ring follows its fields
+        const updateSummary = () => {
+            const get = id => row.querySelector("#" + id).value;
+            row.querySelector(".ring-sum").textContent = [get("txtRadius" + n), get("selShape" + n), k ? "\u00d7" + get("txtSpeed" + n) : ""].filter(Boolean).join(" \u00b7 ");
+        };
+        row.addEventListener("input", updateSummary);
+        row.addEventListener("change", updateSummary);
+        ringSyncers.push(updateSummary);
         // the ratio only matters for ellipses and rectangles
         ringSyncers.push(() => {
             const hide = !["ellipse", "rectangle"].includes(row.querySelector("#selShape" + n).value);
@@ -126,10 +136,34 @@ function setRings(rings) {
             ratioSlider.classList.toggle("hidden", hide);
         });
     });
+    ringCollapsed.length = Math.min(ringCollapsed.length, rings.length);
     ringAddBtn.disabled = rings.length >= MAX_RINGS;
     ringAddBtn.title = ringAddBtn.disabled ? `At most ${MAX_RINGS} rings` : "Add a ring with random values";
     sync();
+    showCollapsed();
 }
+
+// Shows each ring open or as one row (ringCollapsed), and labels the Collapse all / Expand all button.
+function showCollapsed() {
+    [...ringList.children].forEach((row, k) => {
+        const closed = !!ringCollapsed[k];
+        row.classList.toggle("collapsed", closed);
+        const b = row.querySelector(".ring-toggle");
+        b.setAttribute("aria-expanded", !closed);
+        b.title = closed ? "Show the ring's settings" : "Hide the ring's settings";
+    });
+    const all = [...ringList.children].every((row, k) => ringCollapsed[k]);
+    ringToggleAllBtn.textContent = all ? "Expand all" : "Collapse all";
+    ringToggleAllBtn.title = all ? "Open every ring" : "Show every ring as one row";
+}
+
+ringToggleAllBtn.addEventListener("click", () => {
+    const count = ringList.children.length;
+    const close = !Array.from({ length: count }, (_, k) => ringCollapsed[k]).every(Boolean);
+    for (let k = 0; k < count; k++)
+        ringCollapsed[k] = close;
+    showCollapsed();
+});
 
 // Adding or removing a ring changes the curve like any edit: tell the live preview.
 ringAddBtn.addEventListener("click", () => {
@@ -139,10 +173,18 @@ ringAddBtn.addEventListener("click", () => {
     notifyInput(ringList);
 });
 ringList.addEventListener("click", e => {
+    const t = e.target.closest(".ring-toggle");
+    if (t) {
+        const k = [...ringList.children].indexOf(t.closest(".ring"));
+        ringCollapsed[k] = !ringCollapsed[k];
+        showCollapsed();
+        return;
+    }
     const b = e.target.closest(".ring-remove");
     if (!b) return;
     const rings = readRings(false);
     rings.splice(+b.dataset.ring, 1);
+    ringCollapsed.splice(+b.dataset.ring, 1);
     setRings(rings);
     notifyInput(ringList);
 });
