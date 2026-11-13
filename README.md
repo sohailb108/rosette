@@ -1,8 +1,9 @@
 # Spirograph
 
-A browser-based Spirograph. Three circles are chained together, each one's centre at the end of the
-previous one's radius, and the tip of the last one traces a curve. Draw it instantly or animate it,
-save the result as a PNG image or a WebM video, and share the parameters with others.
+A browser-based Spirograph in 2D and 3D. Up to 50 rings are chained together, each one's centre at the
+end of the previous one's radius, and the tip of the last one traces a curve. Each ring can be tilted
+in space, and the curve is seen in perspective from a view you can turn by dragging. Draw it instantly
+or animate it, save the result as a PNG image or a WebM video, and share the parameters with others.
 
 No build step and no server: open `index.html` in a recent Chromium-based browser or Firefox.
 (Saving video needs `MediaRecorder` and `canvas.captureStream`.)
@@ -11,13 +12,13 @@ No build step and no server: open `index.html` in a recent Chromium-based browse
 
 - **Draw New** clears the canvas and draws; **Draw Over** draws on top of what is there and adds
   another caption line (the canvas grows to fit it). Press Enter to draw.
-- **Randomize** (in the top bar beside Draw Over, or press R) draws a random closed curve with random colors (most of them dense, like the newer gallery presets: thin connected lines, many turns); every Draw New (and Randomize) is remembered. **History** (top bar) lists them all (up to 1000, for the current session) as thumbnails: click one to draw it again, or press ☆ to save it to your gallery.
+- **Randomize** (in the top bar beside Draw Over, or press R) draws a random closed curve with random colors (most of them dense, like the newer gallery presets: thin connected lines, many turns); **Reset** (next to it) starts over: it stops a running animation and draws two simple rings with the default colors, unzoomed and in the front view (the Width, Dots, Animate, Caption and Fit settings are kept). Every Draw New (and Randomize, and Reset) is remembered. **History** (top bar) lists them all (up to 1000, for the current session) as thumbnails: click one to draw it again, or press ☆ to save it to your gallery.
 - Every drawing gets a caption with its parameters, so saved images and videos can be reproduced. The **Caption** switch in the Style card turns it off.
 - On narrow screens the drawing buttons move to a bar at the bottom; Pause and Stop are there too (disabled until an animation runs).
 - **Zoom** (the + / − buttons on the canvas, the mouse wheel, or the + − 0 keys) redraws the curve larger, so it stays sharp; Shift- or right-drag to pan, pinch with two fingers on a touch screen, and the round button (e.g. 4.9×) or 0 returns to the whole picture. Zooming stops a running animation and shows the zoom in the caption; Save image saves what you see. A new curve (Randomize, History, Gallery) starts unzoomed. The zoom is not part of the saved parameters.
 - **Turning the 3D view:** drag on the canvas to orbit (the curve shows as a fast preview while you drag; when you let go it is drawn properly, static, replacing the current History entry). On a touch screen move two fingers together to orbit, and pinch to zoom. Shift-drag or right-drag pans with a mouse (also when not zoomed; the 1× button then brings the picture back to the centre); when zoomed, one finger pans on touch. Click the axis guide to go back to the front view.
-- The **axis guide** in the canvas's top-left corner shows where X (red), Y (green) and Z (blue) point in the current 3D view, with the View X / View Y angles under it. Click it to reset View X and View Y to 0 (the curve is redrawn). It is only an overlay: it is not in saved images or videos.
-- The **?** buttons in the Rings and Curve cards show short explanations.
+- The **axis guide** in the canvas's top-left corner shows, as a CAD viewport does, where X (red, right), Y (green, up) and Z (blue, toward you) point in the current 3D view, with the View X / View Y angles under it. Click it to reset View X and View Y to 0 (the curve is redrawn). It is an overlay, not part of the drawing: it is not in videos, and it is in a saved image only when the **Axis guide in saved image** switch (3D view card, off by default) is on; the image then shows it in the top-left corner with the view the picture was drawn with.
+- The **?** buttons in the Rings, 3D view and Curve cards show short explanations.
 - **Animate** draws it progressively; **Pause** / **Resume** / **Stop** control it, and the bar under
   them shows progress. **Save Video** records the animated draws since the last Draw New.
 - **AI** opens a sheet with a ready-made prompt (with an optional theme such as "a deep-sea jellyfish"). Copy it into any chatbot, paste the JSON it answers with into the box, and **Draw this curve** draws it like a Draw New. Nothing is sent from the app: you copy and paste by hand.
@@ -44,16 +45,16 @@ the first time the gallery is opened and cached afterwards.
 
 | Field | Meaning |
 |---|---|
-| 3D: Tilt X / Tilt Y (per ring), View X / View Y | Degrees. A ring turns in a plane; its tilt turns that plane in space, and the view turns the whole curve before it is drawn from the front. All 0 = the flat curve. |
-| Perspective, Depth cue | Perspective (0 to 0.9) makes near parts bigger and far parts smaller; Depth cue also fades and thins the far parts (one stroke per segment, so slower on long curves). |
-| Radius1-3 | Radius of each circle (0 or more). |
-| Fit to canvas | Scale the radii down so the curve fits; otherwise it is clipped and a warning is shown. |
-| Shape1-3 | Path of each ring: circle, square or ellipse. |
-| Ellipse ratio | Height / width of ellipse rings. |
-| Speed2, Speed3 | Rotation speed of circles 2 and 3 relative to circle 1. |
-| Step | Angle increment in radians per point. A warning appears when Step × fastest speed is over 0.5 (the picture becomes a sampling pattern). |
-| Turns | Full rotations of circle 1. **Auto** sets it to the number after which the curve closes. |
-| Color: Mode | **Gradient** (laid over the canvas at the chosen angle), **Along curve** (the color follows the curve from its first point to its last) or **Solid**. |
+| Rings (Add ring, up to 50) | Each ring has a **Radius** (0 or more), a **Shape** (circle, square, rectangle or ellipse), a **Ratio** (height / width, for ellipses and rectangles) and, from ring 2 on, a **Speed** relative to ring 1 (negative turns the other way). Remove deletes a ring; ring 1 always stays. |
+| Tilt X / Tilt Y (per ring) | Degrees (-180 to 180). A ring turns in a flat plane; its tilt turns that plane in space (X first, then Y). 0 and 0 keep it flat on the screen. |
+| View X / View Y | Degrees. Turn the whole curve in space before it is seen from the front. Dragging on the canvas changes them; clicking the axis guide sets both to 0. |
+| Perspective | 0 to 0.9. Makes near parts bigger and far parts smaller (0 = none, an orthographic view). |
+| Depth cue | Fades and thins the far parts of the curve. It draws one stroke per segment, so it is slower on long curves. |
+| Axis guide in saved image | Draws the axis guide in the top-left corner of the PNG that Save image makes (not in videos). A preference of this browser, off by default. |
+| Fit to canvas | Scale the rings down so the curve fits; otherwise it is clipped and a warning is shown. |
+| Step | Angle increment in radians per point. A warning appears when Step × fastest speed is over 0.5 (the picture becomes a sampling pattern). **Smooth** picks a value. |
+| Turns | Full rotations of ring 1. **Auto** sets it to the number after which the curve closes. |
+| Color: Mode | **Gradient** (laid over the curve at the chosen angle, in four types), **Along curve** (the color follows the curve from its first point to its last) or **Solid**. |
 | Color stops | Click the gradient bar to add a stop (up to 8), drag a stop to move it, drag it away from the bar or press Delete to remove it. The selected stop's color can be any CSS color, typed or picked (square + hue slider). |
 | Palettes, Reverse, Shuffle | Twelve ready-made palettes as small chips, a button to flip the color order and one for a random palette; all stay editable. |
 | Width | Line thickness or dot diameter. |
@@ -61,10 +62,13 @@ the first time the gallery is opened and cached afterwards.
 | Caption | Write the parameters under the picture (saved with the image). |
 | Animate | Animate the drawing. |
 | Draw speed (points/frame) | Points drawn per animation frame when animating. |
+| Live preview | Show changes on a layer over the canvas before drawing. |
+
+The 3D settings are part of the saved, copied and shared parameters (`tiltX` and `tiltY` in each ring, plus `viewX`, `viewY`, `perspective` and `depthCue`). Parameters from before the 3D view have none of them and draw flat, as before.
 
 ## Cool Params
 
-Paste with the **Paste** button:
+Paste with the **Paste** button (this is the older three-ring format, which is still understood; newer parameters have a `rings` list):
 
 ```
 {"version":1,"r1":230,"r2":115,"r3":25,"shape1":"circle","shape2":"circle","shape3":"circle","ratio":0.5,"fit":true,"s1":7.01,"s2":3.03,"step":0.005,"turns":200,"stops":[[0,"#ff3df0"],[0.5,"#ffe14d"],[1,"#ff4d4d"]],"colorMode":"curve","colorAngle":45,"dotSize":2,"putDots":true,"doAnimate":true,"pointsPerFrame":20}
@@ -73,7 +77,7 @@ Paste with the **Paste** button:
 ## Files
 
 - `index.html`, `style.css` – page and styling (hand-written CSS, no framework)
-- `js/curve.js` – the maths of the curve (points of the rings)
+- `js/curve.js` – the maths of the curve (points of the rings, their 3D tilt, view and perspective)
 - `js/params.js` – form fields, validation, copy / paste / share link, Auto turns
 - `js/ui.js` – buttons, messages, progress bar, keyboard handling
 - `js/preview.js` – the live preview layer
@@ -83,8 +87,10 @@ Paste with the **Paste** button:
 - `js/video.js` – video recording session
 - `js/canvas.js` – canvas size, caption strip, saving the image
 - `js/render.js` – `draw()`, chunked drawing, Pause / Stop
-- `js/random.js` – Randomize, and the history of drawn pictures
+- `js/random.js` – Randomize, Reset, and the history of drawn pictures
 - `js/zoom.js` – zoom and pan of the picture (a redraw at a larger scale)
+- `js/orbit.js` – turning the 3D view by dragging (mouse or two fingers) and resetting it
+- `js/gizmo.js` – the axis guide on the canvas (and its drawing in the saved image)
 - `js/history.js` – the History sheet (thumbnails made as they scroll into view)
 - `js/ai.js` – the AI sheet (the prompt for a chatbot, and drawing its answer)
 - `main.js` – start-up

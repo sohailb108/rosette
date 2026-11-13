@@ -82,10 +82,26 @@ function cleanup() {
     });
 }
 
+// The canvas as a PNG blob, with the axis guide in its top-left corner when the switch is on
+// (gizmo.js; it shows the view the picture was drawn with). The canvas itself is not touched.
+function toBlobWithGuide(done) {
+    if (!gizmoImageSwitch.checked || !lastCurve)
+        return canvas.toBlob(done, "image/png");
+    const copy = document.createElement("canvas");
+    copy.width = canvas.width;
+    copy.height = canvas.height;
+    const g = copy.getContext("2d");
+    g.drawImage(canvas, 0, 0);
+    const k = canvas.width / cw; // device pixels per canvas pixel
+    g.scale(k, k);
+    paintGizmo(g, 8, 8, +lastCurve.viewX || 0, +lastCurve.viewY || 0);
+    copy.toBlob(done, "image/png");
+}
+
 function saveImage() {
     if (imageBtn.disabled)
         return;
-    canvas.toBlob(blob => {
+    toBlobWithGuide(blob => {
         if (!blob) {
             showMessage("Could not create the image.", "danger");
             return;

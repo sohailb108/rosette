@@ -14,12 +14,13 @@
     <header class="topbar">
         <div class="brand">
             <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2" opacity=".7"/><circle cx="16" cy="16" r="2.5" fill="currentColor"/></svg>
-            <h1>Spirograph</h1><span class="version" id="appVersion">v3.2.0</span>
+            <h1>Spirograph</h1><span class="version" id="appVersion">v4.0.1</span>
         </div>
         <div class="actions" id="actions">
             <button data-action="drawNew" class="btn primary" title="Clear the canvas and draw (Enter)">Draw New</button>
             <button data-action="drawOver" class="btn" title="Draw on top of the current picture">Draw Over</button>
             <button data-action="randomize" class="btn" id="randomBtn" title="A random curve with random colors, drawn right away (R)">Randomize</button>
+            <button data-action="resetAll" class="btn" id="resetBtn" title="Start over: two simple rings, default colors, front view">Reset</button>
             <span class="sep"></span>
             <button data-action="togglePause" class="btn" id="pauseBtn" disabled>Pause</button>
             <button data-action="stopAnimation" class="btn danger" id="stopBtn" disabled>Stop</button>
@@ -80,7 +81,7 @@
             <h2>Color</h2>
             <input type="hidden" id="txtStops" value='[[0,"#ff3df0"],[0.5,"#ffe14d"],[1,"#ff4d4d"]]'>
             <div class="field"><label for="selColorMode">Mode</label>
-                <select id="selColorMode"><option value="gradient">Gradient</option><option value="curve" selected>Along curve</option><option value="solid">Solid</option></select>
+                <select id="selColorMode"><option value="gradient" selected>Gradient</option><option value="curve">Along curve</option><option value="solid">Solid</option></select>
                 <small class="hint" id="colorModeHint"></small></div>
             <div class="palettes" id="palettes" role="group" aria-label="Palettes"></div>
             <div class="solids hidden" id="solids" role="group" aria-label="Ready-made colors"></div>
@@ -106,6 +107,7 @@
                 <div class="field"><label for="txtPerspective">Perspective</label><input type="text" id="txtPerspective" value="0" autocomplete="off" spellcheck="false"></div>
             </div>
             <label class="switch" for="chkDepthCue" title="Far parts fainter and thinner; slower to draw"><span>Depth cue<small class="hint">Fade and thin the far parts</small></span><input type="checkbox" id="chkDepthCue"></label>
+            <label class="switch" for="chkGizmoImage" title="Draw the axis guide in the corner of the image that Save image makes"><span>Axis guide in saved image<small class="hint">Not in videos</small></span><input type="checkbox" id="chkGizmoImage"></label>
         </section>
 
         <section class="card">

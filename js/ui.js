@@ -20,6 +20,7 @@ const ACTIONS = {
     togglePause: () => togglePause(),
     stopAnimation: () => stopAnimation(),
     randomize: () => randomize(),
+    resetAll: () => resetAll(),
     starCurrent: () => starCurrent(),
     zoomIn: () => zoomBy(ZOOM_BUTTON_STEP),
     zoomOut: () => zoomBy(1 / ZOOM_BUTTON_STEP),

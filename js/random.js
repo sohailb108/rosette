@@ -95,6 +95,29 @@ function randomize() {
     draw(true);
 }
 
+// Reset: a clean start, two simple rings drawn at once. Stops a running animation and goes back to the
+// whole picture and the front view. The Draw settings (width, dots, animation, caption, fit) are kept.
+const RESET_RINGS = [
+    { r: 150, shape: "circle", speed: 1, ratio: 0.5, tiltX: 0, tiltY: 0 },
+    { r: 60, shape: "circle", speed: 7, ratio: 0.5, tiltX: 0, tiltY: 0 },
+];
+
+function resetAll() {
+    stopAnimation();
+    resetView();
+    recordDrawn(); // settings edited since the last Draw New are not lost
+    const p = getParams();
+    Object.assign(p, {
+        rings: RESET_RINGS.map(g => ({ ...g })),
+        turns: 1, step: 0.005,
+        stops: DEFAULT_STOPS.map(s => [...s]), colorMode: "gradient", gradType: "linear", colorAngle: 45,
+        viewX: 0, viewY: 0, perspective: 0, depthCue: false,
+    });
+    applyParams(p);
+    sync(); // sliders and the axis guide
+    draw(true);
+}
+
 // Back to history entry i: its settings are applied and drawn.
 function goToHistory(i) {
     if (!randomHistory[i])
