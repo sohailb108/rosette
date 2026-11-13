@@ -7,6 +7,7 @@
 // A Draw New after going back adds a new entry at the end.
 
 const DENSE_SHARE = 0.75; // how many random curves are the dense kind
+const THREED_SHARE = 0.35; // how many random curves are tilted in 3D (the rest stay flat)
 const HISTORY_MAX = 1000; // a few hundred bytes each, so memory is no concern
 const randomHistory = [];
 let historyPos = -1;
@@ -51,6 +52,26 @@ function randomDenseRings() {
     return { rings, turns };
 }
 
+// Random 3D that reads as a viewing angle, not noise: 1-2 inner rings tilted on one axis each (never
+// close to edge-on, even with the view angle added), a modest view angle and some perspective (depth cue stays off: it is slow).
+// Ring 1 stays flat. Edits `p` (its rings, view and perspective).
+function randomize3D(p, dense) {
+    const sign = () => pick([-1, 1]);
+    if (!dense) // angular rings turn scraggly when tilted; the dense ones average out
+        p.rings.forEach(g => { g.shape = "circle"; });
+    const viewX = sign() * rnd(15, 35), viewY = sign() * rnd(10, 40);
+    const inner = p.rings.slice(1).sort(() => Math.random() - 0.5).slice(0, pick([1, 1, 2]));
+    for (const ring of inner) {
+        const axis = pick(["tiltX", "tiltY"]);
+        const view = Math.abs(axis === "tiltX" ? viewX : viewY);
+        const max = Math.max(25, Math.min(65, 80 - view)); // tilt + view stays under 80 degrees
+        ring[axis] = Math.round(sign() * rnd(25, max));
+    }
+    p.viewX = Math.round(viewX);
+    p.viewY = Math.round(viewY);
+    p.perspective = +rnd(0.3, 0.6).toFixed(2);
+}
+
 function updateHistoryButton() {
     historyBtn.disabled = !randomHistory.length;
 }
@@ -85,11 +106,16 @@ function randomize() {
     p.turns = turns;
     p.step = +((dense ? 0.02 : 0.03) / fastest).toPrecision(2); // about 0.03 rad per point (0.02 when dense) for the fastest ring: smooth
     p.fit = true;
+    p.rings.forEach(g => { g.tiltX = g.tiltY = 0; });
+    p.viewX = p.viewY = p.perspective = 0; // not what the last picture had
+    p.depthCue = false;
     if (dense) { // thin connected lines (they make the net visible), and enough points per frame to finish in a few seconds
         p.putDots = false;
         p.dotSize = Math.min(p.dotSize, 1);
         p.pointsPerFrame = Math.max(p.pointsPerFrame, Math.ceil(pointCount(p) / 300));
     }
+    if (Math.random() < THREED_SHARE)
+        randomize3D(p, dense);
     applyParams(p);
     document.getElementById("colorShuffle").click(); // random colors (a random solid color in solid mode)
     draw(true);
