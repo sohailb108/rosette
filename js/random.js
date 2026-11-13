@@ -6,6 +6,7 @@
 // the picture on the canvas; Undo and the History list move it, and nothing is deleted by that.
 // A Draw New after going back adds a new entry at the end.
 
+const DENSE_SHARE = 0.75; // how many random curves are the dense kind
 const HISTORY_MAX = 1000; // a few hundred bytes each, so memory is no concern
 const randomHistory = [];
 let historyPos = -1;
@@ -33,7 +34,22 @@ function randomRings() {
     const rings = [{ r: randInt(120, 220), shape: "circle", speed: 1, ratio: 0.5 }];
     for (let k = 1; k < count; k++)
         rings.push(randomRing(rings[k - 1].r));
-    return rings;
+    return { rings, turns: 1 };
+}
+
+// A dense curve, like the denser gallery presets: 3 rings of decreasing size, one or two of them
+// with a speed a little off a whole number (7.05), so every turn lands slightly rotated from the
+// last and the lines fan out into a net. It closes after `turns` = the denominator of the fractions.
+function randomDenseRings() {
+    const turns = pick([5, 10, 20]);
+    const speed = (min, max, fractional) => pick([-1, 1]) * (randInt(min, max) + (fractional ? randInt(1, turns - 1) / turns : 0));
+    const r1 = randInt(190, 230);
+    const rings = [
+        { r: r1, shape: Math.random() < 0.15 ? "square" : "circle", speed: 1, ratio: 0.5 },
+        { r: Math.round(r1 * rnd(0.5, 0.9)), shape: "circle", speed: Math.abs(speed(2, 13, true)), ratio: 0.5 },
+        { r: Math.round(r1 * rnd(0.25, 0.5)), shape: "circle", speed: -Math.abs(speed(7, 25, Math.random() < 0.5)), ratio: 0.5 },
+    ];
+    return { rings, turns };
 }
 
 function updateUndoButton() {
@@ -57,11 +73,18 @@ function randomize() {
     recordDrawn(); // settings edited since the last Draw New are not lost either
 
     const p = getParams();
-    p.rings = randomRings();
-    const fastest = Math.max(1, ...p.rings.map(g => Math.abs(g.speed)));
-    p.turns = 1;
-    p.step = +(0.03 / fastest).toPrecision(2); // about 0.03 rad per point for the fastest ring: smooth
+    const dense = Math.random() < DENSE_SHARE;
+    const { rings, turns } = dense ? randomDenseRings() : randomRings();
+    p.rings = rings;
+    const fastest = Math.max(1, ...rings.map(g => Math.abs(g.speed)));
+    p.turns = turns;
+    p.step = +((dense ? 0.02 : 0.03) / fastest).toPrecision(2); // about 0.03 rad per point (0.02 when dense) for the fastest ring: smooth
     p.fit = true;
+    if (dense) { // thin connected lines (they make the net visible), and enough points per frame to finish in a few seconds
+        p.putDots = false;
+        p.dotSize = Math.min(p.dotSize, 1);
+        p.pointsPerFrame = Math.max(p.pointsPerFrame, Math.ceil(pointCount(p) / 300));
+    }
     applyParams(p);
     document.getElementById("colorShuffle").click(); // random colors (a random solid color in solid mode)
     draw(true);

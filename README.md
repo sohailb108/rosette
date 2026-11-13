@@ -11,7 +11,7 @@ No build step and no server: open `index.html` in a recent Chromium-based browse
 
 - **Draw New** clears the canvas and draws; **Draw Over** draws on top of what is there and adds
   another caption line (the canvas grows to fit it). Press Enter to draw.
-- **Randomize** (the first row of the parameter panel, or press R) draws a random closed curve with random colors; **Undo** (↶) goes back to the previous picture: every Draw New (and Randomize) is remembered. **History** lists them all (up to 1000, for the current session) as thumbnails: click one to draw it again, or press ☆ to save it to your gallery.
+- **Randomize** (the first row of the parameter panel, or press R) draws a random closed curve with random colors (most of them dense, like the newer gallery presets: thin connected lines, many turns); **Undo** (↶) goes back to the previous picture: every Draw New (and Randomize) is remembered. **History** lists them all (up to 1000, for the current session) as thumbnails: click one to draw it again, or press ☆ to save it to your gallery.
 - Every drawing gets a caption with its parameters, so saved images and videos can be reproduced. The **Caption** switch in the Style card turns it off.
 - On narrow screens the drawing buttons move to a bar at the bottom; Pause and Stop appear there only while an animation runs.
 - The **?** buttons in the Rings and Curve cards show short explanations.
