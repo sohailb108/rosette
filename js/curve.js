@@ -5,7 +5,7 @@
 
 const MAX_POINTS = 5000000; // cap on points per drawing
 const TWO_PI = 2 * Math.PI;
-const MAX_RINGS = 12; // most rings a curve can have
+const MAX_RINGS = 50; // most rings a curve can have
 const MAX_SMOOTH_ANGLE = 0.5; // largest angle between samples that still follows the curve
 
 // Colours. A curve is coloured by a list of stops [[position 0..1, CSS colour], ...] (sorted)

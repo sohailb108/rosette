@@ -41,6 +41,8 @@ const isNum = v => (typeof v === "number" || typeof v === "string") && v !== "" 
 // from `current`. A ring without its own ratio gets the params' `ratio`.
 function ringsFromParams(src, current) {
     if (Array.isArray(src.rings)) {
+        if (src.rings.length > MAX_RINGS)
+            showMessage(`The parameters have ${src.rings.length} rings; only the first ${MAX_RINGS} were used.`, "warning");
         const list = src.rings.slice(0, MAX_RINGS)
             .filter(g => g && typeof g === "object" && isNum(g.r) && +g.r >= 0)
             .map((g, k) => ({
