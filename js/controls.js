@@ -213,3 +213,50 @@ document.addEventListener("click", e => {
     b.setAttribute("aria-expanded", open);
     document.getElementById(b.getAttribute("aria-controls")).classList.toggle("hidden", !open);
 });
+
+// Each card (Rings, Color, ...) folds down to its title: the title becomes a button.
+const cards = [...document.querySelectorAll("section.card")];
+const cardsToggleAllBtn = document.getElementById("cardsToggleAll");
+const CHEVRONS = { // arrows pointing in (fold everything) or out (unfold everything)
+    collapse: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l5 5 5-5M7 20l5-5 5 5"/></svg>',
+    expand: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"/></svg>',
+};
+
+function updateCardsToggleAll() {
+    const all = cards.every(c => c.classList.contains("collapsed"));
+    const label = all ? "Expand all sections" : "Collapse all sections";
+    cardsToggleAllBtn.innerHTML = all ? CHEVRONS.expand : CHEVRONS.collapse;
+    cardsToggleAllBtn.title = label;
+    cardsToggleAllBtn.setAttribute("aria-label", label);
+}
+
+function setCardCollapsed(card, closed) {
+    card.classList.toggle("collapsed", closed);
+    const b = card.querySelector(".card-toggle");
+    b.setAttribute("aria-expanded", !closed);
+    b.title = closed ? "Show this section" : "Hide this section";
+}
+
+cardsToggleAllBtn.addEventListener("click", () => {
+    const close = !cards.every(c => c.classList.contains("collapsed"));
+    cards.forEach(c => setCardCollapsed(c, close));
+    updateCardsToggleAll();
+});
+
+cards.forEach(card => {
+    const h2 = card.querySelector("h2");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "card-toggle";
+    b.title = "Hide this section";
+    b.setAttribute("aria-expanded", "true");
+    b.innerHTML = '<span class="chev" aria-hidden="true"></span>';
+    b.append(h2.textContent);
+    h2.textContent = "";
+    h2.append(b);
+    b.addEventListener("click", () => {
+        setCardCollapsed(card, !card.classList.contains("collapsed"));
+        updateCardsToggleAll();
+    });
+});
+updateCardsToggleAll();
