@@ -283,4 +283,7 @@ cards.forEach(card => {
         updateCardsToggleAll();
     });
 });
+// On a narrow (phone) screen the page starts with every card folded, so the canvas and the cards' titles fit together.
+// Keep this query in step with the max-width: 900px breakpoint in style.css.
+if (window.matchMedia("(max-width: 900px)").matches) cards.forEach(c => setCardCollapsed(c, true));
 updateCardsToggleAll();

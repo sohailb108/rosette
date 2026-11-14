@@ -52,6 +52,8 @@ body {
 .logo { width: 28px; height: 28px; color: var(--accent); }
 .version { font-size: 11px; color: var(--muted); border: 1px solid var(--border); border-radius: 99px; padding: 1px 8px; }
 .actions { display: flex; align-items: center; gap: 8px; }
+.ico { display: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.app-foot { display: none; }
 .sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
 
 .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: transparent; }
@@ -274,8 +276,19 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
 @media (max-width: 900px) {
     .app { display: block; height: auto; }
     .app { padding-bottom: var(--actions-h, 64px); }
-    .topbar { height: auto; padding: 8px 14px; gap: 8px; position: sticky; top: 0; z-index: 5; }
+    .topbar { height: auto; padding: 8px 14px; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; }
     .version { display: none; }
+    .app-foot { display: block; padding: 14px; text-align: center; font-size: 11px; color: var(--muted); }
+    /* the top-bar buttons show icons instead of text, so they stay on one row */
+    .topbar .btn:has(> .ico) { display: grid; place-items: center; grid-auto-flow: column; gap: 2px; padding: 7px 9px; }
+    .topbar .ico { display: block; }
+    .topbar .lbl { display: none; }
+    .topbar .caret { font-size: 10px; }
+    .topbar { gap: 6px; padding: 8px 10px; }
+    .topbar .brand { gap: 8px; min-width: 0; }
+    .topbar .btn:has(> .ico), #cardsToggleAll { padding: 7px; }
+    .topbar .brand h1 { font-size: 16px; }
+    .topbar .logo { width: 24px; height: 24px; }
     /* the drawing actions move to a bar at the bottom, within thumb reach */
     .actions {
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; flex-wrap: wrap; gap: 6px;
