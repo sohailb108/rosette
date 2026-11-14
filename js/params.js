@@ -194,17 +194,23 @@ function applyParams(p) {
 }
 
 // Start with the params from the URL (a shared link), else those of the last draw.
+// Returns true if params were restored from the link or from the last draw.
 function restoreParams() {
     try {
         const m = /^#p=(.+)$/.exec(location.hash);
-        if (m)
-            return applyParams(JSON.parse(decodeURIComponent(m[1])));
+        if (m) {
+            applyParams(JSON.parse(decodeURIComponent(m[1])));
+            return true;
+        }
         const last = localStorage.getItem(LAST_PARAMS_KEY);
-        if (last)
+        if (last) {
             applyParams(JSON.parse(last));
+            return true;
+        }
     } catch (e) {
         showMessage("Could not restore parameters: " + e.message, "warning");
     }
+    return false; // nothing to restore: a first visit (or storage unavailable)
 }
 
 // Copies a link that opens the app with the current params.
