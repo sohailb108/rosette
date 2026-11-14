@@ -5,6 +5,8 @@ end of the previous one's radius, and the tip of the last one traces a curve. Ea
 in space, and the curve is seen in perspective from a view you can turn by dragging. Draw it instantly
 or animate it, save the result as a PNG image or a WebM video, and share the parameters with others.
 
+**Live site: https://spirograph-dda1a4.gitlab.io/**
+
 No build step and no server: open `index.html` in a recent Chromium-based browser or Firefox.
 (Saving video needs `MediaRecorder` and `canvas.captureStream`.)
 

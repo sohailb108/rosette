@@ -123,7 +123,7 @@ function setRings(rings) {
         radiusSlider.classList.add("span-row");
         ratioSlider.classList.add("span-row");
         grid.children[1].after(radiusSlider); // after the Radius and Shape fields
-        grid.append(ratioSlider);
+        row.querySelector("#ratioField" + n).after(ratioSlider); // right under the Ratio field
         addSlider("txtTiltX" + n, TILT_LIMITS, ringSyncers); // each under its own field
         addSlider("txtTiltY" + n, TILT_LIMITS, ringSyncers);
         if (k) {
