@@ -88,6 +88,7 @@ function readRings(numbers = true) {
             tiltY: numbers ? +get("txtTiltY" + n).value : get("txtTiltY" + n).value,
             ...(row.classList.contains("off") ? { off: true } : {}),
             ...(k > 0 && get("chkFollow" + n).checked ? { follow: true } : {}),
+            ...(k > 0 && get("chkFollow" + n).checked && get("txtFollowSpeed" + n).value.trim() !== "" ? { followSpeed: numbers ? +get("txtFollowSpeed" + n).value : get("txtFollowSpeed" + n).value } : {}),
         };
     });
 }
@@ -113,7 +114,8 @@ function setRings(rings) {
             `<div class="field" id="ratioField${n}"><label for="txtRatio${n}">Ratio (height / width)</label><input type="text" id="txtRatio${n}" autocomplete="off" spellcheck="false"></div>` +
             `<div class="field"><label for="txtTiltX${n}">Tilt X (\u00b0)</label><input type="text" id="txtTiltX${n}" autocomplete="off" spellcheck="false"></div>` +
             `<div class="field"><label for="txtTiltY${n}">Tilt Y (\u00b0)</label><input type="text" id="txtTiltY${n}" autocomplete="off" spellcheck="false"></div>` +
-            (k === 0 ? "" : `<label class="switch span-row" for="chkFollow${n}" title="The tilt turns with the previous ring, so the tilted plane precesses like a rolling coin"><span>Tilt follows path</span><input type="checkbox" id="chkFollow${n}"></label>`) + `</div>`;
+            (k === 0 ? "" : `<div class="follow-line"><label class="switch" for="chkFollow${n}" title="The tilt turns with the previous ring, so the tilted plane precesses like a rolling coin"><span>Tilt follows path</span><input type="checkbox" id="chkFollow${n}"></label>` +
+                `<div class="field" id="followSpeedField${n}"><label class="visually-hidden" for="txtFollowSpeed${n}" title="How fast the tilt turns, relative to ring 1. Blank (auto) = the speed of the previous ring; type this ring's own speed to follow its spin.">Tilt speed</label><input type="text" id="txtFollowSpeed${n}" placeholder="auto" title="Tilt speed: blank (auto) = the speed of the previous ring" autocomplete="off" spellcheck="false"></div></div>`) + `</div>`;
         ringList.append(row);
         row.querySelector(`#txtRadius${n}`).value = g.r;
         row.querySelector(`#selShape${n}`).value = g.shape;
@@ -123,6 +125,7 @@ function setRings(rings) {
         if (k) {
             row.querySelector(`#txtSpeed${n}`).value = g.speed;
             row.querySelector(`#chkFollow${n}`).checked = g.follow === true;
+            row.querySelector(`#txtFollowSpeed${n}`).value = g.followSpeed ?? "";
         }
         // the sliders span the whole ring row instead of sitting in a half-width field
         const grid = row.querySelector(".grid2");
@@ -152,6 +155,34 @@ function setRings(rings) {
         row.addEventListener("input", updateSummary);
         row.addEventListener("change", updateSummary);
         ringSyncers.push(updateSummary);
+        // the tilt speed only matters when the tilt follows the path
+        if (k) {
+            // Tilt speed: the field with an Auto button beside it (blank = auto) and a slider under it
+            const fsInput = row.querySelector("#txtFollowSpeed" + n);
+            const fsSlider = addSlider("txtFollowSpeed" + n, RING_SPEED_LIMITS, ringSyncers);
+            const autoBtn = document.createElement("button");
+            autoBtn.type = "button";
+            autoBtn.className = "btn small auto-btn";
+            autoBtn.textContent = "Auto";
+            autoBtn.title = "Use the speed of the previous ring";
+            const fsRow = document.createElement("div");
+            fsRow.className = "follow-row";
+            fsInput.before(fsRow);
+            fsRow.append(fsInput, autoBtn);
+            fsRow.after(fsSlider); // the slider goes below the field and the Auto button
+            const showAuto = () => {
+                const auto = fsInput.value.trim() === "";
+                autoBtn.setAttribute("aria-pressed", auto);
+                fsSlider.classList.toggle("is-auto", auto);
+            };
+            autoBtn.addEventListener("click", () => { fsInput.value = ""; fsSlider.value = 0; showAuto(); notifyInput(fsInput); });
+            fsInput.addEventListener("input", showAuto);
+            fsSlider.addEventListener("input", showAuto);
+            ringSyncers.push(showAuto);
+            const showFollowSpeed = () => row.querySelector("#followSpeedField" + n).classList.toggle("hidden", !row.querySelector("#chkFollow" + n).checked);
+            ringSyncers.push(showFollowSpeed);
+            row.querySelector("#chkFollow" + n).addEventListener("change", showFollowSpeed);
+        }
         // the ratio only matters for ellipses and rectangles
         ringSyncers.push(() => {
             const hide = !["ellipse", "rectangle"].includes(row.querySelector("#selShape" + n).value);

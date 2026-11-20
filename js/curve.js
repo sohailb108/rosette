@@ -153,7 +153,7 @@ function ringsOf(p) {
     // `ratio` (height / width) only matters for ellipses and rectangles; older params had one for all rings
     const ratio = g => +(g.ratio ?? p.ratio ?? 0.5);
     let list = Array.isArray(p.rings)
-        ? p.rings.map((g, k) => ({ r: +g.r, speed: k ? +g.speed : 1, shape: g.shape, ratio: ratio(g), tiltX: +g.tiltX || 0, tiltY: +g.tiltY || 0, n: k + 1, off: g.off === true, follow: g.follow === true }))
+        ? p.rings.map((g, k) => ({ r: +g.r, speed: k ? +g.speed : 1, shape: g.shape, ratio: ratio(g), tiltX: +g.tiltX || 0, tiltY: +g.tiltY || 0, n: k + 1, off: g.off === true, follow: g.follow === true, followSpeed: g.followSpeed !== "" && g.followSpeed != null && Number.isFinite(+g.followSpeed) ? +g.followSpeed : null }))
         : [
             { r: p.r1, speed: 1, shape: p.shape1, ratio: ratio({}) },
             { r: p.r2, speed: p.s1, shape: p.shape2, ratio: ratio({}) },
@@ -172,7 +172,7 @@ function ringsOf(p) {
         // so the tilted plane precesses instead of staying fixed. Needs a ring before it and a tilt.
         ring.follow = ring.follow && k > 0 && !!(ring.tiltX || ring.tiltY);
         if (ring.follow) {
-            ring.parentSpeed = list[k - 1].speed;
+            ring.parentSpeed = ring.followSpeed ?? list[k - 1].speed; // auto (no followSpeed): the speed of the ring before it
             ring.view = view;
             ring.tilt = T;
         }

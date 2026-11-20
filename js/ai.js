@@ -17,7 +17,7 @@ Rings are chained. Ring 1 is centred on the canvas. Each next ring's centre sits
 - "shape": "circle" | "square" | "rectangle" | "ellipse" (circle is the safe default; square and ellipse give corners and flattened loops)
 - "speed": rotation speed relative to ring 1. Ring 1 always has speed 1. The others can be any number, positive or negative (negative turns the other way)
 - "ratio": height / width, used only by "ellipse" and "rectangle"; use 0.5 for the others
-- "tiltX", "tiltY" (optional): degrees (-180 to 180) that tilt the plane the ring turns in, for a 3D look; 0 and 0 = flat. Tilting some rings by 30-70 degrees gives a woven, spherical look. "follow": true (optional, rings 2 and up, needs a tilt) makes the tilt turn with the previous ring so the plane precesses, for more twisted 3D shapes
+- "tiltX", "tiltY" (optional): degrees (-180 to 180) that tilt the plane the ring turns in, for a 3D look; 0 and 0 = flat. Tilting some rings by 30-70 degrees gives a woven, spherical look. "follow": true (optional, rings 2 and up, needs a tilt) makes the tilt turn with the previous ring so the plane precesses, for more twisted 3D shapes; "followSpeed" (optional number, only with follow) sets how fast the tilt turns instead of the previous ring's speed
 
 The curve is sampled at angles 0, step, 2*step, ... up to turns * 2π (the angle of ring 1). It closes after "turns" full turns of ring 1 when every speed is a rational number whose denominator divides "turns".
 

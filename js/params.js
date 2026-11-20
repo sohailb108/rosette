@@ -30,7 +30,7 @@ const FIELDS = [
 
 // The rings are not in FIELDS: there is a variable number of them (1..MAX_RINGS), one row each
 // (js/controls.js), with fields txtRadius<k>, selShape<k>, txtRatio<k> (height / width, for ellipses and rectangles), txtTiltX<k>, txtTiltY<k> (degrees, 3D) and, from ring 2 on,
-// txtSpeed<k> (k from 1). In params they are `rings: [{ r, shape, speed, ratio, tiltX, tiltY, follow? }, ...]`; ring 1 has speed 1.
+// txtSpeed<k> (k from 1). In params they are `rings: [{ r, shape, speed, ratio, tiltX, tiltY, follow?, followSpeed? }, ...]`; ring 1 has speed 1.
 const DEFAULT_RINGS = [
     { r: 200, shape: "circle", speed: 1, ratio: 0.5, tiltX: 0, tiltY: 0 },
     { r: 100, shape: "circle", speed: 500, ratio: 0.5, tiltX: 0, tiltY: 0 },
@@ -55,6 +55,7 @@ function ringsFromParams(src, current) {
                 tiltX: isNum(g.tiltX) ? +g.tiltX : 0, tiltY: isNum(g.tiltY) ? +g.tiltY : 0,
                 ...(g.off === true ? { off: true } : {}),
                 ...(g.follow === true ? { follow: true } : {}),
+                ...(g.follow === true && isNum(g.followSpeed) ? { followSpeed: +g.followSpeed } : {}),
             }));
         return list.length ? list : null;
     }
@@ -136,6 +137,8 @@ function validateInputs(quiet = false) {
         check("txtSpeed" + (k + 1), "Speed");
         check("txtTiltX" + (k + 1), "Tilt X");
         check("txtTiltY" + (k + 1), "Tilt Y");
+        if (el("txtFollowSpeed" + (k + 1))?.value.trim()) // blank = auto
+            check("txtFollowSpeed" + (k + 1), "Tilt speed");
         if (!el("txtRatio" + (k + 1)).closest(".field").classList.contains("hidden"))
             check("txtRatio" + (k + 1), "Ratio", { gt: 0 });
     });
