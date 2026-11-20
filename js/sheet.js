@@ -175,3 +175,31 @@ sideQuery.addEventListener("change", layoutChanged);
 addEventListener("resize", () => { if (isNarrow() && !isSide() && !drag) setSheetStop(sheetStop); }); // keep the fractions
 showActiveTab();
 layoutChanged();
+
+// ---- "Add to gallery" (the star): a top-bar button on a narrow screen, a button on the picture otherwise ----
+const starEl = document.getElementById("starBtn");
+const gizmoButton = document.getElementById("axisGizmo");
+function placeStar() {
+    if (isNarrow()) {
+        document.querySelector(".topbar").insertBefore(starEl, document.querySelector('[data-action="openAI"]'));
+        starEl.classList.add("btn");
+    } else {
+        wrapEl.insertBefore(starEl, gizmoButton);
+        starEl.classList.remove("btn");
+    }
+}
+narrowQuery.addEventListener("change", placeStar);
+placeStar();
+
+// ---- the zoom buttons and the axis guide fade out a few seconds after the picture was last touched ----
+const IDLE_MS = 3000;
+let idleTimer = 0;
+function wake() {
+    wrapEl.classList.remove("idle");
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => wrapEl.classList.add("idle"), IDLE_MS);
+}
+wrapEl.addEventListener("pointerdown", wake);
+wrapEl.addEventListener("focusin", wake);
+stageEl.addEventListener("pointerdown", wake);
+wake();
