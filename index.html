@@ -18,11 +18,11 @@
         </div>
         <div class="actions" id="actions">
             <button data-action="draw" class="btn primary" id="drawBtn" title="Draw the curve (Enter). It clears the canvas first, unless Keep previous drawing is on.">Draw</button>
-            <button data-action="randomize" class="btn" id="randomBtn" title="A random curve with random colors, drawn right away (R)">Randomize</button>
-            <button data-action="resetAll" class="btn" id="resetBtn" title="Start over: two simple rings, default colors, front view">Reset</button>
+            <button data-action="randomize" class="btn" id="randomBtn" title="A random curve with random colors, drawn right away (R)" aria-label="Randomize"><svg class="aico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span class="albl">Randomize</span></button>
+            <button data-action="resetAll" class="btn" id="resetBtn" title="Start over: two simple rings, default colors, front view" aria-label="Reset"><svg class="aico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8"/></svg><span class="albl">Reset</span></button>
             <span class="sep"></span>
-            <button data-action="togglePause" class="btn" id="pauseBtn" disabled>Pause</button>
-            <button data-action="stopAnimation" class="btn danger" id="stopBtn" disabled>Stop</button>
+            <button data-action="togglePause" class="btn" id="pauseBtn" aria-label="Pause" title="Pause" disabled><svg class="aico ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><svg class="aico ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5l12 7.5-12 7.5z"/></svg><span class="albl">Pause</span></button>
+            <button data-action="stopAnimation" class="btn danger" id="stopBtn" aria-label="Stop" title="Stop" disabled><svg class="aico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><span class="albl">Stop</span></button>
         </div>
         <button data-action="openHistory" class="btn" id="historyBtn" title="Every picture drawn on a clear canvas in this session" disabled aria-label="History"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8M12 7.5V12l3 2"/></svg><span class="lbl">History</span></button>
         <button data-action="openGallery" class="btn" title="Presets and your saved curves" aria-label="Gallery"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span class="lbl">Gallery</span></button>

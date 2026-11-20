@@ -54,6 +54,7 @@ body {
 .actions { display: flex; align-items: center; gap: 8px; }
 .ico { display: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .app-foot { display: none; }
+.aico { display: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } /* the action buttons' icons: shown in a phone held sideways, where they live in the top bar */
 .sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
 
 .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: transparent; }
@@ -367,7 +368,14 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
     .app { grid-template-columns: minmax(0, 1fr) var(--dock-w, 340px); grid-template-areas: "top top" "stage dock"; padding-right: 0; padding-bottom: 0; }
     .stage { padding-bottom: calc(var(--stage-pad) + var(--actions-h, 64px)); } /* the action bar is under the picture, the dock reaches the bottom */
     .topbar { padding-right: calc(10px + env(safe-area-inset-right)); }
-    .actions { right: calc(var(--dock-w, 340px) + env(safe-area-inset-right)); padding-right: 12px; }
+    /* the actions leave the bottom of the screen for the top bar, as icons (Draw keeps its word), so the picture gets the height */
+    .actions { position: static; flex-wrap: nowrap; gap: 6px; padding: 0; background: none; border-top: 0; margin-right: 4px; }
+    .actions .btn { flex: none; display: grid; place-items: center; padding: 7px; }
+    .actions #drawBtn { padding: 7px 14px; }
+    .actions .albl { display: none; }
+    .actions .aico { display: block; }
+    .actions .ico-play, .actions #pauseBtn[data-resume="1"] .ico-pause { display: none; }
+    .actions #pauseBtn[data-resume="1"] .ico-play { display: block; }
     .dock {
         grid-area: dock; position: relative; left: auto; right: auto; bottom: auto; height: auto; min-width: 0; min-height: 0; overflow: hidden; transition: none; box-shadow: none; border-top: 0; border-left: 1px solid var(--border);
         padding-right: env(safe-area-inset-right);

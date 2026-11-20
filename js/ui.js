@@ -115,7 +115,10 @@ function startToastTimer(el, ms) {
 function updateAnimationControls() {
     const a = currentAnimation;
     pauseBtn.disabled = !a || a.finished;
-    pauseBtn.textContent = a && a.paused ? "Resume" : "Pause";
+    const resume = !!(a && a.paused);
+    pauseBtn.querySelector(".albl").textContent = pauseBtn.title = resume ? "Resume" : "Pause";
+    pauseBtn.setAttribute("aria-label", pauseBtn.title);
+    pauseBtn.dataset.resume = resume ? "1" : ""; // landscape shows an icon: play when paused, pause otherwise
     stopBtn.disabled = !a;
 }
 
@@ -126,4 +129,8 @@ function setProgress(fraction) {
 }
 
 // On narrow screens the actions are a fixed bar at the bottom: keep the page and toasts clear of it.
-new ResizeObserver(() => document.documentElement.style.setProperty("--actions-h", actionsEl.offsetHeight + "px")).observe(actionsEl);
+// (a phone held sideways has the actions in the top bar, so nothing is reserved at the bottom)
+const sidewaysQuery = matchMedia("(max-width: 900px) and (orientation: landscape)");
+const measureActions = () => document.documentElement.style.setProperty("--actions-h", (sidewaysQuery.matches ? 0 : actionsEl.offsetHeight) + "px");
+new ResizeObserver(measureActions).observe(actionsEl);
+sidewaysQuery.addEventListener("change", measureActions);
