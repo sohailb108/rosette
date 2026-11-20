@@ -201,6 +201,7 @@ body {
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-bottom: 4px; }
 .grid2 > .field:only-child { grid-column: 1 / -1; } /* a lone field (and its slider) takes the full card width */
 input[type=range].span-row { grid-column: 1 / -1; margin-top: -6px; }
+.switch.span-row { grid-column: 1 / -1; }
 .ring .field[id^="speedField"], .ring .field[id^="ratioField"], .ring .ring-ref { grid-column: 1 / -1; } /* their own rows, so the slider right below clearly belongs to each */
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .field label, .field-label { font-size: 12px; font-weight: 550; color: var(--muted); }

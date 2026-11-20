@@ -51,6 +51,7 @@ the first time the gallery is opened and cached afterwards.
 |---|---|
 | Rings (Add ring, up to 50) | Each ring has a **Radius** (0 or more), a **Shape** (circle, square, rectangle or ellipse), a **Ratio** (height / width, for ellipses and rectangles) and, from ring 2 on, a **Speed** relative to ring 1 (negative turns the other way). Remove deletes a ring; ring 1 always stays. **Turn off** / **Turn on** (in each ring's header) leaves a ring out of the curve without deleting it, so you can compare with and without it (at least one ring must stay on; the other rings keep their own speeds). |
 | Tilt X / Tilt Y (per ring) | Degrees (-180 to 180). A ring turns in a flat plane; its tilt turns that plane in space (X first, then Y). 0 and 0 keep it flat on the screen. |
+| Tilt follows path (rings 2 and up) | The ring's tilt turns with the ring before it, so the tilted plane precesses like a rolling coin instead of staying fixed. Needs a tilt; off by default. |
 | View X / View Y | Degrees. Turn the whole curve in space before it is seen from the front. Dragging on the canvas changes them; clicking the axis guide sets both to 0. |
 | Perspective | 0 to 0.9. Makes near parts bigger and far parts smaller (0 = none, an orthographic view). |
 | Depth cue | Fades and thins the far parts of the curve. It draws one stroke per segment, so it is slower on long curves. |
@@ -68,7 +69,7 @@ the first time the gallery is opened and cached afterwards.
 | Draw speed (points/frame) | Points drawn per animation frame when animating. |
 | Live preview | Show changes on a layer over the canvas before drawing. |
 
-The 3D settings are part of the saved, copied and shared parameters (`tiltX` and `tiltY` in each ring, `off: true` on a ring that is switched off, plus `viewX`, `viewY`, `perspective` and `depthCue`). Parameters from before the 3D view have none of them and draw flat, as before.
+The 3D settings are part of the saved, copied and shared parameters (`tiltX` and `tiltY` in each ring, `off: true` on a ring that is switched off, `follow: true` on a ring whose tilt follows the path, plus `viewX`, `viewY`, `perspective` and `depthCue`). Parameters from before the 3D view have none of them and draw flat, as before.
 
 ## Cool Params
 

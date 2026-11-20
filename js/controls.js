@@ -87,6 +87,7 @@ function readRings(numbers = true) {
             tiltX: numbers ? +get("txtTiltX" + n).value : get("txtTiltX" + n).value,
             tiltY: numbers ? +get("txtTiltY" + n).value : get("txtTiltY" + n).value,
             ...(row.classList.contains("off") ? { off: true } : {}),
+            ...(k > 0 && get("chkFollow" + n).checked ? { follow: true } : {}),
         };
     });
 }
@@ -111,15 +112,18 @@ function setRings(rings) {
             SHAPES.map(s => `<option value="${s}">${s[0].toUpperCase() + s.slice(1)}</option>`).join("") + `</select></div>${speed}` +
             `<div class="field" id="ratioField${n}"><label for="txtRatio${n}">Ratio (height / width)</label><input type="text" id="txtRatio${n}" autocomplete="off" spellcheck="false"></div>` +
             `<div class="field"><label for="txtTiltX${n}">Tilt X (\u00b0)</label><input type="text" id="txtTiltX${n}" autocomplete="off" spellcheck="false"></div>` +
-            `<div class="field"><label for="txtTiltY${n}">Tilt Y (\u00b0)</label><input type="text" id="txtTiltY${n}" autocomplete="off" spellcheck="false"></div></div>`;
+            `<div class="field"><label for="txtTiltY${n}">Tilt Y (\u00b0)</label><input type="text" id="txtTiltY${n}" autocomplete="off" spellcheck="false"></div>` +
+            (k === 0 ? "" : `<label class="switch span-row" for="chkFollow${n}" title="The tilt turns with the previous ring, so the tilted plane precesses like a rolling coin"><span>Tilt follows path<small class="hint">Tilt turns with the previous ring</small></span><input type="checkbox" id="chkFollow${n}"></label>`) + `</div>`;
         ringList.append(row);
         row.querySelector(`#txtRadius${n}`).value = g.r;
         row.querySelector(`#selShape${n}`).value = g.shape;
         row.querySelector(`#txtRatio${n}`).value = g.ratio ?? 0.5;
         row.querySelector(`#txtTiltX${n}`).value = g.tiltX ?? 0;
         row.querySelector(`#txtTiltY${n}`).value = g.tiltY ?? 0;
-        if (k)
+        if (k) {
             row.querySelector(`#txtSpeed${n}`).value = g.speed;
+            row.querySelector(`#chkFollow${n}`).checked = g.follow === true;
+        }
         // the sliders span the whole ring row instead of sitting in a half-width field
         const grid = row.querySelector(".grid2");
         const radiusSlider = addSlider("txtRadius" + n, RING_RADIUS_LIMITS, ringSyncers);

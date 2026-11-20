@@ -66,6 +66,7 @@ function randomize3D(p, dense) {
         const view = Math.abs(axis === "tiltX" ? viewX : viewY);
         const max = Math.max(25, Math.min(65, 80 - view)); // tilt + view stays under 80 degrees
         ring[axis] = Math.round(sign() * rnd(25, max));
+        ring.follow = true;
     }
     p.viewX = Math.round(viewX);
     p.viewY = Math.round(viewY);

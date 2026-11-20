@@ -153,7 +153,7 @@ function ringsOf(p) {
     // `ratio` (height / width) only matters for ellipses and rectangles; older params had one for all rings
     const ratio = g => +(g.ratio ?? p.ratio ?? 0.5);
     let list = Array.isArray(p.rings)
-        ? p.rings.map((g, k) => ({ r: +g.r, speed: k ? +g.speed : 1, shape: g.shape, ratio: ratio(g), tiltX: +g.tiltX || 0, tiltY: +g.tiltY || 0, n: k + 1, off: g.off === true }))
+        ? p.rings.map((g, k) => ({ r: +g.r, speed: k ? +g.speed : 1, shape: g.shape, ratio: ratio(g), tiltX: +g.tiltX || 0, tiltY: +g.tiltY || 0, n: k + 1, off: g.off === true, follow: g.follow === true }))
         : [
             { r: p.r1, speed: 1, shape: p.shape1, ratio: ratio({}) },
             { r: p.r2, speed: p.s1, shape: p.shape2, ratio: ratio({}) },
@@ -164,14 +164,23 @@ function ringsOf(p) {
     const view = matMul(rotX(viewX), rotY(viewY));
     const persp = Math.min(MAX_PERSPECTIVE, Math.max(0, +p.perspective || 0));
     const invT = 1 / Math.max(1e-9, list.reduce((sum, ring) => sum + ringReach(ring), 0));
-    for (const ring of list) {
-        const M = matMul(view, matMul(rotY(ring.tiltY), rotX(ring.tiltX)));
+    list.forEach((ring, k) => {
+        const T = matMul(rotY(ring.tiltY), rotX(ring.tiltX));
+        const M = matMul(view, T);
         ring.m = [M[0][0], M[0][1], M[1][0], M[1][1], M[2][0], M[2][1]];
+        // "Follow path": the tilt turns about the screen axis with the ring it sits on (the one before it),
+        // so the tilted plane precesses instead of staying fixed. Needs a ring before it and a tilt.
+        ring.follow = ring.follow && k > 0 && !!(ring.tiltX || ring.tiltY);
+        if (ring.follow) {
+            ring.parentSpeed = list[k - 1].speed;
+            ring.view = view;
+            ring.tilt = T;
+        }
         ring.turned = !!(viewX || viewY || ring.tiltX || ring.tiltY);
         ring.persp = persp;
         ring.invT = invT;
         ring.depthCue = !!p.depthCue;
-    }
+    });
     return list;
 }
 
@@ -206,8 +215,18 @@ function pointAt(p, i) {
     let x = 0, y = 0, z = 0;
     for (const ring of p.rings) {
         const s = shapePoint(ring.shape, a * ring.speed, ring.ratio);
-        const m = ring.m;
-        x += ring.r * (m[0] * s.x + m[1] * s.y);
+        let m = ring.m;
+        if (ring.follow) {
+            // view * Rz(theta) * tilt, first two columns: turn the view's x and y columns by theta, then mix by the tilt
+            const th = a * ring.parentSpeed, c = Math.cos(th), sn = Math.sin(th), V = ring.view, T = ring.tilt;
+            m = [0, 0, 0, 0, 0, 0];
+            for (let row = 0; row < 3; row++) {
+                const a0 = c * V[row][0] + sn * V[row][1], a1 = -sn * V[row][0] + c * V[row][1], a2 = V[row][2];
+                m[row * 2] = T[0][0] * a0 + T[1][0] * a1 + T[2][0] * a2;
+                m[row * 2 + 1] = T[0][1] * a0 + T[1][1] * a1 + T[2][1] * a2;
+            }
+        }
+        x +=ring.r * (m[0] * s.x + m[1] * s.y);
         y += ring.r * (m[2] * s.x + m[3] * s.y);
         z += ring.r * (m[4] * s.x + m[5] * s.y);
     }
