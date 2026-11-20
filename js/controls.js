@@ -66,6 +66,10 @@ const ringList = document.getElementById("ringList");
 const ringAddBtn = document.getElementById("ringAdd");
 const ringToggleAllBtn = document.getElementById("ringToggleAll");
 const ringCollapsed = []; // per ring: shown as one row only (a ring that has no entry is open)
+// On a narrow (phone) screen the rings start as one row each, so the Rings card is short. This lasts through the start-up
+// (the first curve may be the defaults, the last session, a share link...), then the rings behave as usual.
+let ringsStartClosed = window.matchMedia("(max-width: 900px)").matches;
+setTimeout(() => { ringsStartClosed = false; });
 
 function ringColor(k) {
     return ["#ff3df0", "#ffe14d", "#ff4d4d"][k] || `hsl(${(k * 67 + 20) % 360} 90% 62%)`;
@@ -152,6 +156,8 @@ function setRings(rings) {
         });
     });
     ringCollapsed.length = Math.min(ringCollapsed.length, rings.length);
+    if (ringsStartClosed)
+        ringCollapsed.length = rings.length, ringCollapsed.fill(true);
     ringAddBtn.disabled = rings.length >= MAX_RINGS;
     ringAddBtn.title = ringAddBtn.disabled ? `At most ${MAX_RINGS} rings` : "Add a ring with random values";
     sync();

@@ -2,12 +2,11 @@
 
 // The settings on a narrow screen (style.css, "narrow screens"). The cards sit side by side in a scroller that snaps to one
 // card: swipe sideways to change card, or tap a name in the tab strip. In portrait the whole dock is a bottom sheet with
-// three heights (peek: only the tabs, half, tall); drag the grip, tap it, or tap the picture to change it.
+// three heights (peek: only the tabs, half, tall); drag the tab strip up or down, tap the active tab, or tap the picture to change it.
 // The sheet covers part of the canvas, so the picture is shrunk to the space left above it with a CSS transform.
 // A transform does not change the canvas's size, so the drawing is neither cleared nor redrawn while the sheet moves.
 
 const dockEl = document.getElementById("dock");
-const gripEl = document.getElementById("dockGrip");
 const tabsEl = document.getElementById("dockTabs");
 const pagerEl = document.getElementById("dockPanel");
 const stageEl = document.getElementById("canvasContainer");
@@ -26,9 +25,10 @@ const sheetTabs = sheetCards.map((card, i) => {
     tab.setAttribute("role", "tab");
     tab.textContent = card.querySelector("h2").textContent.replace(/^3D view$/, "3D");
     tab.addEventListener("click", () => {
+        const active = i === currentCard();
         gotoCard(i);
-        if (!isSide() && sheetStop === 0)
-            setSheetStop(1);
+        if (!isSide())
+            setSheetStop(active ? (sheetStop === 0 ? 1 : 0) : Math.max(sheetStop, 1)); // the active tab opens or folds the sheet
     });
     tabsEl.append(tab);
     return tab;
@@ -69,7 +69,7 @@ function sheetRoom() { // the height the sheet may use: all the room between the
     const top = document.querySelector(".topbar").offsetHeight;
     return Math.max(120, dockEl.parentElement.clientHeight - top - parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--actions-h") || 64));
 }
-const peekHeight = () => gripEl.offsetHeight + tabsEl.offsetHeight + 1;
+const peekHeight = () => tabsEl.offsetHeight + 1;
 function stopHeight(i) {
     const peek = peekHeight();
     return i === 0 ? peek : Math.max(peek + 80, Math.round(sheetRoom() * SHEET_FRACTIONS[SHEET_STOPS[i]]));
@@ -77,46 +77,46 @@ function stopHeight(i) {
 
 function setSheetStop(i) {
     sheetStop = i;
-    gripEl.setAttribute("aria-expanded", i > 0);
     applySheetHeight(stopHeight(i));
 }
 function applySheetHeight(h) {
     document.documentElement.style.setProperty("--dock-h", Math.round(h) + "px");
 }
 
-// Drag the grip: the sheet follows the finger, and settles on the nearest height (thrown in the direction of a flick).
+// Drag the tab strip up or down: the sheet follows the finger, and settles on the nearest height (thrown in the direction
+// of a flick). A sideways drag is left to the strip, which scrolls.
 let drag = null;
-gripEl.addEventListener("pointerdown", e => {
-    if (isSide() || e.button !== 0) return;
-    drag = { id: e.pointerId, y: e.clientY, h: dockEl.offsetHeight, t: e.timeStamp, v: 0, moved: false, lastY: e.clientY, lastT: e.timeStamp };
-    gripEl.setPointerCapture(e.pointerId);
+tabsEl.addEventListener("pointerdown", e => {
+    if (isSide() || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, h: dockEl.offsetHeight, v: 0, moved: false, lastY: e.clientY, lastT: e.timeStamp };
 });
-gripEl.addEventListener("pointermove", e => {
+tabsEl.addEventListener("pointermove", e => {
     if (!drag || e.pointerId !== drag.id) return;
     const dy = drag.y - e.clientY; // up makes the sheet taller
-    if (!drag.moved && Math.abs(dy) < 6) return;
-    if (!drag.moved) { drag.moved = true; dockEl.classList.add("dragging"); }
+    if (!drag.moved) {
+        if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(drag.x - e.clientX)) return;
+        drag.moved = true;
+        dockEl.classList.add("dragging");
+        tabsEl.setPointerCapture(e.pointerId);
+    }
     const dt = e.timeStamp - drag.lastT;
     if (dt > 0) drag.v = (drag.lastY - e.clientY) / dt; // px per ms, positive: up
     drag.lastY = e.clientY; drag.lastT = e.timeStamp;
     applySheetHeight(Math.max(peekHeight(), Math.min(sheetRoom(), drag.h + dy)));
 });
-function endGripDrag(e, commit = true) {
+function endDrag(e) {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag;
     drag = null;
     dockEl.classList.remove("dragging");
-    if (!d.moved) { // a tap: open or close
-        if (commit) setSheetStop(sheetStop === 0 ? 1 : 0);
-        return;
-    }
+    if (!d.moved) return; // a tap: the tab's own click handles it
     const h = dockEl.offsetHeight + d.v * 150; // where a flick would carry it
     let best = 0;
     SHEET_STOPS.forEach((_, i) => { if (Math.abs(stopHeight(i) - h) < Math.abs(stopHeight(best) - h)) best = i; });
     setSheetStop(best);
 }
-gripEl.addEventListener("pointerup", e => endGripDrag(e));
-gripEl.addEventListener("pointercancel", e => endGripDrag(e, false));
+tabsEl.addEventListener("pointerup", endDrag);
+tabsEl.addEventListener("pointercancel", endDrag);
 
 // ---- closing the sheet: Draw, Randomize and Reset show the whole picture; so does a tap on it ----
 document.getElementById("actions").addEventListener("click", e => {
