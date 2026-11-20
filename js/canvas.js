@@ -58,7 +58,7 @@ function onFullCanvas(fn) {
     }
 }
 
-// When the layout changes the canvas size, resize the buffer (which clears it) and say so.
+// When the layout changes the canvas size, resize the buffer (which clears it) and draw the layers again.
 let resizeTimer;
 new ResizeObserver(() => {
     clearTimeout(resizeTimer);
@@ -71,7 +71,7 @@ new ResizeObserver(() => {
         setCaptionHeight(captionMin);
         sizeCanvas();
         cleanup();
-        showMessage("The canvas was resized and cleared. Press Draw to redraw.", "warning");
+        redrawAll(); // every layer again, at the new size (nothing happens when there are none)
     }, 250);
 }).observe(canvas);
 

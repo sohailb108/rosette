@@ -3,6 +3,8 @@
 // Drawing a curve: the draw() entry point, chunked drawing and animation control.
 
 let lastCurve = null; // the last curve that was drawn, before the zoom is applied
+let layers = []; // every curve on the canvas, oldest first (several with "Keep previous drawing"); lastCurve is the last one
+const MAX_LAYERS = 100; // older layers are forgotten (they stay on the canvas until it is redrawn)
 let drawnFraction = 1; // how much of lastCurve is on the canvas (a stopped animation leaves part of it)
 let currentAnimation = null; // { raf } while an animation (or its recording tail) is active
 
@@ -68,14 +70,10 @@ function draw(doClear, still = false) {
     const notes = []; // shown together after the checks below
 
     // Scale the radii down if they don't fit, or warn that the drawing will be clipped.
-    const total = curve.rings.reduce((sum, ring) => sum + ringExtent(ring), 0);
-    const maxTotal = Math.max(1, Math.min(cw, plotH) / 2 - curve.dotSize);
-    if (total > maxTotal) {
-        if (curve.fit)
-            curve.scale = maxTotal / total;
-        else
-            notes.push(`The combined size of the rings (${Math.round(total)}) is larger than the canvas allows (${Math.floor(maxTotal)}), so the drawing will be clipped. Enable "Fit to canvas" to scale it down.`);
-    }
+    const fit = fitScaleOf(curve);
+    curve.scale = fit.scale;
+    if (fit.clipped)
+        notes.push(`The combined size of the rings (${Math.round(fit.total)}) is larger than the canvas allows (${Math.floor(fit.maxTotal)}), so the drawing will be clipped. Enable "Fit to canvas" to scale it down.`);
 
     // Sampling check: if a ring turns far more than ~0.5 rad between two samples, the
     // points no longer follow the curve and the picture is a moiré (aliasing) pattern.
@@ -85,13 +83,34 @@ function draw(doClear, still = false) {
 
     curve.fitScale = curve.scale; // the zoom (zoom.js) multiplies this
     lastCurve = { ...curve };
+    if (doClear)
+        layers = [];
+    layers.push(lastCurve);
+    if (layers.length > MAX_LAYERS)
+        layers.shift();
     finishDraw(curve, doClear, notes, true);
 }
 
-// Draws the last curve again with the current zoom and pan (zoom.js): static, as a clear draw.
-function redrawLast() {
-    if (lastCurve)
-        finishDraw({ ...lastCurve, doAnimate: false }, true, [], false);
+// How much the radii must shrink to fit the canvas as it is now (Fit to canvas), and whether they overflow it.
+function fitScaleOf(curve) {
+    const total = curve.rings.reduce((sum, ring) => sum + ringExtent(ring), 0);
+    const maxTotal = Math.max(1, Math.min(cw, plotH) / 2 - curve.dotSize);
+    const over = total > maxTotal;
+    return { scale: over && curve.fit ? maxTotal / total : 1, clipped: over && !curve.fit, total, maxTotal };
+}
+
+// Draws every layer again, in order, static and at once (no animation): for a new zoom or a new canvas size.
+// The fit scale is worked out again for the canvas as it is now. Each layer starts when the one before is done.
+function redrawAll() {
+    stopAnimation();
+    const next = k => {
+        if (k >= layers.length)
+            return;
+        const layer = layers[k];
+        layer.fitScale = fitScaleOf(layer).scale;
+        finishDraw({ ...layer, scale: layer.fitScale, doAnimate: false, onDone: () => next(k + 1) }, k === 0, [], false);
+    };
+    next(0);
 }
 
 // The part of drawing shared by Draw (`fresh`) and a redraw for a new zoom.
@@ -166,6 +185,7 @@ function drawCurve(p) {
             currentAnimation = null;
             pauseVideo();
             updateAnimationControls();
+            p.onDone?.();
             return;
         }
 

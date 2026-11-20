@@ -50,7 +50,7 @@ function resetView() {
 function changeView(change) {
     stopAnimation(); // its next points would be drawn with the old view
     hidePreview();
-    if (lastCurve && !stretch) {
+    if (layers.length && !stretch) {
         const c = document.createElement("canvas");
         c.width = canvas.width;
         c.height = canvas.height;
@@ -62,11 +62,11 @@ function changeView(change) {
     view.ox = Math.max(-limit, Math.min(limit, view.ox));
     view.oy = Math.max(-limit, Math.min(limit, view.oy));
     updateZoomUI();
-    if (!lastCurve)
+    if (!layers.length)
         return;
     showStretched();
     clearTimeout(redrawTimer);
-    redrawTimer = setTimeout(() => { redrawTimer = 0; stretch = null; redrawLast(); }, ZOOM_REDRAW_DELAY);
+    redrawTimer = setTimeout(() => { redrawTimer = 0; stretch = null; redrawAll(); }, ZOOM_REDRAW_DELAY);
 }
 
 function showStretched() {
