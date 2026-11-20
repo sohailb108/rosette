@@ -37,7 +37,8 @@ wrapEl.addEventListener("pointerdown", e => {
 wrapEl.addEventListener("pointermove", e => {
     if (!orbitDrag || e.pointerId !== orbitDrag.id)
         return;
-    const dx = e.clientX - orbitDrag.x, dy = e.clientY - orbitDrag.y;
+    const k = screenScale(); // canvas pixels, not screen pixels (the picture may be shrunk)
+    const dx = (e.clientX - orbitDrag.x) / k, dy = (e.clientY - orbitDrag.y) / k;
     orbitDrag.x = e.clientX; orbitDrag.y = e.clientY;
     if (!dx && !dy)
         return;

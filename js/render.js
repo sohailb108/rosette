@@ -108,7 +108,7 @@ function redrawAll() {
             return;
         const layer = layers[k];
         layer.fitScale = fitScaleOf(layer).scale;
-        finishDraw({ ...layer, scale: layer.fitScale, doAnimate: false, onDone: () => next(k + 1) }, k === 0, [], false);
+        finishDraw({ ...layer, source: layer, scale: layer.fitScale, doAnimate: false, onDone: () => next(k + 1) }, k === 0, [], false);
     };
     next(0);
 }
@@ -203,7 +203,7 @@ function drawCurve(p) {
         } else {
             if (animation.resync) { // the spin has stopped: carry on from the last point, at the angle it ended on
                 animation.resync = false;
-                p.rings = lastCurve.rings;
+                p.rings = (p.source || lastCurve).rings; // a redraw of an older layer carries on with its own rings
                 last = pointAt(p, Math.max(0, i - 1));
             }
             if (!p.putDots) {

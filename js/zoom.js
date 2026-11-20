@@ -102,10 +102,10 @@ function zoomTo(z) {
 // Mouse wheel / trackpad pinch: zoom at the pointer. Shift- or right-drag: pan. Two fingers: pinch zooms and moving them orbits.
 // On a phone the picture is shrunk with a CSS transform while the settings sheet covers part of it (sheet.js):
 // screen distances are divided by this scale to get canvas pixels.
-const screenScale = () => canvas.getBoundingClientRect().width / cw || 1;
+const screenScale = () => canvas.getBoundingClientRect().width / canvas.offsetWidth || 1; // the border scales too, so this is the CSS shrink only
 function canvasPoint(e) {
     const r = canvas.getBoundingClientRect(), k = screenScale();
-    return { x: (e.clientX - r.left) / k - cw / 2, y: (e.clientY - r.top) / k - plotH / 2 };
+    return { x: (e.clientX - r.left) / k - canvas.clientLeft - cw / 2, y: (e.clientY - r.top) / k - canvas.clientTop - plotH / 2 };
 }
 wrapEl.addEventListener("wheel", e => {
     e.preventDefault();

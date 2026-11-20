@@ -92,6 +92,7 @@ tabsEl.addEventListener("pointerdown", e => {
 });
 tabsEl.addEventListener("pointermove", e => {
     if (!drag || e.pointerId !== drag.id) return;
+    if (e.pointerType === "mouse" && !e.buttons) { drag = null; return; } // released outside the strip
     const dy = drag.y - e.clientY; // up makes the sheet taller
     if (!drag.moved) {
         if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(drag.x - e.clientX)) return;
@@ -121,7 +122,8 @@ tabsEl.addEventListener("pointercancel", endDrag);
 // ---- closing the sheet: Draw, Randomize and Reset show the whole picture; so does a tap on it ----
 document.getElementById("actions").addEventListener("click", e => {
     const b = e.target.closest("[data-action]");
-    if (b && isNarrow() && !isSide() && ["draw", "randomize", "resetAll"].includes(b.dataset.action))
+    if (b && isNarrow() && !isSide() && ["draw", "randomize", "resetAll"].includes(b.dataset.action)
+        && (b.dataset.action !== "draw" || !validateInputs().length)) // a Draw that fails keeps the sheet open on the bad field
         setSheetStop(0);
 });
 let tap = null;
@@ -163,8 +165,8 @@ function layoutChanged() {
     if (isNarrow()) {
         sheetCards.forEach(c => setCardCollapsed(c, false)); // pages, not folding sections
         updateCardsToggleAll();
-        setSheetStop(isSide() ? 1 : sheetStop);
-        if (isSide()) document.documentElement.style.removeProperty("--dock-h");
+        if (isSide()) document.documentElement.style.removeProperty("--dock-h"); // the panel has no height of its own; the chosen stop is kept for portrait
+        else setSheetStop(sheetStop);
         requestAnimationFrame(showActiveTab);
     } else
         document.documentElement.style.removeProperty("--dock-h");

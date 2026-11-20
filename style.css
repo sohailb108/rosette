@@ -330,6 +330,7 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
         height: var(--dock-h, 70px); transition: height .22s ease; box-shadow: 0 -8px 24px rgba(0, 0, 0, .35);
     }
     .dock.dragging { transition: none; }
+    @media (prefers-reduced-motion: reduce) { .dock { transition: none; } }
     .dock-tabs { display: flex; flex: none; gap: 2px; padding: 0 8px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border); touch-action: pan-x; } /* sideways scrolls the tabs, up and down drags the sheet (sheet.js) */
     .dock-tabs::-webkit-scrollbar { display: none; }
     .dock-tab {
@@ -368,7 +369,7 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
     .topbar { padding-right: calc(10px + env(safe-area-inset-right)); }
     .actions { right: calc(var(--dock-w, 340px) + env(safe-area-inset-right)); padding-right: 12px; }
     .dock {
-        grid-area: dock; position: relative; height: auto; min-width: 0; min-height: 0; overflow: hidden; transition: none; box-shadow: none; border-top: 0; border-left: 1px solid var(--border);
+        grid-area: dock; position: relative; left: auto; right: auto; bottom: auto; height: auto; min-width: 0; min-height: 0; overflow: hidden; transition: none; box-shadow: none; border-top: 0; border-left: 1px solid var(--border);
         padding-right: env(safe-area-inset-right);
     }
     #canvasWrap { --w: min(100%, max(220px, calc(100dvh - var(--topbar-h) - var(--actions-h, 64px) - 2 * var(--stage-pad) - var(--caption-base, 28px)))); }
