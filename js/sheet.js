@@ -13,7 +13,7 @@ const stageEl = document.getElementById("canvasContainer");
 const narrowQuery = window.matchMedia("(max-width: 900px)");
 const sideQuery = window.matchMedia("(max-width: 900px) and (orientation: landscape)");
 const SHEET_STOPS = ["peek", "half", "tall"];
-const SHEET_FRACTIONS = { half: 0.45, tall: 0.7 }; // of the room between the top bar and the action bar
+const SHEET_FRACTIONS = { half: 0.4, tall: 0.7 }; // of the room between the top bar and the action bar
 let sheetStop = 1; // index in SHEET_STOPS; the sheet starts half open
 
 // ---- tabs: one per card, kept in step with the scroller ----

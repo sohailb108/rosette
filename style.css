@@ -305,6 +305,7 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
     .actions .btn { flex: 1 1 auto; padding: 10px 6px; font-size: 13px; }
 
     /* the stage never scrolls: sheet.js shrinks the picture (transform, so the canvas is not resized) to what the dock leaves free */
+    :root { --stage-pad: 6px; } /* little room around the picture: every pixel counts on a phone */
     .stage { overflow: hidden; padding: var(--stage-pad); position: relative; }
     #canvasWrap {
         --w: min(100%, calc(100vw - 2 * var(--stage-pad)));
