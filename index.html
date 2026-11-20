@@ -14,7 +14,7 @@
     <header class="topbar">
         <div class="brand">
             <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2" opacity=".7"/><circle cx="16" cy="16" r="2.5" fill="currentColor"/></svg>
-            <h1>Spirograph</h1><span class="version" id="appVersion">v4.1.0</span>
+            <h1>Spirograph</h1><span class="version" id="appVersion">v4.2.0</span>
         </div>
         <div class="actions" id="actions">
             <button data-action="draw" class="btn primary" id="drawBtn" title="Draw the curve (Enter). It clears the canvas first, unless Keep previous drawing is on.">Draw</button>
@@ -61,7 +61,10 @@
         </div>
     </main>
 
-    <aside class="panel" aria-label="Parameters">
+    <div class="dock" id="dock">
+    <button type="button" class="dock-grip" id="dockGrip" aria-expanded="false" aria-controls="dockPanel" aria-label="Settings panel: tap or drag to open or close"><span></span></button>
+    <div class="dock-tabs" id="dockTabs" role="tablist" aria-label="Settings sections"></div>
+    <aside class="panel" id="dockPanel" aria-label="Parameters">
 
         <div class="col">
         <section class="card">
@@ -140,6 +143,7 @@
         </div>
 
     </aside>
+    </div>
     <footer class="app-foot" id="appFoot"></footer>
 
 
@@ -222,6 +226,7 @@
     <script src="js/preview.js"></script>
     <script src="js/orbit.js"></script>
     <script src="js/spin.js"></script>
+    <script src="js/sheet.js"></script>
     <script src="main.js"></script>
     <script>document.getElementById("appFoot").textContent = "Spirograph " + document.getElementById("appVersion").textContent;</script>
 </body>

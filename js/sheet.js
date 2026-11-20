@@ -1,0 +1,177 @@
+"use strict";
+
+// The settings on a narrow screen (style.css, "narrow screens"). The cards sit side by side in a scroller that snaps to one
+// card: swipe sideways to change card, or tap a name in the tab strip. In portrait the whole dock is a bottom sheet with
+// three heights (peek: only the tabs, half, tall); drag the grip, tap it, or tap the picture to change it.
+// The sheet covers part of the canvas, so the picture is shrunk to the space left above it with a CSS transform.
+// A transform does not change the canvas's size, so the drawing is neither cleared nor redrawn while the sheet moves.
+
+const dockEl = document.getElementById("dock");
+const gripEl = document.getElementById("dockGrip");
+const tabsEl = document.getElementById("dockTabs");
+const pagerEl = document.getElementById("dockPanel");
+const stageEl = document.getElementById("canvasContainer");
+const narrowQuery = window.matchMedia("(max-width: 900px)");
+const sideQuery = window.matchMedia("(max-width: 900px) and (orientation: landscape)");
+const SHEET_STOPS = ["peek", "half", "tall"];
+const SHEET_FRACTIONS = { half: 0.45, tall: 0.7 }; // of the room between the top bar and the action bar
+let sheetStop = 1; // index in SHEET_STOPS; the sheet starts half open
+
+// ---- tabs: one per card, kept in step with the scroller ----
+const sheetCards = [...document.querySelectorAll("section.card")];
+const sheetTabs = sheetCards.map((card, i) => {
+    const tab = document.createElement("button");
+    tab.type = "button";
+    tab.className = "dock-tab";
+    tab.setAttribute("role", "tab");
+    tab.textContent = card.querySelector("h2").textContent.replace(/^3D view$/, "3D");
+    tab.addEventListener("click", () => {
+        gotoCard(i);
+        if (!isSide() && sheetStop === 0)
+            setSheetStop(1);
+    });
+    tabsEl.append(tab);
+    return tab;
+});
+
+const isNarrow = () => narrowQuery.matches;
+const isSide = () => sideQuery.matches;
+
+function currentCard() {
+    return Math.max(0, Math.min(sheetCards.length - 1, Math.round(pagerEl.scrollLeft / (pagerEl.clientWidth || 1))));
+}
+
+function gotoCard(i) {
+    pagerEl.scrollTo({ left: i * pagerEl.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+function showActiveTab() {
+    const now = currentCard();
+    sheetTabs.forEach((t, i) => {
+        t.setAttribute("aria-selected", i === now);
+        t.tabIndex = i === now ? 0 : -1;
+    });
+    sheetTabs[now].scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+let tabFrame = 0;
+pagerEl.addEventListener("scroll", () => { if (!tabFrame) tabFrame = requestAnimationFrame(() => { tabFrame = 0; showActiveTab(); }); }, { passive: true });
+tabsEl.addEventListener("keydown", e => { // arrow keys move between the tabs
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!d) return;
+    const i = Math.max(0, Math.min(sheetCards.length - 1, currentCard() + d));
+    gotoCard(i);
+    sheetTabs[i].focus();
+    e.preventDefault();
+});
+
+// ---- the sheet's heights ----
+function sheetRoom() { // the height the sheet may use: all the room between the top bar and the action bar
+    const top = document.querySelector(".topbar").offsetHeight;
+    return Math.max(120, dockEl.parentElement.clientHeight - top - parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--actions-h") || 64));
+}
+const peekHeight = () => gripEl.offsetHeight + tabsEl.offsetHeight + 1;
+function stopHeight(i) {
+    const peek = peekHeight();
+    return i === 0 ? peek : Math.max(peek + 80, Math.round(sheetRoom() * SHEET_FRACTIONS[SHEET_STOPS[i]]));
+}
+
+function setSheetStop(i) {
+    sheetStop = i;
+    gripEl.setAttribute("aria-expanded", i > 0);
+    applySheetHeight(stopHeight(i));
+}
+function applySheetHeight(h) {
+    document.documentElement.style.setProperty("--dock-h", Math.round(h) + "px");
+}
+
+// Drag the grip: the sheet follows the finger, and settles on the nearest height (thrown in the direction of a flick).
+let drag = null;
+gripEl.addEventListener("pointerdown", e => {
+    if (isSide() || e.button !== 0) return;
+    drag = { id: e.pointerId, y: e.clientY, h: dockEl.offsetHeight, t: e.timeStamp, v: 0, moved: false, lastY: e.clientY, lastT: e.timeStamp };
+    gripEl.setPointerCapture(e.pointerId);
+});
+gripEl.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dy = drag.y - e.clientY; // up makes the sheet taller
+    if (!drag.moved && Math.abs(dy) < 6) return;
+    if (!drag.moved) { drag.moved = true; dockEl.classList.add("dragging"); }
+    const dt = e.timeStamp - drag.lastT;
+    if (dt > 0) drag.v = (drag.lastY - e.clientY) / dt; // px per ms, positive: up
+    drag.lastY = e.clientY; drag.lastT = e.timeStamp;
+    applySheetHeight(Math.max(peekHeight(), Math.min(sheetRoom(), drag.h + dy)));
+});
+function endGripDrag(e, commit = true) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    dockEl.classList.remove("dragging");
+    if (!d.moved) { // a tap: open or close
+        if (commit) setSheetStop(sheetStop === 0 ? 1 : 0);
+        return;
+    }
+    const h = dockEl.offsetHeight + d.v * 150; // where a flick would carry it
+    let best = 0;
+    SHEET_STOPS.forEach((_, i) => { if (Math.abs(stopHeight(i) - h) < Math.abs(stopHeight(best) - h)) best = i; });
+    setSheetStop(best);
+}
+gripEl.addEventListener("pointerup", e => endGripDrag(e));
+gripEl.addEventListener("pointercancel", e => endGripDrag(e, false));
+
+// ---- closing the sheet: Draw, Randomize and Reset show the whole picture; so does a tap on it ----
+document.getElementById("actions").addEventListener("click", e => {
+    const b = e.target.closest("[data-action]");
+    if (b && isNarrow() && !isSide() && ["draw", "randomize", "resetAll"].includes(b.dataset.action))
+        setSheetStop(0);
+});
+let tap = null;
+stageEl.addEventListener("pointerdown", e => { tap = e.isPrimary && !e.target.closest("button") ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null; });
+stageEl.addEventListener("pointermove", e => { if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8) tap = null; });
+stageEl.addEventListener("pointercancel", () => { tap = null; });
+stageEl.addEventListener("pointerup", e => {
+    const t = tap;
+    tap = null;
+    if (t && e.isPrimary && e.timeStamp - t.t < 400 && isNarrow() && !isSide() && sheetStop > 0)
+        setSheetStop(0);
+});
+
+// ---- shrink the picture to the space the sheet leaves ----
+function fitPicture() {
+    if (!isNarrow()) {
+        wrapEl.style.removeProperty("--s");
+        wrapEl.style.removeProperty("--ty");
+        return;
+    }
+    // layout size, which the transform does not change
+    const w = wrapEl.offsetWidth, h = wrapEl.offsetHeight;
+    const cs = getComputedStyle(stageEl);
+    const pad = parseFloat(cs.paddingTop) || 0, padBottom = isSide() ? parseFloat(cs.paddingBottom) || 0 : pad;
+    const room = stageEl.getBoundingClientRect();
+    const bottom = isSide() ? room.bottom : Math.min(room.bottom, dockEl.getBoundingClientRect().top);
+    const availH = Math.max(40, bottom - room.top - pad - padBottom), availW = Math.max(40, stageEl.clientWidth - 2 * pad);
+    const s = Math.max(0.2, Math.min(1, availH / h, availW / w));
+    wrapEl.style.setProperty("--s", +s.toFixed(4));
+    wrapEl.style.setProperty("--ty", Math.max(0, Math.round((availH - h * s) / 2)) + "px"); // centred in what is left
+}
+let fitFrame = 0;
+const scheduleFit = () => { if (!fitFrame) fitFrame = requestAnimationFrame(() => { fitFrame = 0; fitPicture(); }); };
+const fitObserver = new ResizeObserver(scheduleFit);
+[wrapEl, dockEl, stageEl].forEach(el => fitObserver.observe(el));
+
+// ---- portrait, landscape, or a wide screen: set the layout up again when it changes ----
+function layoutChanged() {
+    if (isNarrow()) {
+        sheetCards.forEach(c => setCardCollapsed(c, false)); // pages, not folding sections
+        updateCardsToggleAll();
+        setSheetStop(isSide() ? 1 : sheetStop);
+        if (isSide()) document.documentElement.style.removeProperty("--dock-h");
+        requestAnimationFrame(showActiveTab);
+    } else
+        document.documentElement.style.removeProperty("--dock-h");
+    scheduleFit();
+}
+narrowQuery.addEventListener("change", layoutChanged);
+sideQuery.addEventListener("change", layoutChanged);
+addEventListener("resize", () => { if (isNarrow() && !isSide() && !drag) setSheetStop(sheetStop); }); // keep the fractions
+showActiveTab();
+layoutChanged();

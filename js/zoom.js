@@ -100,9 +100,12 @@ function zoomTo(z) {
 }
 
 // Mouse wheel / trackpad pinch: zoom at the pointer. Shift- or right-drag: pan. Two fingers: pinch zooms and moving them orbits.
+// On a phone the picture is shrunk with a CSS transform while the settings sheet covers part of it (sheet.js):
+// screen distances are divided by this scale to get canvas pixels.
+const screenScale = () => canvas.getBoundingClientRect().width / cw || 1;
 function canvasPoint(e) {
-    const r = canvas.getBoundingClientRect();
-    return { x: e.clientX - r.left - cw / 2, y: e.clientY - r.top - plotH / 2 };
+    const r = canvas.getBoundingClientRect(), k = screenScale();
+    return { x: (e.clientX - r.left) / k - cw / 2, y: (e.clientY - r.top) / k - plotH / 2 };
 }
 wrapEl.addEventListener("wheel", e => {
     e.preventDefault();
@@ -130,17 +133,18 @@ wrapEl.addEventListener("pointermove", e => {
     const now = { x: e.clientX, y: e.clientY };
     if (pointers.size === 1 && canPan(e)) {
         wrapEl.setPointerCapture(e.pointerId);
-        changeView(() => { view.ox += now.x - prev.x; view.oy += now.y - prev.y; });
+        const k = screenScale();
+        changeView(() => { view.ox += (now.x - prev.x) / k; view.oy += (now.y - prev.y) / k; });
     } else if (pointers.size === 2) {
         const [a, b] = [...pointers.values()];
         const other = a === prev ? b : a;
         const centre = (p, q) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
         const c0 = centre(prev, other), c1 = centre(now, other);
         const d0 = Math.hypot(prev.x - other.x, prev.y - other.y), d1 = Math.hypot(now.x - other.x, now.y - other.y);
-        const r = canvas.getBoundingClientRect();
-        const mx = c1.x - r.left - cw / 2, my = c1.y - r.top - plotH / 2;
+        const r = canvas.getBoundingClientRect(), k = screenScale();
+        const mx = (c1.x - r.left) / k - cw / 2, my = (c1.y - r.top) / k - plotH / 2;
         const z = Math.max(1, Math.min(ZOOM_MAX, view.zoom * (d0 > 0 ? d1 / d0 : 1)));
-        viewGesture(c1.x - c0.x, c1.y - c0.y, z, mx, my); // pinch zooms, moving both fingers orbits (orbit.js)
+        viewGesture((c1.x - c0.x) / k, (c1.y - c0.y) / k, z, mx, my); // pinch zooms, moving both fingers orbits (orbit.js)
     }
     pointers.set(e.pointerId, now);
 });
