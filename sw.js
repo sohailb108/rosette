@@ -1,5 +1,5 @@
 // Offline cache. Bump CACHE_VERSION on every release so installed copies pick up the new files.
-const CACHE_VERSION = "4.3.1";
+const CACHE_VERSION = "4.3.2";
 const CACHE = "spirograph-" + CACHE_VERSION;
 const FILES = [
     "./",
@@ -56,6 +56,8 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
     if (event.request.method !== "GET") return;
     event.respondWith(
-        caches.match(event.request, { ignoreSearch: true }).then((hit) => hit || fetch(event.request))
+        caches.match(event.request, { ignoreSearch: true })
+            .then((hit) => hit || fetch(event.request))
+            .catch(() => event.request.mode === "navigate" ? caches.match("index.html") : Response.error())
     );
 });

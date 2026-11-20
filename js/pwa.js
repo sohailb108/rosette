@@ -13,9 +13,11 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
             });
         }).catch(() => { /* no service worker: the app still works online */ });
 
+        // A first install also fires controllerchange (clients.claim); only an update should reload.
+        const hadController = !!navigator.serviceWorker.controller;
         let reloading = false;
         navigator.serviceWorker.addEventListener("controllerchange", () => {
-            if (reloading) return;
+            if (!hadController || reloading) return;
             reloading = true;
             location.reload();
         });
