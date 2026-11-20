@@ -1,6 +1,6 @@
 // Turning the 3D view by hand (View X / View Y in the form):
 //  - mouse or pen: dragging on the canvas orbits; Shift-drag or right-drag pans (zoom.js);
-//  - touch: two fingers pinch to zoom and move together to orbit (one finger pans when zoomed, else scrolls the page).
+//  - touch: two fingers pinch to zoom and move together to orbit (one finger pans when zoomed; otherwise it does nothing: the page does not scroll).
 // While you drag the curve is shown on the preview layer (fast, up to 60,000 points); when you let go it is
 // drawn properly, as a static clear draw that replaces the current History entry instead of adding one.
 // Clicking the axis guide (gizmo.js) turns the view back to the front.

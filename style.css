@@ -55,6 +55,15 @@ body {
 .ico { display: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .app-foot { display: none; }
 .aico { display: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } /* the action buttons' icons: shown in a phone held sideways, where they live in the top bar */
+.toggle { position: relative; user-select: none; display: inline-flex; align-items: center; justify-content: center; } /* Animate: a button that stays pressed while it is on; its checkbox is the real control */
+.toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.toggle:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--surface-2)); }
+.toggle:not(:has(input:checked)) { color: var(--muted); border-style: dashed; background: transparent; } /* off must look off, not just plain */
+.toggle .albl::before { content: "\25CF\00a0"; color: var(--accent-hover); font-size: .8em; } /* a lit dot when on, an empty ring when off */
+.toggle:not(:has(input:checked)) .albl::before { content: "\25CB\00a0"; color: inherit; }
+.toggle .slash { display: none; stroke: #f87171; }
+.toggle:not(:has(input:checked)) .slash { display: inline; } /* the icon is struck through when off */
+.toggle:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
 
 .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: transparent; }
@@ -304,6 +313,17 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
         background: var(--surface); border-top: 1px solid var(--border);
     }
     .actions .btn { flex: 1 1 auto; padding: 10px 6px; font-size: 13px; }
+    /* Animate, Pause and Stop are icons here, so all six fit in one row (title and aria-label say what they are) */
+    .actions .ionly { flex: none; display: grid; place-items: center; padding: 10px; }
+    .actions .ionly .aico { display: block; }
+    .actions .ionly .albl { display: none; }
+    .actions .btn .ico-play, .actions #pauseBtn[data-resume="1"] .ico-pause { display: none; }
+    .actions #pauseBtn[data-resume="1"] .ico-play { display: block; }
+    @media (max-width: 400px) { /* the narrowest phones: a little tighter, still one row */
+        .actions { gap: 4px; padding-left: calc(8px + env(safe-area-inset-left)); padding-right: calc(8px + env(safe-area-inset-right)); }
+        .actions .btn { padding: 10px 4px; font-size: 12.5px; }
+        .actions .ionly { padding: 10px 8px; }
+    }
 
     /* the stage never scrolls: sheet.js shrinks the picture (transform, so the canvas is not resized) to what the dock leaves free */
     :root { --stage-pad: 6px; } /* little room around the picture: every pixel counts on a phone */
@@ -363,6 +383,16 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
     .ggrid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
     .gcard-delete, .gcard-rename-btn, .gcard-save { display: grid; } /* no hover on touch screens */
 }
+/* a medium window (a small laptop, a tablet held sideways): the top bar is tight, so the buttons on its right are icons too */
+@media (min-width: 901px) and (max-width: 1240px) {
+    .topbar { gap: 10px; padding: 0 12px; }
+    .version { display: none; }
+    .actions { gap: 6px; }
+    .actions .btn { padding: 7px 10px; }
+    .topbar .btn:has(> .ico) { display: grid; place-items: center; grid-auto-flow: column; gap: 2px; padding: 7px; }
+    .topbar .ico { display: block; }
+    .topbar .lbl { display: none; }
+}
 @media (max-width: 900px) and (orientation: landscape) {
     /* a phone held sideways is too short for a sheet: the dock is a column at the right, the canvas takes the rest */
     .app { grid-template-columns: minmax(0, 1fr) var(--dock-w, 340px); grid-template-areas: "top top" "stage dock"; padding-right: 0; padding-bottom: 0; }
@@ -370,12 +400,11 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
     .topbar { padding-right: calc(10px + env(safe-area-inset-right)); }
     /* the actions leave the bottom of the screen for the top bar, as icons (Draw keeps its word), so the picture gets the height */
     .actions { position: static; flex-wrap: nowrap; gap: 6px; padding: 0; background: none; border-top: 0; margin-right: 4px; }
-    .actions .btn { flex: none; display: grid; place-items: center; padding: 7px; }
+    .actions .btn, .actions .ionly { flex: none; display: grid; place-items: center; padding: 7px; }
     .actions #drawBtn { padding: 7px 14px; }
     .actions .albl { display: none; }
     .actions .aico { display: block; }
-    .actions .ico-play, .actions #pauseBtn[data-resume="1"] .ico-pause { display: none; }
-    .actions #pauseBtn[data-resume="1"] .ico-play { display: block; }
+
     .dock {
         grid-area: dock; position: relative; left: auto; right: auto; bottom: auto; height: auto; min-width: 0; min-height: 0; overflow: hidden; transition: none; box-shadow: none; border-top: 0; border-left: 1px solid var(--border);
         padding-right: env(safe-area-inset-right);

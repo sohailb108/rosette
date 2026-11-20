@@ -115,7 +115,7 @@ wrapEl.addEventListener("wheel", e => {
 }, { passive: false });
 
 // Panning: Shift-drag or right-drag with a mouse (zoomed or not), one finger on a touch screen only when
-// zoomed (otherwise it scrolls the page). A plain mouse drag orbits (orbit.js).
+// zoomed (otherwise nothing: the page does not scroll). A plain mouse drag orbits (orbit.js).
 const canPan = e => e.pointerType === "touch" ? view.zoom > 1 : e.shiftKey || e.button === 2 || (e.buttons & 2) !== 0;
 wrapEl.addEventListener("contextmenu", e => e.preventDefault()); // a right-drag pans
 const pointers = new Map(); // pointerId -> { x, y }
@@ -141,8 +141,8 @@ wrapEl.addEventListener("pointermove", e => {
         const centre = (p, q) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
         const c0 = centre(prev, other), c1 = centre(now, other);
         const d0 = Math.hypot(prev.x - other.x, prev.y - other.y), d1 = Math.hypot(now.x - other.x, now.y - other.y);
-        const r = canvas.getBoundingClientRect(), k = screenScale();
-        const mx = (c1.x - r.left) / k - cw / 2, my = (c1.y - r.top) / k - plotH / 2;
+        const k = screenScale();
+        const { x: mx, y: my } = canvasPoint({ clientX: c1.x, clientY: c1.y });
         const z = Math.max(1, Math.min(ZOOM_MAX, view.zoom * (d0 > 0 ? d1 / d0 : 1)));
         viewGesture((c1.x - c0.x) / k, (c1.y - c0.y) / k, z, mx, my); // pinch zooms, moving both fingers orbits (orbit.js)
     }

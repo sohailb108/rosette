@@ -58,7 +58,8 @@ pagerEl.addEventListener("scroll", () => { if (!tabFrame) tabFrame = requestAnim
 tabsEl.addEventListener("keydown", e => { // arrow keys move between the tabs
     const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!d) return;
-    const i = Math.max(0, Math.min(sheetCards.length - 1, currentCard() + d));
+    const here = sheetTabs.indexOf(document.activeElement); // the focused tab, so quick presses do not read a half-scrolled pager
+    const i = Math.max(0, Math.min(sheetCards.length - 1, (here < 0 ? currentCard() : here) + d));
     gotoCard(i);
     sheetTabs[i].focus();
     e.preventDefault();
@@ -111,13 +112,19 @@ function endDrag(e) {
     drag = null;
     dockEl.classList.remove("dragging");
     if (!d.moved) return; // a tap: the tab's own click handles it
-    const h = dockEl.offsetHeight + d.v * 150; // where a flick would carry it
+    const v = e.timeStamp - d.lastT > 100 ? 0 : d.v; // resting before letting go is not a flick
+    const h = dockEl.offsetHeight + v * 150; // where a flick would carry it
     let best = 0;
     SHEET_STOPS.forEach((_, i) => { if (Math.abs(stopHeight(i) - h) < Math.abs(stopHeight(best) - h)) best = i; });
     setSheetStop(best);
 }
 tabsEl.addEventListener("pointerup", endDrag);
 tabsEl.addEventListener("pointercancel", endDrag);
+
+// A field that gets focus (a Draw with a wrong value focuses it) must not stay hidden behind a folded sheet.
+pagerEl.addEventListener("focusin", () => { if (isNarrow() && !isSide() && sheetStop === 0) setSheetStop(1); });
+// The action bar's height sets how much room the sheet has: work the stops out again when it is measured or changes.
+new ResizeObserver(() => { if (isNarrow() && !isSide() && !drag) setSheetStop(sheetStop); }).observe(document.getElementById("actions"));
 
 // ---- closing the sheet: Draw, Randomize and Reset show the whole picture; so does a tap on it ----
 document.getElementById("actions").addEventListener("click", e => {

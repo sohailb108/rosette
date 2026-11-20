@@ -45,6 +45,12 @@ function togglePause() {
 
 // `still`: no animation (used after turning the view by hand, see orbit.js).
 function draw(doClear, still = false) {
+    if (doClear)
+        redrawing = false, afterRedraw = null; // the redraw is replaced by the new picture
+    else if (redrawing) { // a layer drawn on top waits until the older ones are back on the canvas
+        afterRedraw = () => draw(doClear, still);
+        return;
+    }
     const errors = validateInputs();
     if (errors.length) {
         document.getElementById(errors[0].id).focus();
@@ -101,14 +107,24 @@ function fitScaleOf(curve) {
 
 // Draws every layer again, in order, static and at once (no animation): for a new zoom or a new canvas size.
 // The fit scale is worked out again for the canvas as it is now. Each layer starts when the one before is done.
+// While it runs, Pause and Stop are off and a Draw on top of the layers waits (see draw()), so the chain is not cut short.
+let redrawing = false;
+let afterRedraw = null; // a Draw (without clearing) that came in during a redraw
 function redrawAll() {
     stopAnimation();
+    redrawing = true;
+    afterRedraw = null;
     const next = k => {
-        if (k >= layers.length)
+        if (k >= layers.length) {
+            redrawing = false;
+            const later = afterRedraw;
+            afterRedraw = null;
+            later?.();
             return;
+        }
         const layer = layers[k];
         layer.fitScale = fitScaleOf(layer).scale;
-        finishDraw({ ...layer, source: layer, scale: layer.fitScale, doAnimate: false, onDone: () => next(k + 1) }, k === 0, [], false);
+        finishDraw({ ...layer, source: layer, redraw: true, scale: layer.fitScale, doAnimate: false, onDone: () => next(k + 1) }, k === 0, [], false);
     };
     next(0);
 }
@@ -166,7 +182,7 @@ function drawCurve(p) {
         beginVideo();
 
     drawnFraction = 0;
-    const animation = { raf: 0, paused: false, finished: false, frame: null, record: !!animate, resync: false };
+    const animation = { raf: 0, paused: false, finished: false, frame: null, record: !!animate, resync: false, redraw: !!p.redraw };
     currentAnimation = animation;
     let tailStart = null;
     setProgress(0);
@@ -234,6 +250,13 @@ function drawCurve(p) {
             imageBtn.disabled = false;
             animation.finished = true; // only the video tail is left, so Pause no longer applies
             updateAnimationControls();
+            if (!animate) { // nothing is recorded: done now, so the next layer of a redraw starts in this frame
+                currentAnimation = null;
+                pauseVideo();
+                updateAnimationControls();
+                p.onDone?.();
+                return;
+            }
         }
         animation.raf = requestAnimationFrame(frame);
     };

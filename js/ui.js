@@ -114,12 +114,12 @@ function startToastTimer(el, ms) {
 
 function updateAnimationControls() {
     const a = currentAnimation;
-    pauseBtn.disabled = !a || a.finished;
+    pauseBtn.disabled = !a || a.finished || a.redraw;
     const resume = !!(a && a.paused);
     pauseBtn.querySelector(".albl").textContent = pauseBtn.title = resume ? "Resume" : "Pause";
     pauseBtn.setAttribute("aria-label", pauseBtn.title);
     pauseBtn.dataset.resume = resume ? "1" : ""; // landscape shows an icon: play when paused, pause otherwise
-    stopBtn.disabled = !a;
+    stopBtn.disabled = !a || a.redraw; // a redraw (zoom, new canvas size) is quick and must finish
 }
 
 function setProgress(fraction) {
