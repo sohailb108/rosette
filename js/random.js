@@ -137,7 +137,7 @@ function resetAll() {
     Object.assign(p, {
         rings: RESET_RINGS.map(g => ({ ...g })),
         turns: 1, step: 0.005,
-        stops: DEFAULT_STOPS.map(s => [...s]), colorMode: "gradient", gradType: "linear", colorAngle: 45,
+        stops: DEFAULT_STOPS.map(s => [...s]), colorMode: "gradient", gradType: "radial", colorAngle: 45,
         viewX: 0, viewY: 0, perspective: 0, depthCue: false,
     });
     applyParams(p);
