@@ -103,3 +103,9 @@ Paste with the **Paste** button (this is the older three-ring format, which is s
 - `lib/CanvasRecorder.js` – video recording
 - `PROBLEMS.md` – review notes and what was fixed
 - `THIRD_PARTY.md` – licences of bundled code
+
+## Installing / offline (PWA)
+
+On a secure origin (the live site, or `localhost`) the page can be installed from the browser and then works offline.
+`sw.js` caches the app files; **on every release bump `CACHE_VERSION` in `sw.js`** (next to the version in `index.html`)
+and add any new file to its `FILES` list. Open copies then show a "new version available" bar with a Reload button.
