@@ -113,7 +113,7 @@ function setRings(rings) {
             `<div class="field" id="ratioField${n}"><label for="txtRatio${n}">Ratio (height / width)</label><input type="text" id="txtRatio${n}" autocomplete="off" spellcheck="false"></div>` +
             `<div class="field"><label for="txtTiltX${n}">Tilt X (\u00b0)</label><input type="text" id="txtTiltX${n}" autocomplete="off" spellcheck="false"></div>` +
             `<div class="field"><label for="txtTiltY${n}">Tilt Y (\u00b0)</label><input type="text" id="txtTiltY${n}" autocomplete="off" spellcheck="false"></div>` +
-            (k === 0 ? "" : `<label class="switch span-row" for="chkFollow${n}" title="The tilt turns with the previous ring, so the tilted plane precesses like a rolling coin"><span>Tilt follows path<small class="hint">Tilt turns with the previous ring</small></span><input type="checkbox" id="chkFollow${n}"></label>`) + `</div>`;
+            (k === 0 ? "" : `<label class="switch span-row" for="chkFollow${n}" title="The tilt turns with the previous ring, so the tilted plane precesses like a rolling coin"><span>Tilt follows path</span><input type="checkbox" id="chkFollow${n}"></label>`) + `</div>`;
         ringList.append(row);
         row.querySelector(`#txtRadius${n}`).value = g.r;
         row.querySelector(`#selShape${n}`).value = g.shape;

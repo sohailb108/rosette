@@ -168,7 +168,7 @@ function ringsOf(p) {
         const T = matMul(rotY(ring.tiltY), rotX(ring.tiltX));
         const M = matMul(view, T);
         ring.m = [M[0][0], M[0][1], M[1][0], M[1][1], M[2][0], M[2][1]];
-        // "Follow path": the tilt turns about the screen axis with the ring it sits on (the one before it),
+        // "Tilt follows path": the tilt turns about the screen axis with the ring it sits on (the one before it),
         // so the tilted plane precesses instead of staying fixed. Needs a ring before it and a tilt.
         ring.follow = ring.follow && k > 0 && !!(ring.tiltX || ring.tiltY);
         if (ring.follow) {
