@@ -101,7 +101,6 @@ Paste with the **Paste** button (this is the older three-ring format, which is s
 - `main.js` – start-up
   (plain scripts sharing one global scope, loaded in this order by `index.html`, so the page still works from `file://`)
 - `lib/CanvasRecorder.js` – video recording
-- `PROBLEMS.md` – review notes and what was fixed
 - `THIRD_PARTY.md` – licences of bundled code
 
 ## Installing / offline (PWA)
