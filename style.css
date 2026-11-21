@@ -675,8 +675,12 @@ dialog.sheet::backdrop { background: rgba(5, 5, 10, .7); backdrop-filter: blur(3
     width: max-content;
     max-width: calc(100vw - 32px);
 }
-/* phone: the text on its own row, the buttons under it */
+/* phone: full width above the action bar, the text on its own row, Reload wide and the close button beside it */
 @media (max-width: 600px) {
-    #updateBar { flex-wrap: wrap; }
+    #updateBar {
+        flex-wrap: wrap; left: 12px; right: 12px; transform: none; width: auto; max-width: none;
+        bottom: calc(var(--actions-h, 64px) + 12px + env(safe-area-inset-bottom));
+    }
     #updateBar > span { flex: 1 0 100%; }
+    #updateBar [data-update] { flex: 1; }
 }
