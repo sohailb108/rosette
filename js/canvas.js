@@ -119,19 +119,19 @@ function saveImage() {
 
 // Builds the parameter caption text for a curve.
 function captionFor(p) {
-    const mode = p.putDots ? `dots ${p.dotSize}px` : `lines ${p.dotSize}px`;
+    const mode = p.putDots ? `D=${p.dotSize}px` : `L=${p.dotSize}px`;
     const shapes = p.rings.map(ring => ring.shape === "circle" ? "" :
-        `, shape${ring.n}=${ring.shape}` + (ring.shape === "ellipse" || ring.shape === "rectangle" ? ` ${ring.ratio}` : "")).join("");
+        `, SH${ring.n}=${ring.shape}` + (ring.shape === "ellipse" || ring.shape === "rectangle" ? ` ${ring.ratio}` : "")).join("");
     const colors = p.stops.map(s => s[1]).join(", ");
-    const colorText = p.colorMode === "solid" ? `Color: ${p.stops[0][1]}`
-        : p.colorMode === "curve" ? `Colors along the curve: ${colors}`
-        : `Colors (${p.gradType || "linear"} gradient, ${p.colorAngle}\u00b0): ${colors}`;
+    const colorText = p.colorMode === "solid" ? `C=${p.stops[0][1]}`
+        : p.colorMode === "curve" ? `C(curve)=${colors}`
+        : `C(${p.gradType || "linear"} ${p.colorAngle}\u00b0)=${colors}`;
     const radii = p.rings.map(ring => `R${ring.n}=${ring.r}`).join(", ");
     const speeds = p.rings.filter(ring => ring.n > 1).map(ring => `S${ring.n}=${ring.speed}`).join(", ");
-    const tilts = p.rings.map(ring => ring.tiltX || ring.tiltY ? `, tilt${ring.n}=${ring.tiltX || 0}/${ring.tiltY || 0}` : "").join("");
-    const view = p.viewX || p.viewY ? `, view=${p.viewX || 0}/${p.viewY || 0}` : "";
-    const look = (p.perspective ? `, perspective=${p.perspective}` : "") + (p.depthCue ? ", depth cue" : "");
-    return `${radii}${shapes}${speeds ? ", " + speeds : ""}${tilts}${view}${look}, P=${p.step}, T=${p.turns}, ${mode}, ${colorText}`;
+    const tilts = p.rings.map(ring => ring.tiltX || ring.tiltY ? `, T${ring.n}=${ring.tiltX || 0}/${ring.tiltY || 0}` + (ring.follow ? `, F${ring.n}=${ring.followSpeed ?? "auto"}` : "") : "").join("");
+    const view = p.viewX || p.viewY ? `, V=${p.viewX || 0}/${p.viewY || 0}` : "";
+    const look = (p.perspective ? `, PRS=${p.perspective}` : "") + (p.depthCue ? ", DC" : "");
+    return `${radii}${shapes}${speeds ? ", " + speeds : ""}${tilts}${view}${look}, STP=${p.step}, TN=${p.turns}, ${mode}, ${colorText}`;
 }
 
 // Splits text into lines that fit the canvas width, breaking on spaces.

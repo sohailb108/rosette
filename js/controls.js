@@ -112,8 +112,8 @@ function setRings(rings) {
             `<div class="field"><label for="selShape${n}">Shape</label><select id="selShape${n}">` +
             SHAPES.map(s => `<option value="${s}">${s[0].toUpperCase() + s.slice(1)}</option>`).join("") + `</select></div>${speed}` +
             `<div class="field" id="ratioField${n}"><label for="txtRatio${n}">Ratio (height / width)</label><input type="text" id="txtRatio${n}" autocomplete="off" spellcheck="false"></div>` +
-            `<div class="field"><label for="txtTiltX${n}">Tilt X (\u00b0)</label><input type="text" id="txtTiltX${n}" autocomplete="off" spellcheck="false"></div>` +
-            `<div class="field"><label for="txtTiltY${n}">Tilt Y (\u00b0)</label><input type="text" id="txtTiltY${n}" autocomplete="off" spellcheck="false"></div>` +
+            `<div class="field"><div class="label-row"><label for="txtTiltX${n}">Tilt X (\u00b0)</label><button type="button" class="mini" data-reset="txtTiltX${n}" title="Set Tilt X back to 0">Reset</button></div><input type="text" id="txtTiltX${n}" autocomplete="off" spellcheck="false"></div>` +
+            `<div class="field"><div class="label-row"><label for="txtTiltY${n}">Tilt Y (\u00b0)</label><button type="button" class="mini" data-reset="txtTiltY${n}" title="Set Tilt Y back to 0">Reset</button></div><input type="text" id="txtTiltY${n}" autocomplete="off" spellcheck="false"></div>` +
             (k === 0 ? "" : `<div class="follow-line"><label class="switch" for="chkFollow${n}" title="The tilt turns with the previous ring, so the tilted plane precesses like a rolling coin"><span>Tilt follows path<small class="hint">Tilt turns with the previous ring</small></span><input type="checkbox" id="chkFollow${n}"></label>` +
                 `<div class="field" id="followSpeedField${n}"><div class="label-row"><label for="txtFollowSpeed${n}" title="How fast the tilt turns, relative to ring 1. Blank (auto) = the speed of the previous ring; type this ring's own speed to follow its spin.">Tilt speed</label></div><input type="text" id="txtFollowSpeed${n}" placeholder="auto" title="Tilt speed: blank (auto) = the speed of the previous ring" autocomplete="off" spellcheck="false"></div></div>`) + `</div>`;
         ringList.append(row);
@@ -143,6 +143,11 @@ function setRings(rings) {
             row.querySelector("#speedField" + n).after(speedSlider);
         }
         addShapeButtons("selShape" + n, ringSyncers);
+        row.querySelectorAll("[data-reset]").forEach(b => b.addEventListener("click", () => {
+            const input = row.querySelector("#" + b.dataset.reset);
+            input.value = 0;
+            notifyInput(input);
+        }));
         // the one-row summary of a collapsed ring follows its fields
         const updateSummary = () => {
             const get = id => row.querySelector("#" + id).value;

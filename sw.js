@@ -1,5 +1,5 @@
 // Offline cache. Bump CACHE_VERSION on every release so installed copies pick up the new files.
-const CACHE_VERSION = "4.6.1";
+const CACHE_VERSION = "4.7.0";
 const CACHE = "rosette-" + CACHE_VERSION;
 const FILES = [
     "./",
