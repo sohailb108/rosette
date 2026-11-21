@@ -115,7 +115,7 @@ function setRings(rings) {
             `<div class="field"><label for="txtTiltX${n}">Tilt X (\u00b0)</label><input type="text" id="txtTiltX${n}" autocomplete="off" spellcheck="false"></div>` +
             `<div class="field"><label for="txtTiltY${n}">Tilt Y (\u00b0)</label><input type="text" id="txtTiltY${n}" autocomplete="off" spellcheck="false"></div>` +
             (k === 0 ? "" : `<div class="follow-line"><label class="switch" for="chkFollow${n}" title="The tilt turns with the previous ring, so the tilted plane precesses like a rolling coin"><span>Tilt follows path</span><input type="checkbox" id="chkFollow${n}"></label>` +
-                `<div class="field" id="followSpeedField${n}"><label class="visually-hidden" for="txtFollowSpeed${n}" title="How fast the tilt turns, relative to ring 1. Blank (auto) = the speed of the previous ring; type this ring's own speed to follow its spin.">Tilt speed</label><input type="text" id="txtFollowSpeed${n}" placeholder="auto" title="Tilt speed: blank (auto) = the speed of the previous ring" autocomplete="off" spellcheck="false"></div></div>`) + `</div>`;
+                `<div class="field" id="followSpeedField${n}"><div class="label-row"><label for="txtFollowSpeed${n}" title="How fast the tilt turns, relative to ring 1. Blank (auto) = the speed of the previous ring; type this ring's own speed to follow its spin.">Tilt speed</label></div><input type="text" id="txtFollowSpeed${n}" placeholder="auto" title="Tilt speed: blank (auto) = the speed of the previous ring" autocomplete="off" spellcheck="false"></div></div>`) + `</div>`;
         ringList.append(row);
         row.querySelector(`#txtRadius${n}`).value = g.r;
         row.querySelector(`#selShape${n}`).value = g.shape;
@@ -162,14 +162,14 @@ function setRings(rings) {
             const fsSlider = addSlider("txtFollowSpeed" + n, RING_SPEED_LIMITS, ringSyncers);
             const autoBtn = document.createElement("button");
             autoBtn.type = "button";
-            autoBtn.className = "btn small auto-btn";
+            autoBtn.className = "mini auto-btn"; // like Smooth / Auto beside the Step and Turns labels
             autoBtn.textContent = "Auto";
             autoBtn.title = "Use the speed of the previous ring";
             const fsRow = document.createElement("div");
             fsRow.className = "follow-row";
             fsInput.before(fsRow);
-            fsRow.append(fsInput, autoBtn);
-            fsRow.after(fsSlider); // the slider goes below the field and the Auto button
+            row.querySelector("#followSpeedField" + n + " .label-row").append(autoBtn);
+            fsRow.append(fsInput, fsSlider); // field and slider on one row
             const showAuto = () => {
                 const auto = fsInput.value.trim() === "";
                 autoBtn.setAttribute("aria-pressed", auto);
