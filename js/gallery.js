@@ -8,7 +8,7 @@
 
 const GALLERY_KEY = "Gallery";              // [{ id, name, time, params, thumb }]
 const PRESET_THUMBS_KEY = "GalleryPresetThumbs"; // { version, thumbs: { presetId: dataURL } }
-const THUMB_VERSION = 3;  // bump when thumbnail drawing changes, to drop cached preset thumbnails
+const THUMB_VERSION = 4;  // bump when thumbnail drawing changes, to drop cached preset thumbnails
 const THUMB_SIZE = 192;   // pixels (shown at about half that, so it is sharp on HiDPI screens)
 const THUMB_MAX_POINTS = 60000;
 const GALLERY_MAX_ITEMS = 60;
@@ -24,12 +24,10 @@ const P = (name, { colors = ["#ff3df0", "#ffe14d", "#ff4d4d"], ...o }) => ({
 });
 // Presets, from the simplest curve to the most intricate (by the length of the drawn line).
 const PRESETS = [
-    P("Trefoil", { r1: 220, r2: 60, r3: 0, s1: 3, s2: 1, turns: 1, dotSize: 2.5, colors: ["#f472b6", "#c084fc", "#60a5fa"] }),
-    P("Pretzel", { r1: 170, r2: 110, r3: 55, s1: 2, s2: -3, turns: 1, dotSize: 3, colors: ["#fdba74", "#f472b6", "#a78bfa"] }),
+    P("Peanut", { r1: 220, r2: 60, r3: 0, s1: 3, s2: 1, turns: 1, dotSize: 2.5, colors: ["#f472b6", "#c084fc", "#60a5fa"] }),
+    P("Guitar pick", { r1: 170, r2: 110, r3: 55, s1: 2, s2: -3, turns: 1, dotSize: 3, colors: ["#fdba74", "#f472b6", "#a78bfa"] }),
     P("Ellipse bloom", { r1: 200, r2: 100, r3: 40, s1: 3, s2: 8, shape1: "ellipse", shape2: "ellipse", shape3: "circle", ratio: 0.4, turns: 1, colors: ["#60a5fa", "#e879f9", "#fb7185"] }),
-    P("Orbit", { r1: 150, r2: 100, r3: 50, s1: -2, s2: 5, turns: 1, dotSize: 2, colors: ["#fde047", "#fb923c", "#ef4444"] }),
     P("Egg", { r1: 200, r2: 80, r3: 40, s1: 4, s2: 9, shape1: "ellipse", shape2: "circle", shape3: "ellipse", ratio: 0.6, turns: 1, colors: ["#f9a8d4", "#fde68a", "#86efac"] }),
-    P("Square dance", { r1: 190, r2: 80, r3: 30, s1: 4, s2: -7, shape1: "square", shape2: "circle", shape3: "circle", turns: 1, colors: ["#f472b6", "#fb923c", "#facc15"] }),
     P("Star flower", { r1: 200, r2: 90, r3: 40, s1: 6, s2: -9, turns: 1, colors: ["#38bdf8", "#a78bfa", "#f472b6"] }),
     P("Square bloom", { r1: 170, r2: 100, r3: 40, s1: 5, s2: -3, shape1: "square", shape2: "square", shape3: "circle", turns: 1, colors: ["#4ade80", "#22d3ee", "#818cf8"] }),
     P("Rosette", { r1: 180, r2: 120, r3: 0, s1: 5, s2: 1, turns: 1, dotSize: 2, colors: ["#fbbf24", "#f87171", "#c084fc"] }),
@@ -57,34 +55,36 @@ const PRESETS = [
     P("Lotus", { rings: [{ r: 220, shape: "circle", speed: 1, ratio: 0.5 }, { r: 150, shape: "circle", speed: -5.04, ratio: 0.5 }, { r: 100, shape: "circle", speed: 12.1, ratio: 0.5 }],
         step: 0.0015, turns: 25, colorMode: "gradient", gradType: "radial", colorAngle: 180, dotSize: 1, pointsPerFrame: 700, colors: ["#a5f3fc", "#6366f1", "#d946ef"] }),
     P("Plume", { rings: [{ r: 190, shape: "circle", speed: 1, ratio: 0.5 }, { r: 190, shape: "circle", speed: 4.02, ratio: 0.5 }, { r: 100, shape: "circle", speed: -7.01, ratio: 0.5 }],
-        step: 0.002, turns: 50, colorMode: "curve", gradType: "radial", colorAngle: 180, dotSize: 1, pointsPerFrame: 800, colors: ["#fbbf24", "#ef4444", "#7c3aed"] }),
+        step: 0.002, turns: 100, colorMode: "curve", gradType: "radial", colorAngle: 180, dotSize: 1, pointsPerFrame: 1600, colors: ["#fbbf24", "#ef4444", "#7c3aed"] }),
     P("Lace", { r1: 230, r2: 115, r3: 25, s1: 7.01, s2: 3.03, step: 0.005, turns: 100, dotSize: 2, putDots: true, pointsPerFrame: 400 }),
     // 3D: ring planes tilted in space, seen in perspective.
     P("Torus", { rings: [{ r: 190, shape: "circle", speed: 1, ratio: 0.5, tiltX: 80, tiltY: 0 }, { r: 100, shape: "circle", speed: 5.1, ratio: 0.5, tiltX: 0, tiltY: 0 }],
         step: 0.002, turns: 10, viewX: 30, viewY: 20, perspective: 0.6, dotSize: 1.5, pointsPerFrame: 200, colors: ["#bef264", "#22d3ee", "#6366f1"] }),
     P("Barrel", { rings: [{ r: 200, shape: "circle", speed: 1, ratio: 0.5, tiltX: 60, tiltY: 0 }, { r: 120, shape: "circle", speed: 9.1, ratio: 0.5, tiltX: 0, tiltY: 60 }],
         step: 0.0015, turns: 10, viewX: 20, viewY: 30, perspective: 0.5, dotSize: 1, pointsPerFrame: 300, colors: ["#22d3ee", "#a78bfa", "#f472b6"] }),
-    P("Coil", { rings: [{ r: 180, shape: "circle", speed: 1, ratio: 0.5, tiltX: 75, tiltY: 0 }, { r: 110, shape: "circle", speed: 6.02, ratio: 0.5, tiltX: 0, tiltY: 75 }, { r: 50, shape: "circle", speed: -11, ratio: 0.5, tiltX: 45, tiltY: 45 }],
-        step: 0.0015, turns: 50, viewX: -20, viewY: 40, perspective: 0.5, dotSize: 1, pointsPerFrame: 1000, colors: ["#bef264", "#14b8a6", "#1e3a8a"] }),
+    P("Coil", { rings: [{ r: 216, shape: "circle", speed: 1, ratio: 0.5, tiltX: 75, tiltY: 0 }, { r: 132, shape: "circle", speed: 6.02, ratio: 0.5, tiltX: 0, tiltY: 75 }, { r: 60, shape: "circle", speed: -11, ratio: 0.5, tiltX: 45, tiltY: 45 }],
+        fit: false, step: 0.0015, turns: 50, viewX: -20, viewY: 40, perspective: 0.5, dotSize: 1, pointsPerFrame: 1000, colors: ["#bef264", "#14b8a6", "#1e3a8a"] }),
     P("Nebula", { rings: [{ r: 200, shape: "circle", speed: 1, ratio: 0.5, tiltX: 0, tiltY: 0 }, { r: 130, shape: "circle", speed: 5.04, ratio: 0.5, tiltX: 60, tiltY: 20 }, { r: 80, shape: "circle", speed: -9, ratio: 0.5, tiltX: 20, tiltY: 70 }],
         step: 0.0015, turns: 25, viewX: 40, viewY: 20, perspective: 0.7, dotSize: 1, pointsPerFrame: 600, colors: ["#fde047", "#f43f5e", "#4c1d95"] }),
-    P("Lantern", { rings: [{ r: 200, shape: "square", speed: 1, ratio: 0.5, tiltX: 80, tiltY: 0 }, { r: 110, shape: "circle", speed: 7.05, ratio: 0.5, tiltX: 0, tiltY: 80 }, { r: 50, shape: "circle", speed: -13, ratio: 0.5, tiltX: 80, tiltY: 80 }],
-        step: 0.0015, turns: 20, viewX: 30, viewY: 25, perspective: 0.5, dotSize: 1, pointsPerFrame: 500, colors: ["#f9a8d4", "#fbbf24", "#7c3aed"] }),
+    P("Lantern", { rings: [{ r: 240, shape: "square", speed: 1, ratio: 0.5, tiltX: 80, tiltY: 0 }, { r: 132, shape: "circle", speed: 7.05, ratio: 0.5, tiltX: 0, tiltY: 80 }, { r: 60, shape: "circle", speed: -13, ratio: 0.5, tiltX: 80, tiltY: 80 }],
+        fit: false, step: 0.0015, turns: 20, viewX: 30, viewY: 25, perspective: 0.5, dotSize: 1, pointsPerFrame: 500, colors: ["#f9a8d4", "#fbbf24", "#7c3aed"] }),
     P("Cocoon", { rings: [{ r: 210, shape: "ellipse", speed: 1, ratio: 0.5, tiltX: 60, tiltY: 0 }, { r: 150, shape: "ellipse", speed: -7.04, ratio: 0.5, tiltX: 0, tiltY: 60 }, { r: 50, shape: "circle", speed: 13, ratio: 0.5, tiltX: 30, tiltY: 30 }],
         step: 0.0012, turns: 25, viewX: 25, viewY: -30, perspective: 0.6, dotSize: 1, pointsPerFrame: 700, colors: ["#ffffff", "#7dd3fc", "#6366f1"] }),
     P("Jellyfish", { rings: [{ r: 180, shape: "circle", speed: 1, ratio: 0.5, tiltX: 70, tiltY: 0 }, { r: 130, shape: "circle", speed: 8.04, ratio: 0.5, tiltX: 0, tiltY: 0 }, { r: 60, shape: "circle", speed: -16, ratio: 0.5, tiltX: 70, tiltY: 0 }],
         step: 0.0012, turns: 25, viewX: -25, viewY: 15, perspective: 0.7, dotSize: 1, pointsPerFrame: 700, colors: ["#f0abfc", "#818cf8", "#0ea5e9"] }),
+    P("Glasses", { rings: [{ r: 160, shape: "circle", speed: 1, ratio: 0.5 }, { r: 160, shape: "circle", speed: -1, ratio: 0.5 }, { r: 80, shape: "circle", speed: 2, ratio: 0.5 }, { r: 80, shape: "circle", speed: 2, ratio: 0.5, tiltY: 180 }, { r: 42, shape: "circle", speed: 40.1, ratio: 0.5, tiltX: 70 }],
+        fit: false, step: 0.0004, turns: 10, colorMode: "gradient", gradType: "reflected", colorAngle: 0, dotSize: 1, pointsPerFrame: 52, viewX: 35, viewY: 25, perspective: 0.4, colors: ["#fde68a", "#f59e0b", "#7c2d12"] }),
     // 3D with "Tilt follows path": the tilted planes precess with the ring before them.
     P("Gyroscope", { rings: [{ r: 190, shape: "circle", speed: 1, ratio: 0.5, tiltX: 0, tiltY: 0 }, { r: 120, shape: "circle", speed: 3.02, ratio: 0.5, tiltX: 60, tiltY: 0, follow: true }, { r: 50, shape: "circle", speed: -7, ratio: 0.5, tiltX: 0, tiltY: 40, follow: true }],
         step: 0.0015, turns: 50, viewX: 25, viewY: 30, perspective: 0.5, dotSize: 1, pointsPerFrame: 1000, colors: ["#fde047", "#f97316", "#7f1d1d"] }),
     P("Wobble", { rings: [{ r: 200, shape: "circle", speed: 1, ratio: 0.5, tiltX: 0, tiltY: 0 }, { r: 130, shape: "circle", speed: 5.04, ratio: 0.5, tiltX: 50, tiltY: 0, follow: true }],
         step: 0.0015, turns: 25, viewX: 30, viewY: -25, perspective: 0.6, dotSize: 1, pointsPerFrame: 700, colors: ["#a5f3fc", "#6366f1", "#d946ef"] }),
-    P("Rolling coin", { rings: [{ r: 170, shape: "circle", speed: 1, ratio: 0.5, tiltX: 0, tiltY: 0 }, { r: 110, shape: "circle", speed: 8, ratio: 0.5, tiltX: 70, tiltY: 0, follow: true }],
-        step: 0.0015, turns: 1, viewX: 35, viewY: 20, perspective: 0.6, dotSize: 1.5, pointsPerFrame: 300, colors: ["#bef264", "#22d3ee", "#6366f1"] }),
     P("Helix", { rings: [{ r: 180, shape: "circle", speed: 1, ratio: 0.5, tiltX: 0, tiltY: 0 }, { r: 100, shape: "circle", speed: 4.03, ratio: 0.5, tiltX: 45, tiltY: 0, follow: true }, { r: 60, shape: "circle", speed: -9, ratio: 0.5, tiltX: 45, tiltY: 0, follow: true }, { r: 30, shape: "circle", speed: 17, ratio: 0.5, tiltX: 0, tiltY: 50, follow: true }],
         step: 0.001, turns: 100, viewX: -20, viewY: 35, perspective: 0.5, dotSize: 1, pointsPerFrame: 1500, colors: ["#f0abfc", "#818cf8", "#0ea5e9"] }),
-    P("Orbit", { rings: [{ r: 200, shape: "circle", speed: 1, ratio: 0.5, tiltX: 0, tiltY: 0 }, { r: 90, shape: "circle", speed: 2, ratio: 0.5, tiltX: 0, tiltY: 65, follow: true }, { r: 60, shape: "circle", speed: 11.05, ratio: 0.5, tiltX: 40, tiltY: 0, follow: true }],
-        step: 0.0012, turns: 20, viewX: 30, viewY: 25, perspective: 0.7, dotSize: 1, pointsPerFrame: 600, colors: ["#fbbf24", "#ef4444", "#7c3aed"] }),
+    P("Satellite", { rings: [{ r: 260, shape: "circle", speed: 1, ratio: 0.5, tiltX: 0, tiltY: 0 }, { r: 117, shape: "circle", speed: 2, ratio: 0.5, tiltX: 0, tiltY: 65, follow: true }, { r: 78, shape: "circle", speed: 11.05, ratio: 0.5, tiltX: 40, tiltY: 0, follow: true }],
+        fit: false, step: 0.0012, turns: 20, viewX: 30, viewY: 25, perspective: 0.7, dotSize: 1, pointsPerFrame: 600, colors: ["#fbbf24", "#ef4444", "#7c3aed"] }),
+    P("Interlock", { rings: [{ r: 195, shape: "circle", speed: 1, ratio: 0.5 }, { r: 136, shape: "ellipse", speed: 6, ratio: 0.5, tiltX: 75 }, { r: 136, shape: "ellipse", speed: -6, ratio: 0.5, tiltY: 75 }, { r: 26, shape: "circle", speed: 25.02, ratio: 0.5 }],
+        fit: false, step: 0.0008, turns: 50, viewX: 35, viewY: -30, perspective: 0.5, dotSize: 1, pointsPerFrame: 800, colors: ["#67e8f9", "#a78bfa", "#f472b6"] }),
     // P("Snowflake", { r1: 200, r2: 70, r3: 35, s1: 6, s2: 12, turns: 1, dotSize: 1.5, colors: ["#e0f2fe", "#7dd3fc", "#38bdf8"] }),
     // P("Diamond ring", { r1: 190, r2: 90, r3: 0, s1: 7, s2: 1, shape1: "square", shape2: "circle", shape3: "circle", turns: 1, dotSize: 2, colors: ["#fbbf24", "#fb7185", "#e879f9"] }),
     // P("Flat spiral", { r1: 210, r2: 110, r3: 30, s1: 13, s2: 2, shape1: "ellipse", shape2: "ellipse", shape3: "ellipse", ratio: 0.3, step: 0.002, turns: 1, colors: ["#38bdf8", "#34d399", "#fde047"] }),

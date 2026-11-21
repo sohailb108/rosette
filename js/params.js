@@ -89,15 +89,30 @@ function shareLink() {
         .catch(e => showMessage("Could not copy to clipboard: " + e.message, "danger"));
 }
 
+// Shows the result of Smooth / Auto right under the Step and Turns fields (a toast would cover them).
+let curveNoteTimer;
+function showCurveNote(text, type) {
+    const el = document.getElementById("curveNote");
+    el.className = `inline-note inline-note-${type}`;
+    el.textContent = text;
+    clearTimeout(curveNoteTimer);
+    curveNoteTimer = setTimeout(() => el.classList.add("hidden"), type === "success" ? 4000 : Math.min(15000, 5000 + text.length * 40));
+}
+
+function hideCurveNote() {
+    clearTimeout(curveNoteTimer);
+    document.getElementById("curveNote").classList.add("hidden");
+}
+
 // Sets Turns to the number of turns after which the curve closes (see closingTurnsOf).
 function autoTurns() {
     const turns = closingTurnsOf(ringSpeedInputs().map(el => el.value.trim()));
     if (turns === null)
-        return showMessage("The speeds must be plain decimal numbers with at most 6 decimals to find the closing turns.", "warning");
+        return showCurveNote("The speeds must be plain decimal numbers with at most 6 decimals to find the closing turns.", "warning");
     if (pointCount({ ...readInputs(), turns }) > MAX_POINTS)
-        return showMessage(`The curve closes after ${turns.toLocaleString()} turns, which is too many points at this Step.`, "warning");
+        return showCurveNote(`The curve closes after ${turns.toLocaleString()} turns, which is too many points at this Step.`, "warning");
     document.getElementById("txtTurns").value = turns;
-    showMessage(`Turns set to ${turns.toLocaleString()}: the curve closes after that many turns.`, "success");
+    showCurveNote(`Turns set to ${turns.toLocaleString()}: the curve closes after that many turns.`, "success");
 }
 
 // Sets Step small enough that the curve is drawn smoothly: the fastest ring then turns
@@ -105,16 +120,16 @@ function autoTurns() {
 function smoothStep() {
     const speeds = ringSpeedInputs().map(el => Math.abs(+el.value));
     if (speeds.some(s => !Number.isFinite(s)))
-        return showMessage("The speeds must be numbers to work out a smooth Step.", "warning");
+        return showCurveNote("The speeds must be numbers to work out a smooth Step.", "warning");
     const fastest = Math.max(1, ...speeds);
     const raw = 0.1 / fastest;
     const exp = Math.floor(Math.log10(raw));
     const step = Math.floor(raw / 10 ** (exp - 1)) * 10 ** (exp - 1);
     const value = +step.toPrecision(2);
     if (pointCount({ ...readInputs(), step: value }) > MAX_POINTS)
-        return showMessage(`A smooth Step (${value}) would draw too many points at these Turns. Reduce Turns first.`, "warning");
+        return showCurveNote(`A smooth Step (${value}) would draw too many points at these Turns. Reduce Turns first.`, "warning");
     document.getElementById("txtStep").value = value;
-    showMessage(`Step set to ${value}: smooth curve (fastest ring turns about 0.1 rad per point).`, "success");
+    showCurveNote(`Step set to ${value}: smooth curve (fastest ring turns about 0.1 rad per point).`, "success");
 }
 
 function toClipboard() {

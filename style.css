@@ -423,6 +423,10 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
 }
 
 /* small text button inside a field's label row */
+.inline-note { margin: 8px 0 0; font-size: 12px; line-height: 1.4; padding: 6px 10px; border-radius: 6px; background: var(--surface-2); border-left: 3px solid var(--muted); }
+.inline-note-success { border-left-color: var(--ok); }
+.inline-note-warning { border-left-color: var(--warn); }
+.inline-note-danger { border-left-color: var(--danger); }
 .label-row { display: flex; align-items: baseline; justify-content: space-between; }
 .link { font: inherit; font-size: 12px; font-weight: 600; color: var(--accent-hover); background: none; border: 0; padding: 0; cursor: pointer; }
 .link:hover { text-decoration: underline; }

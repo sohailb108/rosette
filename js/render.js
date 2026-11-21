@@ -54,7 +54,8 @@ function draw(doClear, still = false) {
     const errors = validateInputs();
     if (errors.length) {
         document.getElementById(errors[0].id).focus();
-        showMessage(errors.map(e => e.msg).join(". ") + ".", "danger");
+        const onCurve = errors.every(e => e.id === "txtStep" || e.id === "txtTurns"); // shown under the fields, not over them
+        (onCurve ? showCurveNote : showMessage)(errors.map(e => e.msg).join(". ") + ".", "danger");
         return;
     }
 
@@ -85,7 +86,9 @@ function draw(doClear, still = false) {
     // points no longer follow the curve and the picture is a moiré (aliasing) pattern.
     const fastest = Math.max(1, ...curve.rings.map(ring => Math.abs(ring.speed)));
     if (curve.step * fastest > MAX_SMOOTH_ANGLE)
-        notes.push(`Step \u00d7 fastest speed is ${+(curve.step * fastest).toPrecision(3)} rad per point (over ${MAX_SMOOTH_ANGLE}), so this will look like a sampling pattern rather than a smooth curve. For a smooth curve use Step \u2264 ${+(MAX_SMOOTH_ANGLE / fastest).toPrecision(2)}.`);
+        showCurveNote(`Step \u00d7 fastest speed is ${+(curve.step * fastest).toPrecision(3)} rad per point (over ${MAX_SMOOTH_ANGLE}), so this will look like a sampling pattern rather than a smooth curve. For a smooth curve use Step \u2264 ${+(MAX_SMOOTH_ANGLE / fastest).toPrecision(2)}.`, "warning");
+    else
+        hideCurveNote();
 
     curve.fitScale = curve.scale; // the zoom (zoom.js) multiplies this
     lastCurve = { ...curve };
