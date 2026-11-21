@@ -74,7 +74,7 @@
         <div class="col">
         <section class="card">
             <div class="card-head"><h2>Rings</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="ringsHelp" title="How rings work">?</button></div>
-            <p class="lede hidden" id="ringsHelp">Add up to 50 rings. They are chained: each one's centre sits at the end of the previous one's radius, and the tip of the last one draws the curve. Speeds are relative to ring 1. Tilt X / Y turn a ring's plane in 3D.</p>
+            <p class="lede hidden" id="ringsHelp">Add up to 50 rings. They are chained: each one's centre sits at the end of the previous one's radius, and the tip of the last one draws the curve. <b>Radius</b> is the ring's size; <b>Shape</b> can be a circle, square, rectangle or ellipse (<b>Ratio</b> is height / width, used by rectangle and ellipse). <b>Speed</b> is relative to ring 1: negative turns the other way, whole numbers or simple ratios make a curve that closes, and fractions or odd values give long, dense patterns. <b>Tilt X / Y</b> turn a ring's plane in 3D. <b>Tilt follows path</b> (ring 2 and up) makes that tilt turn with the previous ring, like a rolling coin; <b>Tilt speed</b> sets how fast (blank = auto = the previous ring's speed; or type this ring's own speed). <b>Turn off</b> leaves a ring out of the curve without deleting it.</p>
             <div class="ring-actions">
                 <button type="button" class="btn ring-add" id="ringAdd">Add ring</button>
                 <button type="button" class="btn" id="ringToggleAll">Collapse all</button>
@@ -85,7 +85,8 @@
 
         <div class="col">
         <section class="card" id="colorCard">
-            <h2>Color</h2>
+            <div class="card-head"><h2>Color</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="colorHelp" title="How colors work">?</button></div>
+            <p class="lede hidden" id="colorHelp"><b>Gradient</b> lays one gradient over the canvas, and the curve shows the part it passes over. <b>Along curve</b> spreads the colors from the first point of the curve to the last. <b>Solid</b> is one color. Click the gradient bar to add a color stop (up to 8), drag a stop to move it, drag it away from the bar (or press Delete) to remove it, and click a stop to change its color. For a gradient, <b>Linear</b> and <b>Reflected</b> (mirrored in the middle) run in the direction of the <b>Angle</b>, <b>Radial</b> goes out from the centre, and <b>Angular</b> sweeps around the centre starting at the Angle. <b>Shuffle</b> picks a random palette and <b>Reverse</b> flips the order.</p>
             <input type="hidden" id="txtStops" value='[[0,"#ff3df0"],[0.5,"#ffe14d"],[1,"#ff4d4d"]]'>
             <div class="field"><label for="selColorMode">Mode</label>
                 <select id="selColorMode"><option value="gradient" selected>Gradient</option><option value="curve">Along curve</option><option value="solid">Solid</option></select>
@@ -107,7 +108,7 @@
 
         <section class="card">
             <div class="card-head"><h2>3D view</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="viewHelp" title="How the 3D view works">?</button></div>
-            <p class="lede hidden" id="viewHelp">Each ring turns in a flat plane. <b>Tilt X / Tilt Y</b> (in each ring) tilt that plane in space, and <b>View X / View Y</b> turn the whole curve, seen from the front. All at 0 gives the flat curve. <b>Perspective</b> makes what is near bigger and what is far smaller; <b>Depth cue</b> also fades and thins the far parts (slower to draw). You can also drag on the canvas to turn the view, or click the axis guide to reset it.</p>
+            <p class="lede hidden" id="viewHelp">Each ring turns in a flat plane. <b>Tilt X / Tilt Y</b> (in each ring) tilt that plane in space, and <b>View X / View Y</b> turn the whole curve, seen from the front. All at 0 gives the flat curve. <b>Perspective</b> makes what is near bigger and what is far smaller; <b>Depth cue</b> also fades and thins the far parts (slower to draw). Perspective runs from 0 (none) to 0.9; about 0.2 to 0.5 looks natural. <b>Spin</b> turns the curve around by itself at <b>Spin speed</b> (degrees per second, negative the other way). You can also drag on the canvas to turn the view, or click the axis guide to reset it.</p>
             <div class="grid2">
                 <div class="field"><label for="txtViewX">View X (°)</label><input type="text" id="txtViewX" value="0" autocomplete="off" spellcheck="false"></div>
                 <div class="field"><label for="txtViewY">View Y (°)</label><input type="text" id="txtViewY" value="0" autocomplete="off" spellcheck="false"></div>
@@ -116,11 +117,13 @@
             <label class="switch" for="chkDepthCue" title="Far parts fainter and thinner; slower to draw"><span>Depth cue<small class="hint">Fade and thin the far parts</small></span><input type="checkbox" id="chkDepthCue"></label>
             <div class="grid2"><div class="field"><label for="txtSpinSpeed" title="Degrees per second; negative turns the other way">Spin speed (°/s)</label><input type="text" id="txtSpinSpeed" value="30" autocomplete="off" spellcheck="false"></div></div>
             <button type="button" class="btn wide" id="spinBtn" data-action="toggleSpin" aria-pressed="false" title="Turn the curve around (View Y) all the time, also while it is being drawn. Dragging the canvas, Reset or the axis guide stop it.">Spin</button>
+            <small class="hint">Stops when you drag the canvas, press Reset or click the axis guide.</small>
             <label class="switch" for="chkGizmoImage" title="Draw the axis guide in the corner of the image that Save image makes"><span>Axis guide in saved image<small class="hint">Not in videos</small></span><input type="checkbox" id="chkGizmoImage"></label>
         </section>
 
         <section class="card">
-            <h2>Style</h2>
+            <div class="card-head"><h2>Style</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="styleHelp" title="What the Style options do">?</button></div>
+            <p class="lede hidden" id="styleHelp"><b>Width</b> is the diameter of the dots, or the thickness of the line when Use dots is off. <b>Use dots</b> draws separate dots instead of a connected line (a line looks smoother, dots show the spacing). <b>Fit to canvas</b> scales the radii down so the whole curve fits; off, it may be clipped. <b>Caption</b> writes the parameters under the picture, and they are saved with the image, so you can reproduce it.</p>
             <div class="grid2"><div class="field"><label for="txtDotSize">Width</label><input type="text" id="txtDotSize" value="2" autocomplete="off" spellcheck="false"></div></div>
             <label class="switch" for="chkDots" title="Separate dots instead of a connected line"><span>Use dots</span><input type="checkbox" id="chkDots" checked></label>
             <label class="switch" for="chkFit"><span>Fit to canvas<small class="hint">Scale the radii down to fit</small></span><input type="checkbox" id="chkFit" checked></label>
@@ -128,7 +131,8 @@
         </section>
 
         <section class="card">
-            <h2>Drawing</h2>
+            <div class="card-head"><h2>Drawing</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="drawingHelp" title="Keyboard and mouse shortcuts">?</button></div>
+            <p class="lede hidden" id="drawingHelp"><b>Shortcuts:</b> Enter draws, R randomizes, + / &minus; / 0 zoom in, out and back to the whole picture (the mouse wheel zooms too), Esc hides the preview. Drag on the canvas to turn the 3D view; Shift- or right-drag pans.</p>
             <label class="switch" for="chkKeep" title="Draw the next curve on top of the picture instead of clearing the canvas first"><span>Keep previous drawing<small class="hint">Draw on top instead of clearing</small></span><input type="checkbox" id="chkKeep"></label>
             <div class="grid2"><div class="field"><div class="label-row"><label for="txtPointsPerFrame">Draw speed</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="speedHelp" title="What Draw speed does">?</button></div><input type="text" id="txtPointsPerFrame" value="20" autocomplete="off" spellcheck="false" ></div></div>
             <p class="lede hidden" id="speedHelp">How many points are drawn in each animation frame (about 60 frames per second, depending on your screen refresh rate): higher is faster. It only changes how quickly the picture appears while <b>Animate</b> is on; the finished picture is the same.</p>
