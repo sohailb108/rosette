@@ -65,11 +65,16 @@ Field rules:
 - "fit": true scales the radii down so the curve fits the canvas.
 
 ## Checking your design (only if you can open URLs; otherwise skip this)
-Open these addresses (replace PARAMS with your JSON object, URL-encoded) and read what the page shows:
-- https://rosette-c2248a.gitlab.io/api.html?verb=validate&p=PARAMS : the page text is JSON with "ok", "errors" (what stops it from drawing) and "warnings" (keys that were ignored or replaced, e.g. a misspelt key or a bad shape). Fix every error and read every warning.
-- https://rosette-c2248a.gitlab.io/api.html?verb=analyze&p=PARAMS : adds "analysis": whether the curve closes, how much of the canvas it fills (widthPct, heightPct), clipping, smoothness, "coveragePct" (how much of the picture has ink) and "hints" (a list of problems found; aim for none).
-- https://rosette-c2248a.gitlab.io/api.html?verb=render&p=PARAMS&size=600 : a PNG of the curve on black (add &bg=transparent for a transparent background). Look at it: is it striking, balanced and centred, with a clear focal point? If not, change the design and render again.
-Check at most a few times, then answer with the final JSON object only.
+Keep the address SHORT: some tools limit its length. Leave out every value that has its default, and write the parameters as plain keys instead of JSON:
+- rings=r,shape,speed,ratio,tiltX,tiltY;... one ring per ";", a field left empty (or cut off at the end) takes its default. Example: rings=210;110,circle,7;40,,-19 (ring 1 has speed 1, shape "circle", ratio 0.5, no tilt).
+- turns, step, fit (true/false), dotSize, colorMode, gradType, colorAngle, perspective, viewX, viewY and the other keys above are plain keys too: turns=5&step=0.004. Leave out what you don't change.
+- stops=position:color;... CSS colours, and a hex colour needs no #. Example: stops=0:ff3df0;0.5:ffe14d;1:ff4d4d
+(If you prefer, p=JSON also works; plain keys win over p.)
+Open these addresses and read what the page shows:
+- https://rosette-c2248a.gitlab.io/api.html?verb=validate&rings=...&turns=... : the page text is JSON with "ok", "errors" (what stops it from drawing) and "warnings" (keys that were ignored or replaced, e.g. a misspelt key or a bad shape). Fix every error and read every warning.
+- https://rosette-c2248a.gitlab.io/api.html?verb=analyze&rings=...&turns=... : adds "analysis": whether the curve closes, how much of the canvas it fills (widthPct, heightPct), clipping, smoothness, "coveragePct" (how much of the picture has ink) and "hints" (a list of problems found; aim for none).
+- https://rosette-c2248a.gitlab.io/api.html?verb=render&rings=...&size=600 : a PNG of the curve on black (add &bg=transparent for a transparent background). Look at it: is it striking, balanced and centred, with a clear focal point? If not, change the design and render again.
+Check at most a few times, then answer with the final JSON object only (the full JSON, not the short form).
 
 Design one curve inspired by: {THEME}`;
 

@@ -8,6 +8,10 @@
 //   validate  JSON { ok, errors, warnings, params }: the params as the app would read them (defaults filled in), and what is wrong.
 //   analyze   the same plus `analysis`: the numbers that say whether the curve is any good (size, clipping, closing, coverage, colours, hints).
 // The params are the JSON the app copies, shares and saves (README: Parameters); `#p=` (a share link's hash) works too.
+// Shorter URLs: any param can also be a plain query key (api.html?verb=render&turns=5&colorMode=gradient), and the rings
+// can be one text, `rings=r,shape,speed,ratio,tiltX,tiltY;...` (leave a field empty for its default), the colours one
+// text `stops=0:ff0000;0.5:ffff00;1:0000ff` (CSS colours; a hex colour needs no #). Keys left out take their defaults, and
+// query keys win over the same key inside `p`.
 // When the page has done, <body> has data-state="done" (and data-ok="true" / "false"); window.rosetteResult holds the answer.
 // Also: window.rosetteApi.run(verb, params, { size, bg }) for scripts on the page, and window.postMessage({ verb, p, size, bg })
 // for pages that embed it in an iframe; the answer is posted back (with `image`, a data URL, for render).
@@ -149,8 +153,10 @@ function runApi(verb, raw, options = {}) {
     if (typeof raw === "string") {
         try { raw = JSON.parse(raw); } catch (e) { return fail("p is not valid JSON: " + e.message + "."); }
     }
+    if (options.errors?.length)
+        return fail(...options.errors);
     if (raw === undefined || raw === null)
-        return fail('Params are missing: pass them as "p" (JSON, as the app copies them).');
+        return fail('Params are missing: pass them as "p" (JSON, as the app copies them) or as plain keys like turns=5&rings=200;100,circle,500.');
     const out = renderOptions(options);
     if (out.error)
         return fail(out.error);
@@ -182,6 +188,69 @@ window.addEventListener("message", e => {
     e.source.postMessage({ id: d.id, ...runApi(d.verb, d.p, d) }, e.origin === "null" ? "*" : e.origin);
 });
 
+// ----- short forms of the params, for short URLs -----
+const RING_FIELDS = ["r", "shape", "speed", "ratio", "tiltX", "tiltY"];
+
+// `r,shape,speed,ratio,tiltX,tiltY;...` -> [{ r, shape, ... }] (empty fields left out), or { error }.
+function parseRingList(text) {
+    const rings = [];
+    for (const [k, item] of text.split(";").map(t => t.trim()).filter(Boolean).entries()) {
+        const parts = item.split(",").map(t => t.trim());
+        if (parts.length > RING_FIELDS.length)
+            return { error: `rings: ring ${k + 1} has ${parts.length} fields; at most ${RING_FIELDS.length} (${RING_FIELDS.join(",")}).` };
+        const ring = {};
+        parts.forEach((v, i) => { if (v !== "") ring[RING_FIELDS[i]] = i === 1 ? v : isNum(v) ? +v : v; });
+        rings.push(ring);
+    }
+    return rings.length ? rings : { error: "rings is empty: give at least one ring, like rings=200;100,circle,500." };
+}
+
+// `0:ff0000;0.5:ffff00;1:0000ff` -> [[0, "#ff0000"], ...], or { error }. Also accepts the JSON list.
+function parseStopList(text) {
+    if (text.trim().startsWith("[")) {
+        try { return JSON.parse(text); } catch (e) { return { error: "stops is not valid JSON: " + e.message + "." }; }
+    }
+    const stops = [];
+    for (const item of text.split(";").map(t => t.trim()).filter(Boolean)) {
+        const at = item.indexOf(":");
+        const color = item.slice(at + 1).trim();
+        if (at < 1 || !color)
+            return { error: `stops: "${item}" should look like position:color, like 0.5:ffff00.` };
+        stops.push([+item.slice(0, at), /^[0-9a-f]{3,4}$|^[0-9a-f]{6}$|^[0-9a-f]{8}$/i.test(color) ? "#" + color : color]);
+    }
+    return stops;
+}
+
+// The params of a request: `p` (JSON text, optional) with the plain query keys laid over it.
+// -> { raw, errors } where `raw` is undefined if the request has no params at all.
+function paramsFromQuery(q, p) {
+    const errors = [];
+    let raw = p === null || p === undefined ? undefined : p;
+    const flat = [...q.keys()].filter(k => !["verb", "p", "size", "bg"].includes(k));
+    if (!flat.length)
+        return { raw, errors };
+    if (typeof raw === "string") {
+        try { raw = JSON.parse(raw); } catch (e) { return { raw, errors }; } // runApi reports it
+    }
+    if (raw !== undefined && (raw === null || typeof raw !== "object" || Array.isArray(raw)))
+        return { raw, errors };
+    raw = { ...raw };
+    for (const k of flat) {
+        const v = q.get(k);
+        const field = FIELDS.find(f => f.key === k);
+        let value = v;
+        if (k === "rings" || k === "stops" || field?.type === "stops") {
+            value = k === "rings" ? parseRingList(v) : parseStopList(v);
+            if (value.error) { errors.push(value.error); continue; }
+        } else if (field?.type === "bool")
+            value = /^(true|1|yes|on)$/i.test(v) ? true : /^(false|0|no|off)$/i.test(v) ? false : v;
+        else if (field?.type === "num" && isNum(v))
+            value = +v;
+        raw[k] = value;
+    }
+    return { raw, errors };
+}
+
 // ----- the page itself -----
 function showResult() {
     const q = new URLSearchParams(location.search);
@@ -190,7 +259,8 @@ function showResult() {
     if (p === null && fromHash) {
         try { p = decodeURIComponent(fromHash[1]); } catch (e) { p = fromHash[1]; }
     }
-    const result = runApi(q.get("verb") || "render", p ?? undefined, { size: q.get("size"), bg: q.get("bg") });
+    const { raw, errors } = paramsFromQuery(q, p);
+    const result = runApi(q.get("verb") || "render", raw, { size: q.get("size"), bg: q.get("bg"), errors });
     window.rosetteResult = result;
 
     const { image, ...text } = result;

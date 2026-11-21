@@ -81,7 +81,8 @@ The 3D settings are part of the saved, copied and shared parameters (`tiltX` and
 | Parameter | Meaning |
 |---|---|
 | `verb` | `render` (default), `validate` or `analyze` |
-| `p` | The params as JSON, URL-encoded: the same format the app copies, shares and saves (see Parameters). Older formats work. A share link's `#p=...` hash works too. Missing keys take defaults. |
+| `p` | The params as JSON, URL-encoded: the same format the app copies, shares and saves (see Parameters). Older formats work. A share link's `#p=...` hash works too. Missing keys take defaults (in a ring only `r` is needed). |
+| rings, turns, step, ... | Short form: any param can be a plain query key instead of JSON, and these win over the same key in `p`. Booleans are `true` / `false`. `rings` is one text, `r,shape,speed,ratio,tiltX,tiltY` per ring separated by `;`, an empty or missing field takes its default (`rings=210;110,circle,7;40,,-19`). `stops` is `position:color;...`, a hex colour needs no `#` (`stops=0:ff3df0;1:4dffe1`). |
 | `size` | `render` only: pixels per side, 16 to 2000 (default 800). The curve looks the same at every size; this is only the resolution. |
 | `bg` | `render` only: `transparent`, or any CSS colour (URL-encode `#`). Default black, like the app's canvas. |
 
