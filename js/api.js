@@ -194,7 +194,11 @@ const RING_FIELDS = ["r", "shape", "speed", "ratio", "tiltX", "tiltY"];
 // `r,shape,speed,ratio,tiltX,tiltY;...` -> [{ r, shape, ... }] (empty fields left out), or { error }.
 function parseRingList(text) {
     const rings = [];
-    for (const [k, item] of text.split(";").map(t => t.trim()).filter(Boolean).entries()) {
+    const items = text.split(";").map(t => t.trim());
+    while (items.length && items[items.length - 1] === "") items.pop(); // a trailing ";" is fine
+    for (const [k, item] of items.entries()) {
+        if (item === "")
+            return { error: `rings: ring ${k + 1} is empty; give at least its radius, like rings=200;100,circle,500.` };
         const parts = item.split(",").map(t => t.trim());
         if (parts.length > RING_FIELDS.length)
             return { error: `rings: ring ${k + 1} has ${parts.length} fields; at most ${RING_FIELDS.length} (${RING_FIELDS.join(",")}).` };
@@ -225,15 +229,18 @@ function parseStopList(text) {
 // -> { raw, errors } where `raw` is undefined if the request has no params at all.
 function paramsFromQuery(q, p) {
     const errors = [];
-    let raw = p === null || p === undefined ? undefined : p;
-    const flat = [...q.keys()].filter(k => !["verb", "p", "size", "bg"].includes(k));
+    let raw = p === null || p === undefined || p === "" ? undefined : p; // an empty p (a blank template field) is no p
+    // Not params: the request's own keys, and the tracking keys links pick up on the way.
+    const flat = [...q.keys()].filter(k => !["verb", "p", "size", "bg"].includes(k) && !/^(utm_|fbclid$|gclid$)/i.test(k));
     if (!flat.length)
         return { raw, errors };
     if (typeof raw === "string") {
-        try { raw = JSON.parse(raw); } catch (e) { return { raw, errors }; } // runApi reports it
+        try { raw = JSON.parse(raw); } catch (e) {
+            return { raw, errors: ["p is not valid JSON: " + e.message + ". The plain keys were not used."] };
+        }
     }
     if (raw !== undefined && (raw === null || typeof raw !== "object" || Array.isArray(raw)))
-        return { raw, errors };
+        return { raw, errors: ["p must be a JSON object. The plain keys were not used."] };
     raw = { ...raw };
     for (const k of flat) {
         const v = q.get(k);

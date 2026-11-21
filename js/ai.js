@@ -65,7 +65,7 @@ Field rules:
 - "fit": true scales the radii down so the curve fits the canvas.
 
 ## Checking your design (only if you can open URLs; otherwise skip this)
-Keep the address SHORT: some tools limit its length. Leave out every value that has its default, and write the parameters as plain keys instead of JSON:
+Keep the address SHORT: some tools limit its length. Leave out every value that has its default (turns 2, step 0.005, fit true, colorMode gradient, gradType radial, colorAngle 45, dotSize 2, putDots true, perspective 0, viewX 0, viewY 0, depthCue false, ring ratio 0.5, ring shape circle, tilts 0), but send every value that differs from those: the check must describe exactly the curve you will deliver. Write the parameters as plain keys instead of JSON:
 - rings=r,shape,speed,ratio,tiltX,tiltY;... one ring per ";", a field left empty (or cut off at the end) takes its default. Example: rings=210;110,circle,7;40,,-19 (ring 1 has speed 1, shape "circle", ratio 0.5, no tilt).
 - turns, step, fit (true/false), dotSize, colorMode, gradType, colorAngle, perspective, viewX, viewY and the other keys above are plain keys too: turns=5&step=0.004. Leave out what you don't change.
 - stops=position:color;... CSS colours, and a hex colour needs no #. Example: stops=0:ff3df0;0.5:ffe14d;1:ff4d4d
