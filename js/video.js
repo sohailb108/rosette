@@ -53,5 +53,5 @@ function captureFrame() {
 function saveVideo() {
     if (videoRecording || !recorder.hasData())
         return;
-    recorder.save('spirograph.webm');
+    recorder.save('rosette.webm');
 }

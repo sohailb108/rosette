@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A browser-based 2D/3D Spirograph (up to 50 chained rings, tilt/view/perspective, gradient colours, PNG/WebM export, gallery, share links). Plain static site: **no build step, no package manager, no tests, no linter**. Open `index.html` in a browser (works from `file://`) or serve the folder over `localhost` to exercise the service worker. `README.md` documents user-facing behaviour and the parameter format in detail.
+A browser-based 2D/3D spirograph app (up to 50 chained rings, tilt/view/perspective, gradient colours, PNG/WebM export, gallery, share links). Plain static site: **no build step, no package manager, no tests, no linter**. Open `index.html` in a browser (works from `file://`) or serve the folder over `localhost` to exercise the service worker. `README.md` documents user-facing behaviour and the parameter format in detail.
 
 ## Architecture
 

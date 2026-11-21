@@ -1,7 +1,7 @@
 {
-    "name": "Spirograph",
-    "short_name": "Spirograph",
-    "description": "A browser-based Spirograph in 2D and 3D.",
+    "name": "Rosette",
+    "short_name": "Rosette",
+    "description": "A browser-based spirograph app, in 2D and 3D.",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",

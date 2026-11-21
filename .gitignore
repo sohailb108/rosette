@@ -9,5 +9,7 @@ Thumbs.db
 node_modules/
 
 # Files produced by the app when saved into the project folder
+rosette.webm
 spirograph.webm
+rosette*.png
 spirograph*.png

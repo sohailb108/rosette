@@ -1,6 +1,6 @@
 // Offline cache. Bump CACHE_VERSION on every release so installed copies pick up the new files.
-const CACHE_VERSION = "4.5.1";
-const CACHE = "spirograph-" + CACHE_VERSION;
+const CACHE_VERSION = "4.6.0";
+const CACHE = "rosette-" + CACHE_VERSION;
 const FILES = [
     "./",
     "index.html",
@@ -47,7 +47,7 @@ self.addEventListener("message", (event) => {
 self.addEventListener("activate", (event) => {
     event.waitUntil(
         caches.keys()
-            .then((keys) => Promise.all(keys.filter((k) => k.startsWith("spirograph-") && k !== CACHE).map((k) => caches.delete(k))))
+            .then((keys) => Promise.all(keys.filter((k) => (k.startsWith("spirograph-") || k.startsWith("rosette-")) && k !== CACHE).map((k) => caches.delete(k))))
             .then(() => self.clients.claim())
     );
 });

@@ -9,7 +9,7 @@ const aiPromptBox = document.getElementById("aiPrompt");
 const aiAnswer = document.getElementById("aiAnswer");
 const aiError = document.getElementById("aiError");
 
-const AI_PROMPT = `You design curves for a Spirograph web app. Reply with ONLY one JSON object: no explanation, no markdown, no code fence. It describes one visually striking curve.
+const AI_PROMPT = `You design curves for a Rosette web app. Reply with ONLY one JSON object: no explanation, no markdown, no code fence. It describes one visually striking curve.
 
 ## How the curve is made
 Rings are chained. Ring 1 is centred on the canvas. Each next ring's centre sits at the end of the previous ring's radius, and the tip of the LAST ring draws the curve. Each ring has:

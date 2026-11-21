@@ -189,7 +189,7 @@ function exportGallery() {
         items: galleryItems.map(({ name, time, params }) => ({ name, time, params })) };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
-    a.download = "spirograph-gallery.json";
+    a.download = "rosette-gallery.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     showMessage(`Exported ${galleryItems.length} curve${galleryItems.length === 1 ? "" : "s"}.`, "success");
@@ -212,7 +212,7 @@ function importGallery(file) {
     file.text().then(text => {
         const data = JSON.parse(text);
         if (!data || data.app !== "spirograph-gallery" || !Array.isArray(data.items))
-            throw new Error("this is not a Spirograph gallery file");
+            throw new Error("this is not a Rosette gallery file");
         const before = galleryItems.slice();
         const formState = snapshotForm(); // validating goes through the form fields; put them back after
         const fresh = [];

@@ -109,7 +109,7 @@ function saveImage() {
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = "spirograph.png";
+        link.download = "rosette.png";
         document.body.appendChild(link);
         link.click();
         link.remove();

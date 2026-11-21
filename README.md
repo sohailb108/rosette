@@ -1,6 +1,6 @@
-# Spirograph
+# Rosette
 
-A browser-based Spirograph in 2D and 3D. Up to 50 rings are chained together, each one's centre at the
+A browser-based spirograph app, in 2D and 3D. Up to 50 rings are chained together, each one's centre at the
 end of the previous one's radius, and the tip of the last one traces a curve. Each ring can be tilted
 in space, and the curve is seen in perspective from a view you can turn by dragging. Draw it instantly
 or animate it, save the result as a PNG image or a WebM video, and share the parameters with others.
@@ -41,7 +41,7 @@ shown while an animation runs. The **Live preview** switch in the Drawing card t
 
 **Gallery** opens a sheet with built-in presets and the curves you saved with the star on the canvas (up to 60, kept in this browser's local storage). Click a thumbnail to load and draw it;
 hover a saved curve to rename it (✎) or delete it (×). **Export** saves your curves to a
-`spirograph-gallery.json` file and **Import** adds the curves of such a file (thumbnails are made again). Thumbnails are drawn offscreen at 192 px and stored as
+`rosette-gallery.json` file and **Import** adds the curves of such a file (thumbnails are made again). Thumbnails are drawn offscreen at 192 px and stored as
 small JPEGs: a saved curve keeps its thumbnail with its parameters, and the preset thumbnails are made
 the first time the gallery is opened and cached afterwards.
 
