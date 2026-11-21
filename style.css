@@ -660,4 +660,11 @@ dialog.sheet::backdrop { background: rgba(5, 5, 10, .7); backdrop-filter: blur(3
     border-radius: var(--radius);
     color: var(--text);
     box-shadow: 0 6px 24px rgba(0, 0, 0, .5);
+    width: max-content;
+    max-width: calc(100vw - 32px);
+}
+/* phone: the text on its own row, the buttons under it */
+@media (max-width: 600px) {
+    #updateBar { flex-wrap: wrap; }
+    #updateBar > span { flex: 1 0 100%; }
 }
