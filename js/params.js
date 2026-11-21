@@ -1,98 +1,9 @@
 "use strict";
 
-// The form fields and everything that reads, validates, saves or shares them.
+// The form: reading and writing its fields, validating it, and saving, copying and sharing its params.
+// The schema and the rules for params of any age are in js/normalize.js.
 
-const PARAMS_VERSION = 1; // version of the saved / copied / shared params format
 const LAST_PARAMS_KEY = "LastParams"; // the params of the last successful draw
-
-// Every form field: params key, element id, type, label (for messages) and numeric limits.
-// Type "stops" is a colour gradient (see parseStops); type "choice" is one of `options`.
-// Numbers need `min` (>=) or `gt` (>).
-const SHAPES = ["circle", "square", "rectangle", "ellipse"];
-const FIELDS = [
-    { key: "fit", id: "chkFit", type: "bool" },
-    { key: "step", id: "txtStep", type: "num", label: "Step", gt: 0 },
-    { key: "turns", id: "txtTurns", type: "num", label: "Turns", gt: 0 },
-    { key: "stops", id: "txtStops", type: "stops", label: "Colors" },
-    { key: "colorMode", id: "selColorMode", type: "choice", options: COLOR_MODES },
-    { key: "gradType", id: "selGradType", type: "choice", options: GRADIENT_TYPES },
-    { key: "colorAngle", id: "txtColorAngle", type: "num", label: "Angle" },
-    { key: "dotSize", id: "txtDotSize", type: "num", label: "Width", gt: 0 },
-    { key: "putDots", id: "chkDots", type: "bool" },
-    { key: "doAnimate", id: "chkAnimate", type: "bool" },
-    { key: "pointsPerFrame", id: "txtPointsPerFrame", type: "num", label: "Draw speed (points/frame)", gt: 0 },
-    { key: "caption", id: "chkCaption", type: "bool" },
-    { key: "viewX", id: "txtViewX", type: "num", label: "View X" },
-    { key: "viewY", id: "txtViewY", type: "num", label: "View Y" },
-    { key: "perspective", id: "txtPerspective", type: "num", label: "Perspective", min: 0, max: MAX_PERSPECTIVE },
-    { key: "depthCue", id: "chkDepthCue", type: "bool" },
-];
-
-// The rings are not in FIELDS: there is a variable number of them (1..MAX_RINGS), one row each
-// (js/controls.js), with fields txtRadius<k>, selShape<k>, txtRatio<k> (height / width, for ellipses and rectangles), txtTiltX<k>, txtTiltY<k> (degrees, 3D) and, from ring 2 on,
-// txtSpeed<k> (k from 1). In params they are `rings: [{ r, shape, speed, ratio, tiltX, tiltY, follow?, followSpeed? }, ...]`; ring 1 has speed 1.
-const DEFAULT_RINGS = [
-    { r: 200, shape: "circle", speed: 1, ratio: 0.5, tiltX: 0, tiltY: 0 },
-    { r: 100, shape: "circle", speed: 500, ratio: 0.5, tiltX: 0, tiltY: 0 },
-    { r: 20, shape: "circle", speed: 5, ratio: 0.5, tiltX: 0, tiltY: 0 },
-];
-
-const ratioOf = v => isNum(v) && +v > 0 ? +v : null;
-const isNum = v => (typeof v === "number" || typeof v === "string") && v !== "" && Number.isFinite(+v);
-
-// The rings of params `src` as a valid list, or null if it has none. Older params have
-// r1..r3, s1, s2, shape1..3 (and one `ratio` for all) instead of `rings`; those keys the params lack come
-// from `current`. A ring without its own ratio gets the params' `ratio`.
-function ringsFromParams(src, current) {
-    if (Array.isArray(src.rings)) {
-        if (src.rings.length > MAX_RINGS)
-            showMessage(`The parameters have ${src.rings.length} rings; only the first ${MAX_RINGS} were used.`, "warning");
-        const list = src.rings.slice(0, MAX_RINGS)
-            .filter(g => g && typeof g === "object" && isNum(g.r) && +g.r >= 0)
-            .map((g, k) => ({
-                r: +g.r, shape: SHAPES.includes(g.shape) ? g.shape : "circle", speed: k && isNum(g.speed) ? +g.speed : 1,
-                ratio: ratioOf(g.ratio) ?? ratioOf(src.ratio) ?? 0.5,
-                tiltX: isNum(g.tiltX) ? +g.tiltX : 0, tiltY: isNum(g.tiltY) ? +g.tiltY : 0,
-                ...(g.off === true ? { off: true } : {}),
-                ...(g.follow === true ? { follow: true } : {}),
-                ...(g.follow === true && isNum(g.followSpeed) ? { followSpeed: +g.followSpeed } : {}),
-            }));
-        return list.length ? list : null;
-    }
-    const legacy = ["r1", "r2", "r3", "s1", "s2", "shape1", "shape2", "shape3"];
-    if (!legacy.some(k => src[k] !== undefined))
-        return null;
-    const keys = [["r1", "shape1"], ["r2", "shape2", "s1"], ["r3", "shape3", "s2"]];
-    return keys.map(([rk, shk, sk], k) => {
-        const cur = current[k] || DEFAULT_RINGS[k];
-        return {
-            r: isNum(src[rk]) && +src[rk] >= 0 ? +src[rk] : cur.r,
-            shape: SHAPES.includes(src[shk]) ? src[shk] : cur.shape,
-            speed: k === 0 ? 1 : sk && isNum(src[sk]) ? +src[sk] : cur.speed,
-            ratio: ratioOf(src.ratio) ?? cur.ratio,
-            tiltX: 0, tiltY: 0,
-        };
-    });
-}
-
-// Colour stops: [[position 0..1, CSS colour], ...], 1 to MAX_STOPS of them, sorted by position.
-// Returns null if `a` is not valid.
-function normalizeStops(a) {
-    if (!Array.isArray(a) || !a.length || a.length > MAX_STOPS)
-        return null;
-    const out = [];
-    for (const s of a) {
-        if (!Array.isArray(s) || typeof s[1] !== "string" || !CSS.supports("color", s[1].trim()) ||
-            (typeof s[0] !== "number" && typeof s[0] !== "string") || s[0] === "" || !(+s[0] >= 0 && +s[0] <= 1))
-            return null;
-        out.push([+s[0], s[1].trim()]);
-    }
-    return out.sort((x, y) => x[0] - y[0]);
-}
-
-function parseStops(text) {
-    try { return normalizeStops(JSON.parse(text)); } catch (e) { return null; }
-}
 
 // Checks the form without changing any state. Highlights bad fields (unless `quiet`) and returns a list of messages.
 function validateInputs(quiet = false) {
@@ -106,20 +17,9 @@ function validateInputs(quiet = false) {
     const bad = (id, msg) => { if (!quiet) el(id).classList.add("is-invalid"); errors.push({ id, msg }); };
 
     for (const f of FIELDS) {
-        const raw = el(f.id).value;
-        if (f.type === "num") {
-            const v = +raw;
-            if (raw.trim() === "" || !Number.isFinite(v))
-                bad(f.id, `${f.label} must be a number`);
-            else if (f.min !== undefined && v < f.min)
-                bad(f.id, `${f.label} must be ${f.min} or more`);
-            else if (f.max !== undefined && v > f.max)
-                bad(f.id, `${f.label} must be ${f.max} or less`);
-            else if (f.gt !== undefined && v <= f.gt)
-                bad(f.id, `${f.label} must be greater than ${f.gt}`);
-        } else if (f.type === "stops" && !parseStops(raw)) {
-            bad(f.id, "The colors are not valid");
-        }
+        const msg = fieldError(f, el(f.id).value);
+        if (msg)
+            bad(f.id, msg);
     }
 
     if (document.querySelector("#ringList .ring:not(.off)") === null)
@@ -143,8 +43,9 @@ function validateInputs(quiet = false) {
             check("txtRatio" + (k + 1), "Ratio", { gt: 0 });
     });
 
-    if (!errors.length && pointCount(readInputs()) > MAX_POINTS)
-        bad("txtTurns", `Turns / Step would draw more than ${MAX_POINTS.toLocaleString()} points; reduce Turns or increase Step`);
+    const tooMany = !errors.length && pointLimitError(readInputs());
+    if (tooMany)
+        bad("txtTurns", tooMany);
 
     return errors;
 }
@@ -156,45 +57,8 @@ function getParams() {
 
 // Applies the keys that are present and valid; missing/invalid keys keep their current value.
 function applyParams(p) {
-    if (!p || typeof p !== "object")
-        throw new Error("not an object");
-
-    if (typeof p.version === "number" && p.version > PARAMS_VERSION)
-        throw new Error("they were made by a newer version of this app");
-    const src = { ...p };
-    // Older formats: `useDots`, `animate`, and `pause` (a timer interval in ms).
-    if (src.putDots === undefined) src.putDots = src.useDots;
-    if (src.doAnimate === undefined) src.doAnimate = src.animate;
-    if (src.pointsPerFrame === undefined && Number.isFinite(+src.pause) && src.pause !== null && src.pause !== "") {
-        // Old timer: (100 - 10*pause) points per tick if pause < 10, else 1, one tick per max(pause, 4) ms.
-        const perTick = src.pause < 10 ? 100 - src.pause * 10 : 1;
-        src.pointsPerFrame = Math.max(1, Math.round(perTick * 16 / Math.max(src.pause, 4)));
-    }
-
-    // Older format: three colours `color1..3` instead of a list of stops.
-    if (src.stops === undefined && [src.color1, src.color2, src.color3].every(c => typeof c === "string"))
-        src.stops = [[0, src.color1], [0.5, src.color2], [1, src.color3]];
-
-    // Params from before the 3D view show the curve flat, whatever the view was before.
-    if (src.viewX === undefined) src.viewX = 0;
-    if (src.viewY === undefined) src.viewY = 0;
-    if (src.perspective === undefined) src.perspective = 0;
-    if (src.depthCue === undefined) src.depthCue = false;
-
-    const result = readInputs();
-    result.rings = ringsFromParams(src, result.rings) || result.rings;
-    for (const f of FIELDS) {
-        const v = src[f.key];
-        if (f.type === "num" && (typeof v === "number" || typeof v === "string") && v !== "" && Number.isFinite(+v))
-            result[f.key] = +v;
-        else if (f.type === "stops" && normalizeStops(v))
-            result[f.key] = normalizeStops(v);
-        else if (f.type === "choice" && f.options.includes(v))
-            result[f.key] = v;
-        else if (f.type === "bool" && typeof v === "boolean")
-            result[f.key] = v;
-    }
-    writeInputs(result);
+    // A warning that is only about a key left out or defaulted stays quiet here (the form keeps its value).
+    writeInputs(mergeParams(p, readInputs(), (msg, minor) => minor || showMessage(msg, "warning")));
 }
 
 // Start with the params from the URL (a shared link), else those of the last draw.
@@ -225,18 +89,11 @@ function shareLink() {
         .catch(e => showMessage("Could not copy to clipboard: " + e.message, "danger"));
 }
 
-// Sets Turns to the number of turns after which the curve closes. Speeds are read as
-// decimals (e.g. 7.01 = 701/100); the curve repeats after T turns when T * speed is a whole
-// number for both speeds, and the smallest such T is D / gcd(D, a1, a2) for D = 10^decimals.
+// Sets Turns to the number of turns after which the curve closes (see closingTurnsOf).
 function autoTurns() {
-    const speeds = ringSpeedInputs().map(el => el.value.trim());
-    const decimals = Math.max(0, ...speeds.map(t => (t.split(".")[1] || "").length));
-    if (speeds.some(t => !/^[+-]?\d+(\.\d+)?$/.test(t)) || decimals > 6)
+    const turns = closingTurnsOf(ringSpeedInputs().map(el => el.value.trim()));
+    if (turns === null)
         return showMessage("The speeds must be plain decimal numbers with at most 6 decimals to find the closing turns.", "warning");
-    const D = 10 ** decimals;
-    const gcd = (a, b) => b ? gcd(b, a % b) : a;
-    const g = speeds.map(t => Math.abs(Math.round(+t * D))).reduce(gcd, D);
-    const turns = D / g;
     if (pointCount({ ...readInputs(), turns }) > MAX_POINTS)
         return showMessage(`The curve closes after ${turns.toLocaleString()} turns, which is too many points at this Step.`, "warning");
     document.getElementById("txtTurns").value = turns;

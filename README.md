@@ -72,6 +72,25 @@ the first time the gallery is opened and cached afterwards.
 
 The 3D settings are part of the saved, copied and shared parameters (`tiltX` and `tiltY` in each ring, `off: true` on a ring that is switched off, `follow: true` (and optionally `followSpeed`) on a ring whose tilt follows the path, plus `viewX`, `viewY`, `perspective` and `depthCue`). Parameters from before the 3D view have none of them and draw flat, as before.
 
+## API (for other pages, apps and AIs)
+
+`api.html` has no interface: ask with the URL, read the answer from the page. It runs the same engine and the same checks as the app, in the visitor's browser, so a client needs a browser (or a tool that opens pages), not a server.
+
+`api.html?verb=<verb>&p=<params>&size=800&bg=transparent`
+
+| Parameter | Meaning |
+|---|---|
+| `verb` | `render` (default), `validate` or `analyze` |
+| `p` | The params as JSON, URL-encoded: the same format the app copies, shares and saves (see Parameters). Older formats work. A share link's `#p=...` hash works too. Missing keys take defaults. |
+| `size` | `render` only: pixels per side, 16 to 2000 (default 800). The curve looks the same at every size; this is only the resolution. |
+| `bg` | `render` only: `transparent`, or any CSS colour (URL-encode `#`). Default black, like the app's canvas. |
+
+- **render** shows the PNG (right-click it to save; a transparent background stays transparent). Curves over 500,000 points are drawn from an evenly spread sample of that many.
+- **validate** shows JSON: `ok`, `errors` (what stops the curve from being drawn), `warnings` (unknown keys, values that were not usable and were replaced) and `params` (the params as the app reads them, defaults filled in).
+- **analyze** is `validate` plus `analysis`: point count, whether the curve is smooth and whether it closes (and after how many turns), size and position as % of the canvas, clipping, `coveragePct` (how much of the picture has ink), the brightest colour stop, and `hints` (plain-language problems found).
+
+When the page has finished, `<body>` has `data-state="done"` and `data-ok="true"` or `"false"`, and `window.rosetteResult` holds the answer (`image` is the PNG data URL). Scripts on the page can call `window.rosetteApi.run(verb, params, { size, bg })`; a page that embeds `api.html` in an iframe can post `{ verb, p, size, bg }` to it and gets the answer back as a message. The AI sheet's prompt tells a chatbot that can open URLs how to use `validate`, `analyze` and `render` to check its design.
+
 ## Cool Params
 
 Paste with the **Paste** button (this is the older three-ring format, which is still understood; newer parameters have a `rings` list):
@@ -85,7 +104,9 @@ Paste with the **Paste** button (this is the older three-ring format, which is s
 - `index.html`, `style.css` – page and styling (hand-written CSS, no framework)
 - `js/spin.js` – Spin: the curve turning by itself
 - `js/curve.js` – the maths of the curve (points of the rings, their 3D tilt, view and perspective)
-- `js/params.js` – form fields, validation, copy / paste / share link, Auto turns
+- `js/normalize.js` – the params schema and rules without the page: reading params of any age, checking them (shared by the app and the API)
+- `js/params.js` – the form: reading and writing fields, validation, copy / paste / share link, Auto turns
+- `api.html`, `js/api.js` – the API page: render, validate and analyze by URL
 - `js/ui.js` – buttons, messages, progress bar, keyboard handling
 - `js/preview.js` – the live preview layer
 - `js/gallery.js` – the gallery sheet: presets, saved curves and their cached thumbnails

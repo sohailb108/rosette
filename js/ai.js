@@ -9,7 +9,7 @@ const aiPromptBox = document.getElementById("aiPrompt");
 const aiAnswer = document.getElementById("aiAnswer");
 const aiError = document.getElementById("aiError");
 
-const AI_PROMPT = `You design curves for a Rosette web app. Reply with ONLY one JSON object: no explanation, no markdown, no code fence. It describes one visually striking curve.
+const AI_PROMPT = `You design curves for a Rosette web app. Your final reply must be ONLY one JSON object: no explanation, no markdown, no code fence. It describes one visually striking curve. If you can open URLs, check your design first (see "Checking your design" below) and improve it before you answer.
 
 ## How the curve is made
 Rings are chained. Ring 1 is centred on the canvas. Each next ring's centre sits at the end of the previous ring's radius, and the tip of the LAST ring draws the curve. Each ring has:
@@ -63,6 +63,13 @@ Field rules:
 - "viewX", "viewY": degrees (-180 to 180) that turn the whole curve in 3D before it is shown (0 = as is). Optional; 20-40 gives a gentle perspective on tilted rings.
 - "perspective": 0 to 0.9 (optional): makes the near parts of a tilted or turned curve bigger and the far parts smaller; 0.3-0.6 looks natural. "depthCue": true (optional) also fades and thins the far parts.
 - "fit": true scales the radii down so the curve fits the canvas.
+
+## Checking your design (only if you can open URLs; otherwise skip this)
+Open these addresses (replace PARAMS with your JSON object, URL-encoded) and read what the page shows:
+- https://rosette-c2248a.gitlab.io/api.html?verb=validate&p=PARAMS : the page text is JSON with "ok", "errors" (what stops it from drawing) and "warnings" (keys that were ignored or replaced, e.g. a misspelt key or a bad shape). Fix every error and read every warning.
+- https://rosette-c2248a.gitlab.io/api.html?verb=analyze&p=PARAMS : adds "analysis": whether the curve closes, how much of the canvas it fills (widthPct, heightPct), clipping, smoothness, "coveragePct" (how much of the picture has ink) and "hints" (a list of problems found; aim for none).
+- https://rosette-c2248a.gitlab.io/api.html?verb=render&p=PARAMS&size=600 : a PNG of the curve on black (add &bg=transparent for a transparent background). Look at it: is it striking, balanced and centred, with a clear focal point? If not, change the design and render again.
+Check at most a few times, then answer with the final JSON object only.
 
 Design one curve inspired by: {THEME}`;
 
