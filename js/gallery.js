@@ -330,8 +330,20 @@ function renderGallery() {
         return card(it.name, it.thumb, () => openFromGallery(it.params), () => deleteFromGallery(it.id), label => startRename(it.id, label));
     }));
     myEmpty.classList.toggle("hidden", galleryItems.length > 0);
+    document.getElementById("myCount").textContent = galleryItems.length ? `(${galleryItems.length})` : "";
     updateStar();
 }
+
+// Presets and My gallery are two tabs, so a long list of saved curves is not buried under the presets.
+function showGalleryTab(name) {
+    const mine = name === "mine";
+    presetGrid.hidden = mine;
+    document.getElementById("myPanel").hidden = !mine;
+    document.getElementById("tabPresets").setAttribute("aria-selected", String(!mine));
+    document.getElementById("tabMine").setAttribute("aria-selected", String(mine));
+    document.querySelector("#gallery .sheet-body").scrollTop = 0;
+}
+document.querySelectorAll("[data-gtab]").forEach(b => b.addEventListener("click", () => showGalleryTab(b.dataset.gtab)));
 
 // Makes the missing thumbnails of saved curves (e.g. after an import), one per animation frame.
 let itemThumbsRunning = false;
@@ -384,6 +396,7 @@ function ensurePresetThumbs() {
 function openGallery() {
     galleryItems = loadGallery(); // another tab may have changed it
     renderGallery();
+    showGalleryTab(galleryItems.length ? "mine" : "presets");
     ensurePresetThumbs();
     ensureItemThumbs();
     galleryDialog.showModal();

@@ -166,11 +166,15 @@
             <button type="button" class="btn icon" data-action="closeGallery" aria-label="Close">&times;</button>
         </header>
         <div class="sheet-body">
-            <h3>Presets</h3>
-            <div class="ggrid" id="presetGrid"></div>
-            <h3>My gallery</h3>
+            <div class="gtabs" role="tablist" aria-label="Gallery sections">
+                <button type="button" role="tab" id="tabPresets" class="gtab" aria-controls="presetGrid" aria-selected="true" data-gtab="presets">Presets</button>
+                <button type="button" role="tab" id="tabMine" class="gtab" aria-controls="myPanel" aria-selected="false" data-gtab="mine">My gallery <span id="myCount"></span></button>
+            </div>
+            <div class="ggrid" id="presetGrid" role="tabpanel" aria-labelledby="tabPresets"></div>
+            <div id="myPanel" role="tabpanel" aria-labelledby="tabMine" hidden>
             <p class="hint hidden" id="myEmpty">Nothing saved yet. Set up a curve and press the star on the canvas. Saved curves stay in this browser.</p>
             <div class="ggrid" id="myGrid"></div>
+            </div>
         </div>
     </dialog>
 
