@@ -8,6 +8,7 @@
 
 const GALLERY_KEY = "Gallery";              // [{ id, name, time, params, thumb }]
 const PRESET_THUMBS_KEY = "GalleryPresetThumbs"; // { version, thumbs: { presetId: dataURL } }
+const GALLERY_TAB_KEY = "GalleryTab";       // "presets" or "mine": the tab shown when the gallery was last open
 const THUMB_VERSION = 4;  // bump when thumbnail drawing changes, to drop cached preset thumbnails
 const THUMB_SIZE = 192;   // pixels (shown at about half that, so it is sharp on HiDPI screens)
 const THUMB_MAX_POINTS = 60000;
@@ -342,6 +343,7 @@ function showGalleryTab(name) {
     document.getElementById("tabPresets").setAttribute("aria-selected", String(!mine));
     document.getElementById("tabMine").setAttribute("aria-selected", String(mine));
     document.querySelector("#gallery .sheet-body").scrollTop = 0;
+    try { localStorage.setItem(GALLERY_TAB_KEY, name); } catch (e) { /* storage unavailable */ }
 }
 document.querySelectorAll("[data-gtab]").forEach(b => b.addEventListener("click", () => showGalleryTab(b.dataset.gtab)));
 
@@ -396,7 +398,9 @@ function ensurePresetThumbs() {
 function openGallery() {
     galleryItems = loadGallery(); // another tab may have changed it
     renderGallery();
-    showGalleryTab(galleryItems.length ? "mine" : "presets");
+    let tab = "presets";
+    try { if (localStorage.getItem(GALLERY_TAB_KEY) === "mine") tab = "mine"; } catch (e) { /* storage unavailable */ }
+    showGalleryTab(tab);
     ensurePresetThumbs();
     ensureItemThumbs();
     galleryDialog.showModal();
