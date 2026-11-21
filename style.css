@@ -54,6 +54,7 @@ body {
 .actions { display: flex; align-items: center; gap: 8px; }
 .ico { display: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .app-foot { display: none; }
+.menu-version { display: none; }
 .aico { display: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } /* the action buttons' icons: shown in a phone held sideways, where they live in the top bar */
 .toggle { position: relative; user-select: none; display: inline-flex; align-items: center; justify-content: center; } /* Animate: a button that stays pressed while it is on; its checkbox is the real control */
 .toggle input { position: absolute; opacity: 0; pointer-events: none; }
@@ -304,6 +305,7 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
     .topbar { height: auto; padding: 8px 10px; gap: 6px; flex-wrap: wrap; position: relative; z-index: 5; }
     .version, #cardsToggleAll { display: none; } /* the cards are pages now, not sections to fold */
     .app-foot { display: none; }
+    .menu-version { display: block; padding: 8px 12px 4px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); margin-top: 6px; } /* the version badge is hidden here */
     /* the top-bar buttons show icons instead of text, so they stay on one row */
     .topbar .btn:has(> .ico) { display: grid; place-items: center; grid-auto-flow: column; gap: 2px; padding: 7px; }
     .topbar .ico { display: block; }

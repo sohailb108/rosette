@@ -19,7 +19,7 @@
     <header class="topbar">
         <div class="brand">
             <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2" opacity=".7"/><circle cx="16" cy="16" r="2.5" fill="currentColor"/></svg>
-            <h1>Spirograph</h1><span class="version" id="appVersion">v4.5.0</span>
+            <h1>Spirograph</h1><span class="version" id="appVersion">v4.5.1</span>
         </div>
         <div class="actions" id="actions">
             <button data-action="draw" class="btn primary" id="drawBtn" title="Draw the curve (Enter). It clears the canvas first, unless Keep previous drawing is on.">Draw</button>
@@ -44,6 +44,7 @@
                 <button data-action="shareLink" class="menu-item" title="Copy a link that opens this page with the current parameters">Copy share link</button>
                 <button data-action="toClipboard" class="menu-item">Copy parameters</button>
                 <button data-action="fromClipboard" class="menu-item">Paste parameters</button>
+                <div class="menu-version" id="menuVersion"></div>
             </div>
         </details>
         <button type="button" class="btn icon" id="cardsToggleAll" aria-label="Collapse all sections"></button>
@@ -237,7 +238,7 @@
     <script src="js/sheet.js"></script>
     <script src="main.js"></script>
     <script src="js/pwa.js"></script>
-    <script>document.getElementById("appFoot").textContent = "Spirograph " + document.getElementById("appVersion").textContent;</script>
+    <script>document.getElementById("appFoot").textContent = "Spirograph " + document.getElementById("appVersion").textContent; document.getElementById("menuVersion").textContent = "Spirograph " + document.getElementById("appVersion").textContent;</script>
 </body>
 
 </html>

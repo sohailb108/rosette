@@ -1,5 +1,5 @@
 // Offline cache. Bump CACHE_VERSION on every release so installed copies pick up the new files.
-const CACHE_VERSION = "4.5.0";
+const CACHE_VERSION = "4.5.1";
 const CACHE = "spirograph-" + CACHE_VERSION;
 const FILES = [
     "./",
