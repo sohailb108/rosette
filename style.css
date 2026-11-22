@@ -708,3 +708,5 @@ dialog.sheet::backdrop { background: rgba(5, 5, 10, .7); backdrop-filter: blur(3
 .stepper input { flex: 1; min-width: 0; }
 .step-btn { flex: none; min-width: 34px; padding: 0 8px; font-size: 16px; line-height: 1; touch-action: manipulation; user-select: none; }
 .step-btn.step-size { min-width: 52px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.scrub { cursor: ew-resize; touch-action: none; user-select: none; }
+body.scrubbing, body.scrubbing * { cursor: ew-resize !important; user-select: none; }

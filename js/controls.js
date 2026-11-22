@@ -114,6 +114,36 @@ function nudgeField(input, direction, size) {
     notifyInput(input);
 }
 
+// Drag left or right on a field's label to change its value, like in graphics tools: every SCRUB_PX pixels is one step
+// (Shift: 10x bigger, Alt or Ctrl: 10x smaller, read while dragging). A click without a drag still focuses the field.
+const SCRUB_PX = 8;
+function addScrub(label, input) {
+    label.classList.add("scrub");
+    label.title = "Drag left or right to change the value (Shift: faster, Alt: finer)";
+    let lastX = 0, carry = 0, moved = false, dragging = false;
+    label.addEventListener("pointerdown", e => {
+        if (e.button !== 0) return;
+        dragging = true; moved = false; lastX = e.clientX; carry = 0;
+        try { label.setPointerCapture(e.pointerId); } catch (err) { /* no such pointer: not a real drag */ }
+        e.preventDefault();
+    });
+    label.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        carry += e.clientX - lastX;
+        lastX = e.clientX;
+        const steps = Math.trunc(carry / SCRUB_PX);
+        if (!steps) return;
+        carry -= steps * SCRUB_PX;
+        moved = true;
+        nudgeField(input, steps, speedStep * (e.shiftKey ? 10 : e.altKey || e.ctrlKey ? 0.1 : 1));
+    });
+    const end = () => { dragging = false; document.body.classList.remove("scrubbing"); };
+    label.addEventListener("pointerup", end);
+    label.addEventListener("pointercancel", end);
+    label.addEventListener("pointerdown", () => document.body.classList.add("scrubbing"));
+    label.addEventListener("click", e => { if (moved) { e.preventDefault(); moved = false; } }); // a drag is not a click on the label
+}
+
 function addSpeedStepper(n) {
     const input = document.getElementById("txtSpeed" + n);
     const bar = document.createElement("div");
@@ -157,6 +187,7 @@ function addSpeedStepper(n) {
         try { localStorage.setItem(SPEED_STEP_KEY, String(speedStep)); } catch (e) { /* only a preference */ }
         document.querySelectorAll(".step-size").forEach(b => { b.textContent = String(speedStep); });
     });
+    addScrub(document.querySelector(`label[for="txtSpeed${n}"]`), input);
     input.addEventListener("keydown", e => {
         if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
         e.preventDefault();
