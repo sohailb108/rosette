@@ -371,6 +371,23 @@
                         <li><b>Turn off</b> leaves a ring out of the curve without deleting it, so you can compare with and without it.</li>
                     </ul>
 
+                    <h3>Fine adjustment</h3>
+                    <p>A tiny change of a speed or an angle can change the picture a lot, so typing is not the only way to set them:</p>
+                    <ul>
+                        <li><b>Drag a label.</b> Press on the name of any number field (Radius, Speed, Tilt X, Step, Turns, &hellip;) and drag left or right: the value
+                            changes a little every few pixels, and stays inside what the field accepts. A click without dragging still focuses the field.
+                            <b>Shift</b> makes each step 10&times; bigger (the same as the slider's step), <b>Alt</b> or <b>Ctrl</b> makes it 10&times; smaller. You can
+                            press or release the key while dragging.</li>
+                        <li><b>Speed and Tilt speed</b> have <b>&minus;</b> and <b>+</b> buttons and a step size button between them that cycles 1, 0.1, 0.01 and 0.001
+                            (the choice is remembered, and shared by all rings). Hold a button to repeat. <b>Shift</b> makes a click 10&times; bigger, <b>Alt</b> or <b>Ctrl</b>
+                            10&times; smaller. In the field itself, the <b>Up</b> and <b>Down</b> arrow keys and the mouse wheel (while the field has the cursor) do the same, with Shift and
+                            Alt or Ctrl working as above. Dragging the label uses the chosen step size too. A blank Tilt speed (auto) starts from the speed it follows.</li>
+                        <li><b>Tilt X and Tilt Y</b> have <b>&minus;</b> and <b>+</b> buttons that jump to the next multiple of 15&deg; (17&deg; goes to 30&deg;, then 45&deg;;
+                            from 30&deg; back to 15&deg;), up to &plusmn;180&deg;. Hold to repeat. The arrow keys and the wheel in the field do the same. Shift, Alt and
+                            Ctrl do not change these steps; dragging the label is the fine way (0.1&deg; a step) for tilts.</li>
+                    </ul>
+                    <p>On a phone there are no keys, but the buttons, holding, and dragging a label all work by touch.</p>
+
                     <h3>Step, Turns and drawing speed</h3>
                     <p><b>Step</b> is the angle between two points, in radians: smaller is smoother (<b>Smooth</b> picks a value). <b>Turns</b> is how many full rotations of ring 1
                         are drawn (<b>Auto</b> picks the number where the curve closes). Rosette warns you when Step &times; the fastest speed is large enough for the picture to
