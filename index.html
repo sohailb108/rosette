@@ -14,226 +14,574 @@
 </head>
 
 <body>
-<div class="app">
+    <div class="app">
 
-    <header class="topbar">
-        <div class="brand">
-            <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2" opacity=".7"/><circle cx="16" cy="16" r="2.5" fill="currentColor"/></svg>
-            <h1>Rosette</h1><button type="button" class="version" id="appVersion" data-action="openAbout" title="About Rosette">v4.11.0</button>
+        <header class="topbar">
+            <div class="brand">
+                <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+                    <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2" />
+                    <circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2" opacity=".7" />
+                    <circle cx="16" cy="16" r="2.5" fill="currentColor" />
+                </svg>
+                <h1>Rosette</h1>
+                <span class="version" id="appVersion">v4.12.0</span>
+                <button type="button" class="brand-btn" data-action="openAbout" aria-label="About, help and API" title="About, help and API">i</button>
+            </div>
+            <div class="actions" id="actions">
+                <button data-action="draw" class="btn primary" id="drawBtn"
+                    title="Draw the curve (Enter). It clears the canvas first, unless Keep previous drawing is on.">Draw</button>
+                <label class="btn toggle ionly" for="chkAnimate" id="animateBtn" title="Animate: draw the curve gradually. Off: it appears at once."><input type="checkbox"
+                        id="chkAnimate" checked><svg class="aico" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M10 8.5l5.5 3.5-5.5 3.5z" />
+                        <path class="slash" d="M4.5 4.5l15 15" />
+                    </svg><span class="albl">Animate</span></label>
+                <button data-action="togglePause" class="btn ionly" id="pauseBtn" aria-label="Pause" title="Pause" disabled><svg class="aico ico-pause" viewBox="0 0 24 24"
+                        aria-hidden="true">
+                        <path d="M8 5v14M16 5v14" />
+                    </svg><svg class="aico ico-play" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7 4.5l12 7.5-12 7.5z" />
+                    </svg><span class="albl">Pause</span></button>
+                <button data-action="stopAnimation" class="btn danger ionly" id="stopBtn" aria-label="Stop" title="Stop" disabled><svg class="aico" viewBox="0 0 24 24"
+                        aria-hidden="true">
+                        <rect x="6" y="6" width="12" height="12" rx="1.5" />
+                    </svg><span class="albl">Stop</span></button>
+                <span class="sep"></span>
+                <button data-action="randomize" class="btn" id="randomBtn" title="A random curve with random colors, drawn right away (R)" aria-label="Randomize"><svg class="aico"
+                        viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+                    </svg><span class="albl">Randomize</span></button>
+                <button data-action="resetAll" class="btn" id="resetBtn" title="Start over: two simple rings, default colors, front view" aria-label="Reset"><svg class="aico"
+                        viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5" />
+                        <path d="M3.5 4v4.5H8" />
+                    </svg><span class="albl">Reset</span></button>
+            </div>
+            <button data-action="openHistory" class="btn" id="historyBtn" title="Every picture drawn on a clear canvas in this session" disabled aria-label="History"><svg
+                    class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5" />
+                    <path d="M3.5 4v4.5H8M12 7.5V12l3 2" />
+                </svg><span class="lbl">History</span></button>
+            <button data-action="openGallery" class="btn" title="Presets and your saved curves" aria-label="Gallery"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+                    <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+                    <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+                    <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+                </svg><span class="lbl">Gallery</span></button>
+            <button data-action="openAI" class="btn" title="Design a curve with an AI chatbot" aria-label="AI"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
+                    <path d="M19 16v4M17 18h4" />
+                </svg><span class="lbl">AI</span></button>
+
+            <details class="menu" id="exportMenu">
+                <summary class="btn" aria-label="Share"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v7.5h14V12" />
+                    </svg><span class="lbl">Share</span> <span class="caret" aria-hidden="true">&#9662;</span></summary>
+                <div class="menu-list">
+                    <div class="menu-title">Export</div>
+                    <button data-action="saveImage" class="menu-item" id="saveImage">Save image (PNG)</button>
+                    <button data-action="saveVideo" class="menu-item" id="saveVideo" disabled
+                        title="Browsers save WebM files without duration information, so some players cannot seek in them.">Save video (WebM)</button>
+                    <div class="menu-title">Share</div>
+                    <button data-action="shareLink" class="menu-item" title="Copy a link that opens this page with the current parameters">Copy share link</button>
+                    <button data-action="toClipboard" class="menu-item">Copy parameters</button>
+                    <button data-action="fromClipboard" class="menu-item">Paste parameters</button>
+                    <button type="button" class="menu-version" id="menuVersion" data-action="openAbout" title="About Rosette"></button>
+                </div>
+            </details>
+            <button type="button" class="btn icon" id="cardsToggleAll" aria-label="Collapse all sections"></button>
+            <div class="progress" role="progressbar" aria-label="Animation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </header>
+
+        <main class="stage" id="canvasContainer">
+            <div id="canvasWrap">
+                <canvas id="myCanvas">Your browser does not support the HTML5 canvas tag.</canvas>
+                <canvas id="previewCanvas" class="hidden" aria-hidden="true"></canvas>
+                <button type="button" id="starBtn" class="star-btn" data-action="starCurrent" aria-pressed="false" title="Add to gallery"><svg viewBox="0 0 24 24"
+                        aria-hidden="true">
+                        <path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17.1 6.6 19.9l1.1-6.1L3.2 9.6l6.1-.8z" />
+                    </svg></button>
+                <button type="button" class="axis-gizmo" id="axisGizmo" aria-label="Reset the 3D view to the front"
+                    title="Current 3D view (View X / View Y). Click to reset it."><svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"></svg><span
+                        class="gizmo-angles"></span></button>
+                <div class="zoom-tools" id="zoomTools">
+                    <button type="button" class="zoom-btn" id="zoomInBtn" data-action="zoomIn" title="Zoom in (+, or the mouse wheel)" aria-label="Zoom in">+</button>
+                    <button type="button" class="zoom-btn" id="zoomOutBtn" data-action="zoomOut" title="Zoom out (-)" aria-label="Zoom out" disabled>&minus;</button>
+                    <button type="button" class="zoom-btn zoom-reset hidden" id="zoomResetBtn" data-action="zoomReset" title="Back to the whole picture (0)">1&times;</button>
+                </div>
+                <button type="button" id="previewBadge" class="preview-badge hidden" title="Hide the preview (Esc)"><span id="previewNote">Preview</span> &mdash; press a Draw
+                    button to render <b>&times;</b></button>
+            </div>
+        </main>
+
+        <div class="dock" id="dock">
+            <div class="dock-tabs" id="dockTabs" role="tablist" aria-label="Settings sections"></div>
+            <aside class="panel" id="dockPanel" aria-label="Parameters">
+
+                <div class="col">
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>Rings</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="ringsHelp" title="How rings work">?</button>
+                        </div>
+                        <p class="lede hidden" id="ringsHelp">Add up to 50 rings. They are chained: each one's centre sits at the end of the previous one's radius, and the tip of
+                            the last one draws the curve. <b>Radius</b> is the ring's size; <b>Shape</b> can be a circle, square, rectangle or ellipse (<b>Ratio</b> is height /
+                            width, used by rectangle and ellipse). <b>Speed</b> is relative to ring 1: negative turns the other way, whole numbers or simple ratios make a curve
+                            that closes, and fractions or odd values give long, dense patterns. <b>Tilt X / Y</b> turn a ring's plane in 3D. <b>Tilt follows path</b> (ring 2 and
+                            up) makes that tilt turn with the previous ring, like a rolling coin; <b>Tilt speed</b> sets how fast (blank = auto = the previous ring's speed; or type
+                            this ring's own speed). <b>Turn off</b> leaves a ring out of the curve without deleting it.</p>
+                        <div class="ring-actions">
+                            <button type="button" class="btn ring-add" id="ringAdd">Add ring</button>
+                            <button type="button" class="btn" id="ringToggleAll">Collapse all</button>
+                        </div>
+                        <div id="ringList"></div>
+                    </section>
+                </div>
+
+                <div class="col">
+                    <section class="card" id="colorCard">
+                        <div class="card-head">
+                            <h2>Color</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="colorHelp" title="How colors work">?</button>
+                        </div>
+                        <p class="lede hidden" id="colorHelp"><b>Gradient</b> lays one gradient over the canvas, and the curve shows the part it passes over. <b>Along curve</b>
+                            spreads the colors from the first point of the curve to the last. <b>Solid</b> is one color. Click the gradient bar to add a color stop (up to 8), drag
+                            a stop to move it, drag it away from the bar (or press Delete) to remove it, and click a stop to change its color. For a gradient, <b>Linear</b> and
+                            <b>Reflected</b> (mirrored in the middle) run in the direction of the <b>Angle</b>, <b>Radial</b> goes out from the centre, and <b>Angular</b> sweeps
+                            around the centre starting at the Angle. <b>Shuffle</b> picks a random palette and <b>Reverse</b> flips the order.
+                        </p>
+                        <input type="hidden" id="txtStops" value='[[0,"#ff3df0"],[0.5,"#ffe14d"],[1,"#ff4d4d"]]'>
+                        <div class="field"><label for="selColorMode">Mode</label>
+                            <select id="selColorMode">
+                                <option value="gradient" selected>Gradient</option>
+                                <option value="curve">Along curve</option>
+                                <option value="solid">Solid</option>
+                            </select>
+                            <small class="hint" id="colorModeHint"></small>
+                        </div>
+                        <div class="palettes" id="palettes" role="group" aria-label="Palettes"></div>
+                        <div class="solids hidden" id="solids" role="group" aria-label="Ready-made colors"></div>
+                        <div class="gbar-wrap" id="gradBarWrap">
+                            <div class="gbar" id="gradBar" title="Click to add a color stop"></div>
+                        </div>
+                        <div class="color-tools" id="colorTools">
+                            <button type="button" class="btn" id="colorShuffle" title="A random color or palette">Shuffle</button>
+                            <button type="button" class="btn" id="colorReverse" title="Flip the order of the colors">Reverse</button>
+                        </div>
+                        <div class="stop-edit" id="stopEdit">
+                            <div class="color-wrap"><button type="button" class="swatch" id="stopSwatch" aria-label="Pick the color of the selected stop" aria-haspopup="dialog"
+                                    popovertarget="colorPop"></button><input type="text" id="stopText" autocomplete="off" spellcheck="false"
+                                    aria-label="Color of the selected stop (any CSS color)"></div>
+                            <button type="button" class="btn" id="stopRemove" title="Remove the selected color stop">Remove</button>
+                        </div>
+                        <div class="field hidden" id="gradTypeField"><label for="selGradType">Gradient type</label><select id="selGradType">
+                                <option value="linear">Linear</option>
+                                <option value="reflected">Reflected</option>
+                                <option value="radial" selected>Radial</option>
+                                <option value="angular">Angular</option>
+                            </select></div>
+                        <div class="field hidden" id="angleField"><label for="txtColorAngle">Angle</label><input type="text" id="txtColorAngle" value="45" autocomplete="off"
+                                spellcheck="false"></div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>3D view</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="viewHelp" title="How the 3D view works">?</button>
+                        </div>
+                        <p class="lede hidden" id="viewHelp">Each ring turns in a flat plane. <b>Tilt X / Tilt Y</b> (in each ring) tilt that plane in space, and <b>View X / View
+                                Y</b> turn the whole curve, seen from the front. All at 0 gives the flat curve. <b>Perspective</b> makes what is near bigger and what is far
+                            smaller; <b>Depth cue</b> also fades and thins the far parts (slower to draw). Perspective runs from 0 (none) to 0.9; about 0.2 to 0.5 looks natural.
+                            <b>Spin</b> turns the curve around by itself at <b>Spin speed</b> (degrees per second, negative the other way). You can also drag on the canvas to turn
+                            the view, or click the axis guide to reset it.
+                        </p>
+                        <div class="grid2">
+                            <div class="field"><label for="txtViewX">View X (°)</label><input type="text" id="txtViewX" value="0" autocomplete="off" spellcheck="false"></div>
+                            <div class="field"><label for="txtViewY">View Y (°)</label><input type="text" id="txtViewY" value="0" autocomplete="off" spellcheck="false"></div>
+                            <div class="field"><label for="txtPerspective">Perspective</label><input type="text" id="txtPerspective" value="0" autocomplete="off"
+                                    spellcheck="false"></div>
+                        </div>
+                        <label class="switch" for="chkDepthCue" title="Far parts fainter and thinner; slower to draw"><span>Depth cue<small class="hint">Fade and thin the far
+                                    parts</small></span><input type="checkbox" id="chkDepthCue"></label>
+                        <div class="grid2">
+                            <div class="field"><label for="txtSpinSpeed" title="Degrees per second; negative turns the other way">Spin speed (°/s)</label><input type="text"
+                                    id="txtSpinSpeed" value="30" autocomplete="off" spellcheck="false"></div>
+                        </div>
+                        <button type="button" class="btn wide" id="spinBtn" data-action="toggleSpin" aria-pressed="false"
+                            title="Turn the curve around (View Y) all the time, also while it is being drawn. Dragging the canvas, Reset or the axis guide stop it.">Spin</button>
+                        <small class="hint">Stops when you drag the canvas, press Reset or click the axis guide.</small>
+                        <label class="switch" for="chkGizmoImage" title="Draw the axis guide in the corner of the image that Save image makes"><span>Axis guide in saved image<small
+                                    class="hint">Not in videos</small></span><input type="checkbox" id="chkGizmoImage"></label>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>Style</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="styleHelp" title="What the Style options do">?</button>
+                        </div>
+                        <p class="lede hidden" id="styleHelp"><b>Width</b> is the diameter of the dots, or the thickness of the line when Use dots is off. <b>Use dots</b> draws
+                            separate dots instead of a connected line (a line looks smoother, dots show the spacing). <b>Fit to canvas</b> scales the radii down so the whole curve
+                            fits; off, it may be clipped. <b>Caption</b> writes the parameters under the picture, and they are saved with the image, so you can reproduce it.</p>
+                        <div class="grid2">
+                            <div class="field"><label for="txtDotSize">Width</label><input type="text" id="txtDotSize" value="2" autocomplete="off" spellcheck="false"></div>
+                        </div>
+                        <label class="switch" for="chkDots" title="Separate dots instead of a connected line"><span>Use dots</span><input type="checkbox" id="chkDots"
+                                checked></label>
+                        <label class="switch" for="chkFit"><span>Fit to canvas<small class="hint">Scale the radii down to fit</small></span><input type="checkbox" id="chkFit"
+                                checked></label>
+                        <label class="switch" for="chkCaption" title="Write the parameters under the picture; they are saved with the image"><span>Caption</span><input
+                                type="checkbox" id="chkCaption" checked></label>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>Drawing</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="drawingHelp" title="Keyboard and mouse shortcuts">?</button>
+                        </div>
+                        <p class="lede hidden" id="drawingHelp"><b>Shortcuts:</b> Enter draws, R randomizes, + / &minus; / 0 zoom in, out and back to the whole picture (the mouse
+                            wheel zooms too), Esc hides the preview. Drag on the canvas to turn the 3D view; Shift- or right-drag pans.</p>
+                        <label class="switch" for="chkKeep" title="Draw the next curve on top of the picture instead of clearing the canvas first"><span>Keep previous drawing<small
+                                    class="hint">Draw on top instead of clearing</small></span><input type="checkbox" id="chkKeep"></label>
+                        <div class="grid2">
+                            <div class="field">
+                                <div class="label-row"><label for="txtPointsPerFrame">Draw speed</label><button type="button" class="help-btn" aria-expanded="false"
+                                        aria-controls="speedHelp" title="What Draw speed does">?</button></div><input type="text" id="txtPointsPerFrame" value="20"
+                                    autocomplete="off" spellcheck="false">
+                            </div>
+                        </div>
+                        <p class="lede hidden" id="speedHelp">How many points are drawn in each animation frame (about 60 frames per second, depending on your screen refresh rate):
+                            higher is faster. It only changes how quickly the picture appears while <b>Animate</b> is on; the finished picture is the same.</p>
+                        <label class="switch" for="chkPreview"><span>Live preview<small class="hint">Show changes before drawing</small></span><input type="checkbox"
+                                id="chkPreview" checked></label>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>Curve</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="curveHelp" title="What Step and Turns do">?</button>
+                        </div>
+                        <p class="lede hidden" id="curveHelp"><b>Step</b> is the angle between two points, in radians: smaller is smoother (<b>Smooth</b> picks a value).
+                            <b>Turns</b> is how many full rotations of ring 1 are drawn (<b>Auto</b> picks the number where the curve closes).
+                        </p>
+                        <div class="grid2">
+                            <div class="field">
+                                <div class="label-row"><label for="txtStep">Step</label><button type="button" data-action="smoothStep" class="mini"
+                                        title="Set Step small enough for a smooth curve (from the speeds)">Smooth</button></div><input type="text" id="txtStep" value="0.005"
+                                    autocomplete="off" spellcheck="false">
+                            </div>
+                            <div class="field">
+                                <div class="label-row"><label for="txtTurns">Turns</label><button type="button" data-action="autoTurns" class="mini"
+                                        title="Set Turns to the number after which the curve closes (from the speeds)">Auto</button></div>
+                                <input type="text" id="txtTurns" value="2" autocomplete="off" spellcheck="false">
+                            </div>
+                        </div>
+                        <p class="inline-note hidden" id="curveNote" role="status"></p>
+                    </section>
+                </div>
+
+            </aside>
         </div>
-        <div class="actions" id="actions">
-            <button data-action="draw" class="btn primary" id="drawBtn" title="Draw the curve (Enter). It clears the canvas first, unless Keep previous drawing is on.">Draw</button>
-            <label class="btn toggle ionly" for="chkAnimate" id="animateBtn" title="Animate: draw the curve gradually. Off: it appears at once."><input type="checkbox" id="chkAnimate" checked><svg class="aico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/><path class="slash" d="M4.5 4.5l15 15"/></svg><span class="albl">Animate</span></label>
-            <button data-action="togglePause" class="btn ionly" id="pauseBtn" aria-label="Pause" title="Pause" disabled><svg class="aico ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><svg class="aico ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5l12 7.5-12 7.5z"/></svg><span class="albl">Pause</span></button>
-            <button data-action="stopAnimation" class="btn danger ionly" id="stopBtn" aria-label="Stop" title="Stop" disabled><svg class="aico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><span class="albl">Stop</span></button>
-            <span class="sep"></span>
-            <button data-action="randomize" class="btn" id="randomBtn" title="A random curve with random colors, drawn right away (R)" aria-label="Randomize"><svg class="aico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span class="albl">Randomize</span></button>
-            <button data-action="resetAll" class="btn" id="resetBtn" title="Start over: two simple rings, default colors, front view" aria-label="Reset"><svg class="aico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8"/></svg><span class="albl">Reset</span></button>
+        <footer class="app-foot" id="appFoot"></footer>
+
+
+        <dialog id="gallery" class="sheet" aria-labelledby="galleryTitle">
+            <header class="sheet-head">
+                <h2 id="galleryTitle">Gallery</h2>
+                <button data-action="importGallery" class="btn" title="Add curves from a gallery file">Import</button>
+                <button data-action="exportGallery" class="btn" title="Save your curves to a file">Export</button>
+                <input type="file" id="galleryImportFile" accept=".json,application/json" hidden>
+                <button type="button" class="btn icon" data-action="closeGallery" aria-label="Close">&times;</button>
+            </header>
+            <div class="sheet-body">
+                <div class="gtabs" role="tablist" aria-label="Gallery sections">
+                    <button type="button" role="tab" id="tabPresets" class="gtab" aria-controls="presetGrid" aria-selected="true" data-gtab="presets">Presets</button>
+                    <button type="button" role="tab" id="tabMine" class="gtab" aria-controls="myPanel" aria-selected="false" data-gtab="mine">My gallery <span
+                            id="myCount"></span></button>
+                </div>
+                <div class="ggrid" id="presetGrid" role="tabpanel" aria-labelledby="tabPresets"></div>
+                <div id="myPanel" role="tabpanel" aria-labelledby="tabMine" hidden>
+                    <p class="hint hidden" id="myEmpty">Nothing saved yet. Set up a curve and press the star on the canvas. Saved curves stay in this browser.</p>
+                    <div class="ggrid" id="myGrid"></div>
+                </div>
+            </div>
+        </dialog>
+
+        <dialog id="history" class="sheet" aria-labelledby="historyTitle">
+            <header class="sheet-head">
+                <h2 id="historyTitle">History</h2>
+                <button type="button" class="btn icon" data-action="closeHistory" aria-label="Close">&times;</button>
+            </header>
+            <div class="sheet-body">
+                <p class="hint">Pictures drawn on a clear canvas in this session, newest first. Click one to draw it again; &#9734; saves it to your gallery.</p>
+                <div class="ggrid" id="historyGrid"></div>
+            </div>
+        </dialog>
+
+        <dialog id="aboutSheet" class="sheet" aria-labelledby="aboutTitle">
+            <header class="sheet-head">
+                <h2 id="aboutTitle">Rosette</h2>
+                <button type="button" class="btn icon" data-action="closeAbout" aria-label="Close">&times;</button>
+            </header>
+            <div class="sheet-body about-body">
+                <div class="gtabs" role="tablist" aria-label="Information">
+                    <button type="button" role="tab" id="tabAbout" class="gtab" aria-controls="panelAbout" aria-selected="true" data-atab="about">About</button>
+                    <button type="button" role="tab" id="tabHelp" class="gtab" aria-controls="panelHelp" aria-selected="false" data-atab="help">Help</button>
+                    <button type="button" role="tab" id="tabApi" class="gtab" aria-controls="panelApi" aria-selected="false" data-atab="api">API</button>
+                </div>
+
+                <div id="panelAbout" role="tabpanel" aria-labelledby="tabAbout">
+                    <p class="about-version" id="aboutVersion"></p>
+                    <p>Rosette is a spirograph in 2D and 3D. Up to 50 rings are chained together, each one's centre at the end of the previous one's radius, and the tip of the last
+                        one traces the curve. Tilt the rings in space, turn the view by dragging, and see it in perspective.</p>
+
+                    <p>Everything runs in your browser: nothing is sent anywhere.</p>
+
+                    <p>Made by Sohail Bakhtiari. Questions, ideas or bug reports: <a href="mailto:rosette@sohail.pro">rosette@sohail.pro</a></p>
+                </div>
+
+                <div id="panelHelp" role="tabpanel" aria-labelledby="tabHelp" hidden>
+                    <h3>The basics</h3>
+                    <p>Rosette draws a curve from <b>rings</b> that are chained: ring 1 is centred on the canvas, each next ring's centre sits at the end of the previous ring's
+                        radius, and the tip of the <b>last</b> ring draws the line. Every ring turns at its own <b>speed</b>, relative to ring 1. Change the rings, the colours or
+                        the view, press <b>Draw</b>, and the curve appears.</p>
+
+                    <h3>Preview and the Draw button</h3>
+                    <p>The canvas holds your <b>real drawing</b>. It only changes when you press a Draw button: <b>Draw</b> (or Enter), <b>Randomize</b> (R) or <b>Reset</b>, or
+                        when you load something from History, the Gallery or the AI sheet.</p>
+                    <p>While you edit a value (typing, sliders, colours, shapes, switches, tilting a ring) Rosette shows a <b>temporary render</b>, the <b>live preview</b>, on a
+                        layer over the canvas, so you can see what the change does without losing your drawing. The badge at the top of the canvas says <i>Preview &mdash; press a
+                            Draw button to render</i>. The preview is only a sketch:</p>
+                    <ul>
+                        <li>it is static (no animation), has no caption, and is not part of a saved image or a recording;</li>
+                        <li>it uses at most 60,000 points, so a very long curve is sampled more coarsely and the badge says <i>Preview (approximate)</i>; the real drawing uses
+                            every point;</li>
+                        <li>it is not shown while an animation runs or the curve spins;</li>
+                        <li>it is not kept: <b>Draw</b> replaces it with the real drawing, and <b>Esc</b> or a click on the badge hides it, leaving the canvas as it was.</li>
+                    </ul>
+                    <p>The <b>Live preview</b> switch in the Drawing card turns it off. Then nothing happens on the canvas until you press Draw.</p>
+                    <p><b>Draw</b> clears the canvas first and draws the current settings. Turn on <b>Keep previous drawing</b> (Drawing card) to draw on top of what is there
+                        instead; each such draw adds another caption line, and the canvas grows to fit it. That switch is off again after a reload.</p>
+
+                    <h3>Rings</h3>
+                    <p><b>Add ring</b> adds one, up to 50 (ring 1 always stays). Each ring has:</p>
+                    <ul>
+                        <li><b>Radius</b>: its size in pixels.</li>
+                        <li><b>Shape</b>: circle, square, rectangle or ellipse, and <b>Ratio</b> (height / width) for rectangle and ellipse.</li>
+                        <li><b>Speed</b> (ring 2 and up): relative to ring 1; negative turns the other way. Whole numbers or simple ratios make a curve that closes; a speed a
+                            little off a whole number (7.05, &minus;13.2) makes each turn land slightly rotated, so the lines fan out into a dense lace.</li>
+                        <li><b>Tilt X / Tilt Y</b>: degrees (&minus;180 to 180) that tilt the plane the ring turns in, for a 3D look. 0 and 0 keep it flat.</li>
+                        <li><b>Tilt follows path</b> (ring 2 and up) makes the tilt turn with the previous ring, like a rolling coin, and <b>Tilt speed</b> sets how fast (blank =
+                            the previous ring's speed).</li>
+                        <li><b>Turn off</b> leaves a ring out of the curve without deleting it, so you can compare with and without it.</li>
+                    </ul>
+
+                    <h3>Step, Turns and drawing speed</h3>
+                    <p><b>Step</b> is the angle between two points, in radians: smaller is smoother (<b>Smooth</b> picks a value). <b>Turns</b> is how many full rotations of ring 1
+                        are drawn (<b>Auto</b> picks the number where the curve closes). Rosette warns you when Step &times; the fastest speed is large enough for the picture to
+                        turn into a sampling pattern. <b>Draw speed</b> is how many points are drawn per animation frame: it changes how fast the picture appears while
+                        <b>Animate</b> is on, not how it looks when finished.
+                    </p>
+
+                    <h3>Color</h3>
+                    <p><b>Gradient</b> lays one gradient over the canvas, and the curve shows the part it passes over (Linear, Reflected, Radial or Angular, with an <b>Angle</b>).
+                        <b>Along curve</b> spreads the colours from the first point to the last. <b>Solid</b> is one colour. Click the gradient bar to add a colour stop (up to 8),
+                        drag a stop to move it, drag it away from the bar or press Delete to remove it, and click a stop to change its colour. There are twelve ready-made palettes,
+                        <b>Shuffle</b> picks a random one and <b>Reverse</b> flips the order.
+                    </p>
+
+                    <h3>3D view</h3>
+                    <p><b>View X / View Y</b> turn the whole curve in space, seen from the front. <b>Perspective</b> (0 to 0.9; about 0.2 to 0.5 looks natural) makes near parts
+                        bigger and far parts smaller, and <b>Depth cue</b> also fades and thins the far parts (slower to draw). <b>Spin</b> turns the curve around by itself at
+                        <b>Spin speed</b> (&deg;/s, negative the other way), also while it is being drawn.
+                    </p>
+                    <p><b>Drag</b> on the canvas to turn the view (a fast preview follows your finger, and the proper drawing replaces it when you let go). <b>Shift-drag</b> or
+                        right-drag pans. The <b>axis guide</b> in the top-left corner shows where X (red), Y (green) and Z (blue) point; click it to go back to the front view.
+                        <b>Axis guide in saved image</b> puts it in the PNG too.
+                    </p>
+
+                    <h3>Style and caption</h3>
+                    <p><b>Width</b> is the line thickness (or the dot size), and <b>Use dots</b> draws separate dots instead of a connected line. <b>Fit to canvas</b> scales the
+                        rings down so the whole curve fits; off, it may be clipped. <b>Caption</b> writes the parameters under the picture and saves them with the image, so the
+                        picture can be reproduced.</p>
+
+                    <h3>Animation</h3>
+                    <p><b>Animate</b> draws the curve gradually, with <b>Pause</b> / <b>Resume</b> and <b>Stop</b>, and a bar showing the progress. Off, the curve appears at once.
+                        <b>Save video</b> (Share menu) records the animated draws since the last clear draw.
+                    </p>
+
+                    <h3>Zoom</h3>
+                    <p>The + and &minus; buttons on the canvas, the mouse wheel, or the + &minus; 0 keys redraw the curve larger, so it stays sharp. Shift- or right-drag pans, and
+                        two fingers pinch on a touch screen. The round button (for example 4.9&times;) or 0 returns to the whole picture. Zooming stops a running animation; a new
+                        curve starts unzoomed.</p>
+
+                    <h3>Randomize, Reset, History</h3>
+                    <p><b>Randomize</b> draws a random closed curve with random colours (about a third are tilted in 3D). <b>Reset</b> stops any animation and draws two simple
+                        rings with the default colours. <b>History</b> lists every picture drawn on a clear canvas in this session (up to 1000) as thumbnails: click one to draw it
+                        again, or press &#9734; to save it to your gallery.</p>
+
+                    <h3>Gallery</h3>
+                    <p>The <b>Gallery</b> has two tabs: <b>Presets</b> and <b>My gallery</b>. Press the star on the canvas to save the current curve (up to 60, kept in this
+                        browser). Click a thumbnail to load and draw it; hover one of yours to rename (&#9998;) or delete (&times;) it. <b>Export</b> saves your curves to a file,
+                        and <b>Import</b> adds the curves of such a file.</p>
+
+                    <h3>Saving and sharing</h3>
+                    <p>The <b>Share</b> menu has <b>Save image (PNG)</b>, <b>Save video (WebM)</b>, <b>Copy share link</b> (a link that opens Rosette with the same curve), and
+                        <b>Copy / Paste parameters</b> (the curve as text). The parameters of your last draw come back automatically on your next visit.
+                    </p>
+
+                    <h3>AI</h3>
+                    <p>The <b>AI</b> button gives you a ready-made prompt, with an optional theme such as &ldquo;a deep-sea jellyfish&rdquo;. Copy it into any chatbot, paste the
+                        JSON it answers with into the box, and <b>Draw this curve</b> draws it. Nothing is sent from Rosette: you copy and paste by hand. The chatbot cannot see the
+                        picture, so some answers will need a second try.</p>
+
+                    <h3>Keyboard</h3>
+                    <p><b>Enter</b> draws, <b>R</b> randomizes, <b>+</b> / <b>&minus;</b> / <b>0</b> zoom in, out and back, <b>Esc</b> hides the preview. Mouse: wheel zooms, drag
+                        turns the view, Shift- or right-drag pans.</p>
+
+                    <h3>Your data</h3>
+                    <p>Nothing is sent anywhere. Your last drawing, your saved gallery (up to 60 curves) and a few preferences are kept in this browser's local storage on this
+                        device; clearing the site's data removes them. Use <b>Export</b> in the Gallery to keep a copy.</p>
+
+                    <h3>Browsers and installing</h3>
+                    <p>Rosette works in a recent Chromium-based browser or Firefox, on a computer, tablet or phone. Saving video needs a browser with <code>MediaRecorder</code>.
+                        Once loaded it works offline, and you can install it from the browser's menu as an app; a bar offers the new version when one is available.</p>
+
+                    <h3>On a phone</h3>
+                    <p>The canvas fills the screen and the settings are a sheet at the bottom. Swipe sideways to change card (Rings, Color, 3D, Style, Drawing, Curve) or tap its
+                        name; drag the tab strip up or down, or tap the active tab, to make the sheet taller or shorter; tap the picture, Draw, Randomize or Reset to fold it down.
+                        Move two fingers together to turn the 3D view, and pinch to zoom. The drawing buttons (with Pause and Stop) are in a bar at the bottom. Held sideways, the
+                        settings are a panel at the right.</p>
+                </div>
+
+                <div id="panelApi" role="tabpanel" aria-labelledby="tabApi" hidden>
+                    <p>Rosette has an <b>API</b> for people who want to draw its curves from their own web page or software, or to check a set of parameters. There is no server:
+                        <code>api.html</code> runs the same engine and the same checks as this app, in the browser of whoever opens it. You ask with a URL (or a message) and read
+                        the answer from the page, so you need a browser, or a tool that runs one, not just a plain HTTP client.
+                    </p>
+
+                    <h3>Ask with a URL</h3>
+                    <pre class="api-code">https://rosette-c2248a.gitlab.io/api.html?verb=render&amp;rings=210;110,circle,7;40,,-19&amp;turns=5&amp;size=600</pre>
+                    <p>Open it in a browser tab, or show it in an <code>&lt;iframe&gt;</code>. It is a page, not an image file, so it cannot be used as the <code>src</code> of an
+                        <code>&lt;img&gt;</code>: for that, use the script way below.
+                    </p>
+                    <table class="api-table">
+                        <tr>
+                            <td><code>verb</code></td>
+                            <td><code>render</code> (default), <code>validate</code> or <code>analyze</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>p</code></td>
+                            <td>The parameters as JSON, URL-encoded: the format <b>Copy parameters</b> and the share link use. Older formats work, and a share link's
+                                <code>#p=...</code> works too. Keys you leave out take their defaults (a ring needs only <code>r</code>).
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>plain keys</td>
+                            <td>Any parameter can be a plain query key instead, and wins over the same key in <code>p</code>:
+                                <code>turns=5&amp;step=0.004&amp;colorMode=gradient</code>. Booleans are <code>true</code> / <code>false</code>.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>rings</code></td>
+                            <td>One text, <code>r,shape,speed,ratio,tiltX,tiltY</code> per ring, rings separated by <code>;</code>. An empty or missing field takes its default:
+                                <code>rings=210;110,circle,7;40,,-19</code>.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>stops</code></td>
+                            <td><code>position:color;...</code>, any CSS colours, a hex colour needs no <code>#</code>: <code>stops=0:ff3df0;0.5:ffe14d;1:ff4d4d</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><code>size</code></td>
+                            <td><code>render</code> only: pixels per side, 16 to 2000 (default 800). The curve looks the same at every size.</td>
+                        </tr>
+                        <tr>
+                            <td><code>bg</code></td>
+                            <td><code>render</code> only: <code>transparent</code>, or a CSS colour (URL-encode <code>#</code> as <code>%23</code>). Default black.</td>
+                        </tr>
+                    </table>
+
+                    <h3>The three verbs</h3>
+                    <ul>
+                        <li><b>render</b>: shows a PNG of the curve (a transparent background stays transparent). Curves over 500,000 points are drawn from an evenly spread sample
+                            of that many, and a warning says so.</li>
+                        <li><b>validate</b>: shows JSON with <code>ok</code>, <code>errors</code> (what stops the curve from being drawn), <code>warnings</code> (unknown keys,
+                            values that were replaced) and <code>params</code> (the parameters as Rosette reads them, defaults filled in).</li>
+                        <li><b>analyze</b>: <code>validate</code> plus <code>analysis</code>: the point count, whether the curve is smooth and whether it closes (and after how many
+                            turns), its size and position as % of the canvas, clipping, <code>coveragePct</code> (how much of the picture has ink), and <code>hints</code>
+                            (plain-language problems).</li>
+                    </ul>
+
+                    <h3>Read the answer from a script</h3>
+                    <p>When the page has finished, <code>&lt;body&gt;</code> has <code>data-state="done"</code> and <code>data-ok="true"</code> or <code>"false"</code>, and
+                        <code>window.rosetteResult</code> holds the answer (<code>image</code> is the PNG as a data URL). A tool that drives a browser (Puppeteer, Playwright,
+                        Selenium) can wait for <code>data-state="done"</code> and read it.
+                    </p>
+
+                    <h3>Embed it in your page</h3>
+                    <p>Put <code>api.html</code> in a hidden iframe, wait for it to load, post a request, and get the answer back as a message:</p>
+                    <pre class="api-code">&lt;iframe id="rosette" src="https://rosette-c2248a.gitlab.io/api.html" hidden&gt;&lt;/iframe&gt;
+&lt;img id="picture" alt="Rosette curve"&gt;
+&lt;script&gt;
+const frame = document.getElementById("rosette");
+window.addEventListener("message", e =&gt; {
+  if (e.source !== frame.contentWindow) return;
+  if (e.data.ok) document.getElementById("picture").src = e.data.image;
+  else console.warn(e.data.errors);
+});
+frame.addEventListener("load", () =&gt; frame.contentWindow.postMessage({
+  verb: "render", size: 600, bg: "transparent",
+  p: { rings: [{ r: 210 }, { r: 110, speed: 7 }], turns: 5 }
+}, "*"));
+&lt;/script&gt;</pre>
+                    <p>The request is <code>{ verb, p, size, bg }</code> (<code>p</code> as an object or as JSON text); add an <code>id</code> and it is sent back with the answer,
+                        to tell several requests apart. The answer is the same object as <code>window.rosetteResult</code>, with <code>image</code> for a good <code>render</code>.
+                        Anyone may use it from any origin: it is public maths.</p>
+                    <p>A script that runs <b>on</b> the page (for example your own copy of <code>api.html</code>) can call
+                        <code>window.rosetteApi.run(verb, params, { size, bg })</code> directly and gets the answer as the return value.
+                    </p>
+
+                    <h3>Host it yourself</h3>
+                    <p>Rosette is a static site. To serve the API from your own site, copy <code>api.html</code> and the three scripts it loads, <code>js/curve.js</code>,
+                        <code>js/normalize.js</code> and <code>js/api.js</code>; nothing else is needed.
+                    </p>
+                </div>
+            </div>
+        </dialog>
+
+        <dialog id="aiSheet" class="sheet" aria-labelledby="aiTitle">
+            <header class="sheet-head">
+                <h2 id="aiTitle">Design a curve with AI</h2>
+                <button type="button" class="btn icon" data-action="closeAI" aria-label="Close">&times;</button>
+            </header>
+            <div class="sheet-body ai-body">
+                <h3>1. Ask an AI</h3>
+                <div class="field"><label for="aiTheme">What should it look like? (optional)</label>
+                    <input type="text" id="aiTheme" placeholder="a deep-sea jellyfish" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="ai-row">
+                    <button type="button" class="btn primary" data-action="copyAIPrompt">Copy prompt</button>
+                    <span class="hint">Paste it into ChatGPT, Claude, Gemini or any other chatbot.</span>
+                </div>
+                <details id="aiPromptDetails">
+                    <summary>Show the prompt</summary>
+                    <textarea id="aiPrompt" readonly rows="10" aria-label="The prompt" spellcheck="false"></textarea>
+                </details>
+                <h3>2. Paste its answer</h3>
+                <textarea id="aiAnswer" rows="7" placeholder="Paste the JSON the chatbot gave you here" aria-label="The chatbot's answer" spellcheck="false"></textarea>
+                <p class="ai-error hidden" id="aiError" role="alert"></p>
+                <div class="ai-row">
+                    <button type="button" class="btn" data-action="pasteAIAnswer">Paste from clipboard</button>
+                    <button type="button" class="btn primary" data-action="drawAIAnswer">Draw this curve</button>
+                </div>
+            </div>
+        </dialog>
+
+        <div id="colorPop" class="colorpop" popover role="dialog" aria-label="Color picker">
+            <div class="sv-wrap"><canvas id="svCanvas" width="200" height="130"></canvas>
+                <div id="svMark" class="sv-mark"></div>
+            </div>
+            <input type="range" id="hueRange" min="0" max="360" step="1" aria-label="Hue">
         </div>
-        <button data-action="openHistory" class="btn" id="historyBtn" title="Every picture drawn on a clear canvas in this session" disabled aria-label="History"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8M12 7.5V12l3 2"/></svg><span class="lbl">History</span></button>
-        <button data-action="openGallery" class="btn" title="Presets and your saved curves" aria-label="Gallery"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span class="lbl">Gallery</span></button>
-        <button data-action="openAI" class="btn" title="Design a curve with an AI chatbot" aria-label="AI"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/></svg><span class="lbl">AI</span></button>
 
-        <details class="menu" id="exportMenu">
-            <summary class="btn" aria-label="Share"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v7.5h14V12"/></svg><span class="lbl">Share</span> <span class="caret" aria-hidden="true">&#9662;</span></summary>
-            <div class="menu-list">
-                <div class="menu-title">Export</div>
-                <button data-action="saveImage" class="menu-item" id="saveImage">Save image (PNG)</button>
-                <button data-action="saveVideo" class="menu-item" id="saveVideo" disabled title="Browsers save WebM files without duration information, so some players cannot seek in them.">Save video (WebM)</button>
-                <div class="menu-title">Share</div>
-                <button data-action="shareLink" class="menu-item" title="Copy a link that opens this page with the current parameters">Copy share link</button>
-                <button data-action="toClipboard" class="menu-item">Copy parameters</button>
-                <button data-action="fromClipboard" class="menu-item">Paste parameters</button>
-                <button type="button" class="menu-version" id="menuVersion" data-action="openAbout" title="About Rosette"></button>
-            </div>
-        </details>
-        <button type="button" class="btn icon" id="cardsToggleAll" aria-label="Collapse all sections"></button>
-        <div class="progress" role="progressbar" aria-label="Animation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
-            <div class="progress-bar" id="progressBar"></div>
-        </div>
-    </header>
-
-    <main class="stage" id="canvasContainer">
-        <div id="canvasWrap">
-            <canvas id="myCanvas">Your browser does not support the HTML5 canvas tag.</canvas>
-            <canvas id="previewCanvas" class="hidden" aria-hidden="true"></canvas>
-            <button type="button" id="starBtn" class="star-btn" data-action="starCurrent" aria-pressed="false" title="Add to gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17.1 6.6 19.9l1.1-6.1L3.2 9.6l6.1-.8z"/></svg></button>
-            <button type="button" class="axis-gizmo" id="axisGizmo" aria-label="Reset the 3D view to the front" title="Current 3D view (View X / View Y). Click to reset it."><svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"></svg><span class="gizmo-angles"></span></button>
-            <div class="zoom-tools" id="zoomTools">
-                <button type="button" class="zoom-btn" id="zoomInBtn" data-action="zoomIn" title="Zoom in (+, or the mouse wheel)" aria-label="Zoom in">+</button>
-                <button type="button" class="zoom-btn" id="zoomOutBtn" data-action="zoomOut" title="Zoom out (-)" aria-label="Zoom out" disabled>&minus;</button>
-                <button type="button" class="zoom-btn zoom-reset hidden" id="zoomResetBtn" data-action="zoomReset" title="Back to the whole picture (0)">1&times;</button>
-            </div>
-            <button type="button" id="previewBadge" class="preview-badge hidden" title="Hide the preview (Esc)"><span id="previewNote">Preview</span> &mdash; press a Draw button to render <b>&times;</b></button>
-        </div>
-    </main>
-
-    <div class="dock" id="dock">
-    <div class="dock-tabs" id="dockTabs" role="tablist" aria-label="Settings sections"></div>
-    <aside class="panel" id="dockPanel" aria-label="Parameters">
-
-        <div class="col">
-        <section class="card">
-            <div class="card-head"><h2>Rings</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="ringsHelp" title="How rings work">?</button></div>
-            <p class="lede hidden" id="ringsHelp">Add up to 50 rings. They are chained: each one's centre sits at the end of the previous one's radius, and the tip of the last one draws the curve. <b>Radius</b> is the ring's size; <b>Shape</b> can be a circle, square, rectangle or ellipse (<b>Ratio</b> is height / width, used by rectangle and ellipse). <b>Speed</b> is relative to ring 1: negative turns the other way, whole numbers or simple ratios make a curve that closes, and fractions or odd values give long, dense patterns. <b>Tilt X / Y</b> turn a ring's plane in 3D. <b>Tilt follows path</b> (ring 2 and up) makes that tilt turn with the previous ring, like a rolling coin; <b>Tilt speed</b> sets how fast (blank = auto = the previous ring's speed; or type this ring's own speed). <b>Turn off</b> leaves a ring out of the curve without deleting it.</p>
-            <div class="ring-actions">
-                <button type="button" class="btn ring-add" id="ringAdd">Add ring</button>
-                <button type="button" class="btn" id="ringToggleAll">Collapse all</button>
-            </div>
-            <div id="ringList"></div>
-        </section>
-        </div>
-
-        <div class="col">
-        <section class="card" id="colorCard">
-            <div class="card-head"><h2>Color</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="colorHelp" title="How colors work">?</button></div>
-            <p class="lede hidden" id="colorHelp"><b>Gradient</b> lays one gradient over the canvas, and the curve shows the part it passes over. <b>Along curve</b> spreads the colors from the first point of the curve to the last. <b>Solid</b> is one color. Click the gradient bar to add a color stop (up to 8), drag a stop to move it, drag it away from the bar (or press Delete) to remove it, and click a stop to change its color. For a gradient, <b>Linear</b> and <b>Reflected</b> (mirrored in the middle) run in the direction of the <b>Angle</b>, <b>Radial</b> goes out from the centre, and <b>Angular</b> sweeps around the centre starting at the Angle. <b>Shuffle</b> picks a random palette and <b>Reverse</b> flips the order.</p>
-            <input type="hidden" id="txtStops" value='[[0,"#ff3df0"],[0.5,"#ffe14d"],[1,"#ff4d4d"]]'>
-            <div class="field"><label for="selColorMode">Mode</label>
-                <select id="selColorMode"><option value="gradient" selected>Gradient</option><option value="curve">Along curve</option><option value="solid">Solid</option></select>
-                <small class="hint" id="colorModeHint"></small></div>
-            <div class="palettes" id="palettes" role="group" aria-label="Palettes"></div>
-            <div class="solids hidden" id="solids" role="group" aria-label="Ready-made colors"></div>
-            <div class="gbar-wrap" id="gradBarWrap"><div class="gbar" id="gradBar" title="Click to add a color stop"></div></div>
-            <div class="color-tools" id="colorTools">
-                <button type="button" class="btn" id="colorShuffle" title="A random color or palette">Shuffle</button>
-                <button type="button" class="btn" id="colorReverse" title="Flip the order of the colors">Reverse</button>
-            </div>
-            <div class="stop-edit" id="stopEdit">
-                <div class="color-wrap"><button type="button" class="swatch" id="stopSwatch" aria-label="Pick the color of the selected stop" aria-haspopup="dialog" popovertarget="colorPop"></button><input type="text" id="stopText" autocomplete="off" spellcheck="false" aria-label="Color of the selected stop (any CSS color)"></div>
-                <button type="button" class="btn" id="stopRemove" title="Remove the selected color stop">Remove</button>
-            </div>
-            <div class="field hidden" id="gradTypeField"><label for="selGradType">Gradient type</label><select id="selGradType"><option value="linear">Linear</option><option value="reflected">Reflected</option><option value="radial" selected>Radial</option><option value="angular">Angular</option></select></div>
-            <div class="field hidden" id="angleField"><label for="txtColorAngle">Angle</label><input type="text" id="txtColorAngle" value="45" autocomplete="off" spellcheck="false"></div>
-        </section>
-
-        <section class="card">
-            <div class="card-head"><h2>3D view</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="viewHelp" title="How the 3D view works">?</button></div>
-            <p class="lede hidden" id="viewHelp">Each ring turns in a flat plane. <b>Tilt X / Tilt Y</b> (in each ring) tilt that plane in space, and <b>View X / View Y</b> turn the whole curve, seen from the front. All at 0 gives the flat curve. <b>Perspective</b> makes what is near bigger and what is far smaller; <b>Depth cue</b> also fades and thins the far parts (slower to draw). Perspective runs from 0 (none) to 0.9; about 0.2 to 0.5 looks natural. <b>Spin</b> turns the curve around by itself at <b>Spin speed</b> (degrees per second, negative the other way). You can also drag on the canvas to turn the view, or click the axis guide to reset it.</p>
-            <div class="grid2">
-                <div class="field"><label for="txtViewX">View X (°)</label><input type="text" id="txtViewX" value="0" autocomplete="off" spellcheck="false"></div>
-                <div class="field"><label for="txtViewY">View Y (°)</label><input type="text" id="txtViewY" value="0" autocomplete="off" spellcheck="false"></div>
-                <div class="field"><label for="txtPerspective">Perspective</label><input type="text" id="txtPerspective" value="0" autocomplete="off" spellcheck="false"></div>
-            </div>
-            <label class="switch" for="chkDepthCue" title="Far parts fainter and thinner; slower to draw"><span>Depth cue<small class="hint">Fade and thin the far parts</small></span><input type="checkbox" id="chkDepthCue"></label>
-            <div class="grid2"><div class="field"><label for="txtSpinSpeed" title="Degrees per second; negative turns the other way">Spin speed (°/s)</label><input type="text" id="txtSpinSpeed" value="30" autocomplete="off" spellcheck="false"></div></div>
-            <button type="button" class="btn wide" id="spinBtn" data-action="toggleSpin" aria-pressed="false" title="Turn the curve around (View Y) all the time, also while it is being drawn. Dragging the canvas, Reset or the axis guide stop it.">Spin</button>
-            <small class="hint">Stops when you drag the canvas, press Reset or click the axis guide.</small>
-            <label class="switch" for="chkGizmoImage" title="Draw the axis guide in the corner of the image that Save image makes"><span>Axis guide in saved image<small class="hint">Not in videos</small></span><input type="checkbox" id="chkGizmoImage"></label>
-        </section>
-
-        <section class="card">
-            <div class="card-head"><h2>Style</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="styleHelp" title="What the Style options do">?</button></div>
-            <p class="lede hidden" id="styleHelp"><b>Width</b> is the diameter of the dots, or the thickness of the line when Use dots is off. <b>Use dots</b> draws separate dots instead of a connected line (a line looks smoother, dots show the spacing). <b>Fit to canvas</b> scales the radii down so the whole curve fits; off, it may be clipped. <b>Caption</b> writes the parameters under the picture, and they are saved with the image, so you can reproduce it.</p>
-            <div class="grid2"><div class="field"><label for="txtDotSize">Width</label><input type="text" id="txtDotSize" value="2" autocomplete="off" spellcheck="false"></div></div>
-            <label class="switch" for="chkDots" title="Separate dots instead of a connected line"><span>Use dots</span><input type="checkbox" id="chkDots" checked></label>
-            <label class="switch" for="chkFit"><span>Fit to canvas<small class="hint">Scale the radii down to fit</small></span><input type="checkbox" id="chkFit" checked></label>
-            <label class="switch" for="chkCaption" title="Write the parameters under the picture; they are saved with the image"><span>Caption</span><input type="checkbox" id="chkCaption" checked></label>
-        </section>
-
-        <section class="card">
-            <div class="card-head"><h2>Drawing</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="drawingHelp" title="Keyboard and mouse shortcuts">?</button></div>
-            <p class="lede hidden" id="drawingHelp"><b>Shortcuts:</b> Enter draws, R randomizes, + / &minus; / 0 zoom in, out and back to the whole picture (the mouse wheel zooms too), Esc hides the preview. Drag on the canvas to turn the 3D view; Shift- or right-drag pans.</p>
-            <label class="switch" for="chkKeep" title="Draw the next curve on top of the picture instead of clearing the canvas first"><span>Keep previous drawing<small class="hint">Draw on top instead of clearing</small></span><input type="checkbox" id="chkKeep"></label>
-            <div class="grid2"><div class="field"><div class="label-row"><label for="txtPointsPerFrame">Draw speed</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="speedHelp" title="What Draw speed does">?</button></div><input type="text" id="txtPointsPerFrame" value="20" autocomplete="off" spellcheck="false" ></div></div>
-            <p class="lede hidden" id="speedHelp">How many points are drawn in each animation frame (about 60 frames per second, depending on your screen refresh rate): higher is faster. It only changes how quickly the picture appears while <b>Animate</b> is on; the finished picture is the same.</p>
-            <label class="switch" for="chkPreview"><span>Live preview<small class="hint">Show changes before drawing</small></span><input type="checkbox" id="chkPreview" checked></label>
-        </section>
-
-        <section class="card">
-            <div class="card-head"><h2>Curve</h2><button type="button" class="help-btn" aria-expanded="false" aria-controls="curveHelp" title="What Step and Turns do">?</button></div>
-            <p class="lede hidden" id="curveHelp"><b>Step</b> is the angle between two points, in radians: smaller is smoother (<b>Smooth</b> picks a value). <b>Turns</b> is how many full rotations of ring 1 are drawn (<b>Auto</b> picks the number where the curve closes).</p>
-            <div class="grid2">
-                <div class="field"><div class="label-row"><label for="txtStep">Step</label><button type="button" data-action="smoothStep" class="mini" title="Set Step small enough for a smooth curve (from the speeds)">Smooth</button></div><input type="text" id="txtStep" value="0.005" autocomplete="off" spellcheck="false"></div>
-                <div class="field"><div class="label-row"><label for="txtTurns">Turns</label><button type="button" data-action="autoTurns" class="mini" title="Set Turns to the number after which the curve closes (from the speeds)">Auto</button></div>
-                    <input type="text" id="txtTurns" value="2" autocomplete="off" spellcheck="false"></div>
-            </div>
-            <p class="inline-note hidden" id="curveNote" role="status"></p>
-        </section>
-        </div>
-
-    </aside>
+        <div id="message" class="toast hidden" popover="manual" role="status" aria-live="polite" title="Click to dismiss"></div>
     </div>
-    <footer class="app-foot" id="appFoot"></footer>
-
-
-    <dialog id="gallery" class="sheet" aria-labelledby="galleryTitle">
-        <header class="sheet-head">
-            <h2 id="galleryTitle">Gallery</h2>
-            <button data-action="importGallery" class="btn" title="Add curves from a gallery file">Import</button>
-            <button data-action="exportGallery" class="btn" title="Save your curves to a file">Export</button>
-            <input type="file" id="galleryImportFile" accept=".json,application/json" hidden>
-            <button type="button" class="btn icon" data-action="closeGallery" aria-label="Close">&times;</button>
-        </header>
-        <div class="sheet-body">
-            <div class="gtabs" role="tablist" aria-label="Gallery sections">
-                <button type="button" role="tab" id="tabPresets" class="gtab" aria-controls="presetGrid" aria-selected="true" data-gtab="presets">Presets</button>
-                <button type="button" role="tab" id="tabMine" class="gtab" aria-controls="myPanel" aria-selected="false" data-gtab="mine">My gallery <span id="myCount"></span></button>
-            </div>
-            <div class="ggrid" id="presetGrid" role="tabpanel" aria-labelledby="tabPresets"></div>
-            <div id="myPanel" role="tabpanel" aria-labelledby="tabMine" hidden>
-            <p class="hint hidden" id="myEmpty">Nothing saved yet. Set up a curve and press the star on the canvas. Saved curves stay in this browser.</p>
-            <div class="ggrid" id="myGrid"></div>
-            </div>
-        </div>
-    </dialog>
-
-    <dialog id="history" class="sheet" aria-labelledby="historyTitle">
-        <header class="sheet-head">
-            <h2 id="historyTitle">History</h2>
-            <button type="button" class="btn icon" data-action="closeHistory" aria-label="Close">&times;</button>
-        </header>
-        <div class="sheet-body">
-            <p class="hint">Pictures drawn on a clear canvas in this session, newest first. Click one to draw it again; &#9734; saves it to your gallery.</p>
-            <div class="ggrid" id="historyGrid"></div>
-        </div>
-    </dialog>
-
-    <dialog id="aboutSheet" class="sheet" aria-labelledby="aboutTitle">
-        <header class="sheet-head">
-            <h2 id="aboutTitle">About Rosette</h2>
-            <button type="button" class="btn icon" data-action="closeAbout" aria-label="Close">&times;</button>
-        </header>
-        <div class="sheet-body about-body">
-            <p class="about-version" id="aboutVersion"></p>
-            <p>Rosette is a spirograph in 2D and 3D. Up to 50 rings are chained together, each one's centre at the end of the previous one's radius, and the tip of the last one traces the curve. Tilt the rings in space, turn the view by dragging, and see it in perspective.</p>
-            <p>Draw it instantly or animate it, colour it with gradients, save it as a PNG image or a WebM video, keep your favourites in the gallery, or share a link that opens the same curve. Everything runs in your browser: nothing is sent anywhere.</p>
-            <p>Made by Sohail. Questions, ideas or bug reports: <a href="mailto:rosette@sohail.pro">rosette@sohail.pro</a></p>
-        </div>
-    </dialog>
-
-    <dialog id="aiSheet" class="sheet" aria-labelledby="aiTitle">
-        <header class="sheet-head">
-            <h2 id="aiTitle">Design a curve with AI</h2>
-            <button type="button" class="btn icon" data-action="closeAI" aria-label="Close">&times;</button>
-        </header>
-        <div class="sheet-body ai-body">
-            <h3>1. Ask an AI</h3>
-            <div class="field"><label for="aiTheme">What should it look like? (optional)</label>
-                <input type="text" id="aiTheme" placeholder="a deep-sea jellyfish" autocomplete="off" spellcheck="false"></div>
-            <div class="ai-row">
-                <button type="button" class="btn primary" data-action="copyAIPrompt">Copy prompt</button>
-                <span class="hint">Paste it into ChatGPT, Claude, Gemini or any other chatbot.</span>
-            </div>
-            <details id="aiPromptDetails"><summary>Show the prompt</summary>
-                <textarea id="aiPrompt" readonly rows="10" aria-label="The prompt" spellcheck="false"></textarea></details>
-            <h3>2. Paste its answer</h3>
-            <textarea id="aiAnswer" rows="7" placeholder="Paste the JSON the chatbot gave you here" aria-label="The chatbot's answer" spellcheck="false"></textarea>
-            <p class="ai-error hidden" id="aiError" role="alert"></p>
-            <div class="ai-row">
-                <button type="button" class="btn" data-action="pasteAIAnswer">Paste from clipboard</button>
-                <button type="button" class="btn primary" data-action="drawAIAnswer">Draw this curve</button>
-            </div>
-        </div>
-    </dialog>
-
-    <div id="colorPop" class="colorpop" popover role="dialog" aria-label="Color picker">
-        <div class="sv-wrap"><canvas id="svCanvas" width="200" height="130"></canvas><div id="svMark" class="sv-mark"></div></div>
-        <input type="range" id="hueRange" min="0" max="360" step="1" aria-label="Hue">
-    </div>
-
-    <div id="message" class="toast hidden" popover="manual" role="status" aria-live="polite" title="Click to dismiss"></div>
-</div>
 
     <script src="lib/CanvasRecorder.js"></script>
     <script src="js/curve.js"></script>

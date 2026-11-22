@@ -72,7 +72,7 @@ the first time the gallery is opened and cached afterwards.
 
 The 3D settings are part of the saved, copied and shared parameters (`tiltX` and `tiltY` in each ring, `off: true` on a ring that is switched off, `follow: true` (and optionally `followSpeed`) on a ring whose tilt follows the path, plus `viewX`, `viewY`, `perspective` and `depthCue`). Parameters from before the 3D view have none of them and draw flat, as before.
 
-## API (for other pages, apps and AIs)
+## API (for other pages and software)
 
 `api.html` has no interface: ask with the URL, read the answer from the page. It runs the same engine and the same checks as the app, in the visitor's browser, so a client needs a browser (or a tool that opens pages), not a server.
 
@@ -90,7 +90,7 @@ The 3D settings are part of the saved, copied and shared parameters (`tiltX` and
 - **validate** shows JSON: `ok`, `errors` (what stops the curve from being drawn), `warnings` (unknown keys, values that were not usable and were replaced) and `params` (the params as the app reads them, defaults filled in).
 - **analyze** is `validate` plus `analysis`: point count, whether the curve is smooth and whether it closes (and after how many turns), size and position as % of the canvas, clipping, `coveragePct` (how much of the picture has ink), the brightest colour stop, and `hints` (plain-language problems found).
 
-When the page has finished, `<body>` has `data-state="done"` and `data-ok="true"` or `"false"`, and `window.rosetteResult` holds the answer (`image` is the PNG data URL). Scripts on the page can call `window.rosetteApi.run(verb, params, { size, bg })`; a page that embeds `api.html` in an iframe can post `{ verb, p, size, bg }` to it and gets the answer back as a message. The AI sheet's prompt tells a chatbot that can open URLs how to use `validate`, `analyze` and `render` to check its design.
+When the page has finished, `<body>` has `data-state="done"` and `data-ok="true"` or `"false"`, and `window.rosetteResult` holds the answer (`image` is the PNG data URL). Scripts on the page can call `window.rosetteApi.run(verb, params, { size, bg })`; a page that embeds `api.html` in an iframe can post `{ verb, p, size, bg }` to it and gets the answer back as a message. The API is explained in the **API** tab of the info popup (the **i** button beside the title, which also has **About** and **Help** tabs). Chatbots cannot use it (they cannot run the page's JavaScript), so the AI prompt does not mention it.
 
 ## Cool Params
 

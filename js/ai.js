@@ -9,28 +9,39 @@ const aiPromptBox = document.getElementById("aiPrompt");
 const aiAnswer = document.getElementById("aiAnswer");
 const aiError = document.getElementById("aiError");
 
-const AI_PROMPT = `You design curves for a Rosette web app. Your final reply must be ONLY one JSON object: no explanation, no markdown, no code fence. It describes one visually striking curve. If you can open URLs, check your design first (see "Checking your design" below) and improve it before you answer.
+const AI_PROMPT = `You design curves for a Rosette web app (a spirograph). Reply with ONLY one JSON object: the first character of your reply is "{" and the last is "}". No explanation, no markdown, no code fence, no comments, no trailing commas, numbers as numbers (not strings), and no other curly braces anywhere in the reply. The object describes one visually striking curve.
+
+You cannot draw the curve or look at it, so design it with the rules below and check the numbers carefully before you answer (see "Check before you answer"). Think it through first if you can; the reply itself is only the JSON.
 
 ## How the curve is made
 Rings are chained. Ring 1 is centred on the canvas. Each next ring's centre sits at the end of the previous ring's radius, and the tip of the LAST ring draws the curve. Each ring has:
 - "r": radius in pixels (number > 0)
-- "shape": "circle" | "square" | "rectangle" | "ellipse" (circle is the safe default; square and ellipse give corners and flattened loops)
+- "shape": "circle" | "square" | "rectangle" | "ellipse" (circle is the safe default; square and rectangle give corners, ellipse gives flattened loops)
 - "speed": rotation speed relative to ring 1. Ring 1 always has speed 1. The others can be any number, positive or negative (negative turns the other way)
 - "ratio": height / width, used only by "ellipse" and "rectangle"; use 0.5 for the others
 - "tiltX", "tiltY" (optional): degrees (-180 to 180) that tilt the plane the ring turns in, for a 3D look; 0 and 0 = flat. Tilting some rings by 30-70 degrees gives a woven, spherical look. "follow": true (optional, rings 2 and up, needs a tilt) makes the tilt turn with the previous ring so the plane precesses, for more twisted 3D shapes; "followSpeed" (optional number, only with follow) sets how fast the tilt turns instead of the previous ring's speed
 
-The curve is sampled at angles 0, step, 2*step, ... up to turns * 2π (the angle of ring 1). It closes after "turns" full turns of ring 1 when every speed is a rational number whose denominator divides "turns".
+The curve is sampled at angles 0, step, 2*step, ... up to turns * 2π (the angle of ring 1). Every ring turns at its own multiple of that angle, so the curve closes after "turns" full turns of ring 1 when every speed times turns is a whole number (a speed of 7.05 needs turns 20, because 7.05 * 20 = 141).
 
-## What makes a curve interesting
-1. Use 3 or 4 rings with decreasing radii: ring 1 about 200-230, ring 2 40-70% of that, ring 3 10-50%.
-2. Use a big speed contrast: ring 2 around 3 to 13, ring 3 around -7 to -25 (the opposite sign of ring 2).
-3. Make at least one speed slightly off a whole number (7.05, -13.2, 4.02). Each turn then lands slightly rotated from the last, and the lines fan out into a dense lace or net instead of a plain flower.
-4. Choose "turns" so the curve closes: the speed's fractional part must be a multiple of 1/turns. Speed 7.05 needs turns 20, 6.04 needs 25, 9.1 needs 10, 4.02 needs 50, 13.2 needs 5. Whole-number speeds close with turns 1.
-5. Choose "step" so the fastest ring moves at most about 0.02 rad per point: step <= 0.02 / max(|speed|). Dense curves usually use 0.001-0.002.
-6. Keep the total points (turns * 6.2832 / step) under 3,000,000.
-7. Prefer symmetry and a clear focal centre over noise. Avoid equal speeds on neighbouring rings (the rings just cancel).
+## Pick a style that fits the theme
+Read the theme as a mood, a structure and a palette, not as a picture: the curve cannot draw a literal jellyfish, but it can have a jellyfish's soft symmetry and glow. Choose one of these families (or a mix) and vary it, so not every answer looks the same:
+- Dense lace: 3 or 4 circle rings, a big speed contrast, one speed slightly off a whole number, thin connected lines, many turns (step 0.001-0.002). Looks like a net or a mandala. Good for delicate, organic, cosmic themes.
+- Bold rosette: 2 or 3 rings with whole-number or simple-ratio speeds (for example 1, 5, -7 or 1, 3, 12), turns 1-3, wider lines (2-3) or dots, step 0.005-0.01. Few clear petals and loops. Good for geometric, floral, graphic themes. Square or rectangle rings give sharp, crystalline corners.
+- Woven 3D: 3 or 4 rings with tilts of 30-70 degrees, viewX / viewY 20-40, perspective 0.3-0.5, thin lines. Looks like a sphere of thread or a shell. Good for deep, volumetric, spatial themes.
 
-## Output format (exactly these keys)
+## Making any curve interesting
+1. Ring radii decrease: ring 1 about 200-230, ring 2 40-70% of that, ring 3 10-50% of ring 2 (so the rings reach about 200-330 in total; "fit": true scales them down to fit).
+2. Use a big speed contrast: ring 2 around 3 to 13, ring 3 around -7 to -25 (the opposite sign of ring 2). Avoid equal speeds on neighbouring rings (the rings cancel).
+3. For dense lace, make at least one speed slightly off a whole number (7.05, -13.2, 4.02): each turn then lands slightly rotated from the last, and the lines fan out into a net instead of a plain flower.
+4. Choose "turns" so the curve closes: the fractional part of each speed must be a multiple of 1/turns. Speed 7.05 needs turns 20, 6.04 needs 25, 9.1 needs 10, 4.02 needs 50, 13.2 needs 5. Whole-number speeds close with turns 1 (or any whole number).
+5. Choose "step" so the fastest ring moves at most about 0.02 rad per point: step <= 0.02 / max(|speed|). Bold curves can use a larger step, but never more than 0.5 / max(|speed|) (beyond that the picture breaks into a sampling pattern).
+6. Keep the total points, turns * 6.2832 / step, between about 2,000 and 3,000,000.
+7. Prefer symmetry and a clear focal centre over noise.
+
+## Colour
+The canvas is black. Pick a harmonious palette of 2 to 5 colours that suits the theme (analogous hues, or one hue with a bright accent), and keep every stop bright enough to be seen on black: avoid very dark colours except as the outer end of a radial fade. Radial works best from a bright centre colour to a deeper edge colour. "curve" mode shows the colours along the line from start to end and suits long, flowing curves.
+
+## Output format (exactly these keys; add "perspective" and "depthCue" only if you use them)
 {
   "rings": [
     {"r": 220, "shape": "circle", "speed": 1, "ratio": 0.5},
@@ -56,25 +67,21 @@ The curve is sampled at angles 0, step, 2*step, ... up to turns * 2π (the angle
 Field rules:
 - "colorMode": "gradient" (colour by position, uses gradType), "curve" (colours run along the line from start to end) or "solid" (first stop only).
 - "gradType": "linear" | "reflected" | "radial" | "angular". For "radial" use colorAngle 180; for the others colorAngle is a direction in degrees (0-360).
-- "stops": 2 to 5 colours as [position from 0 to 1, "#rrggbb"], positions ascending. Radial works best from a bright centre colour to a dark edge colour. Use harmonious palettes, not random hues.
-- "dotSize": line width. 1 (up to 1.5) for dense curves, 2-3 for sparse ones.
-- "putDots": false for connected lines (dense curves), true for separate dots.
+- "stops": 2 to 5 colours as [position from 0 to 1, "#rrggbb"], positions ascending, the first at 0 and the last at 1.
+- "dotSize": line width. 1 (up to 1.5) for dense curves, 2-3 for sparse or bold ones.
+- "putDots": false for connected lines (dense curves), true for separate dots (only sensible for sparse curves).
 - "pointsPerFrame": animation speed, about total points / 3000, rounded, at least 20.
-- "viewX", "viewY": degrees (-180 to 180) that turn the whole curve in 3D before it is shown (0 = as is). Optional; 20-40 gives a gentle perspective on tilted rings.
+- "viewX", "viewY": degrees (-180 to 180) that turn the whole curve in 3D before it is shown (0 = as is). 20-40 gives a gentle perspective on tilted rings.
 - "perspective": 0 to 0.9 (optional): makes the near parts of a tilted or turned curve bigger and the far parts smaller; 0.3-0.6 looks natural. "depthCue": true (optional) also fades and thins the far parts.
 - "fit": true scales the radii down so the curve fits the canvas.
+For a woven 3D curve, tilts go inside the rings, for example {"r": 140, "shape": "circle", "speed": 7.05, "ratio": 0.5, "tiltX": 55, "tiltY": 20}, together with "viewX": 25, "viewY": 30, "perspective": 0.4.
 
-## Checking your design (only if you can open URLs; otherwise skip this)
-Keep the address SHORT: some tools limit its length. Leave out every value that has its default (turns 2, step 0.005, fit true, colorMode gradient, gradType radial, colorAngle 45, dotSize 2, putDots true, perspective 0, viewX 0, viewY 0, depthCue false, ring ratio 0.5, ring shape circle, tilts 0), but send every value that differs from those: the check must describe exactly the curve you will deliver. Write the parameters as plain keys instead of JSON:
-- rings=r,shape,speed,ratio,tiltX,tiltY;... one ring per ";", a field left empty (or cut off at the end) takes its default. Example: rings=210;110,circle,7;40,,-19 (ring 1 has speed 1, shape "circle", ratio 0.5, no tilt).
-- turns, step, fit (true/false), dotSize, colorMode, gradType, colorAngle, perspective, viewX, viewY and the other keys above are plain keys too: turns=5&step=0.004. Leave out what you don't change.
-- stops=position:color;... CSS colours, and a hex colour needs no #. Example: stops=0:ff3df0;0.5:ffe14d;1:ff4d4d
-(If you prefer, p=JSON also works; plain keys win over p.)
-Open these addresses and read what the page shows:
-- https://rosette-c2248a.gitlab.io/api.html?verb=validate&rings=...&turns=... : the page text is JSON with "ok", "errors" (what stops it from drawing) and "warnings" (keys that were ignored or replaced, e.g. a misspelt key or a bad shape). Fix every error and read every warning.
-- https://rosette-c2248a.gitlab.io/api.html?verb=analyze&rings=...&turns=... : adds "analysis": whether the curve closes, how much of the canvas it fills (widthPct, heightPct), clipping, smoothness, "coveragePct" (how much of the picture has ink) and "hints" (a list of problems found; aim for none).
-- https://rosette-c2248a.gitlab.io/api.html?verb=render&rings=...&size=600 : a PNG of the curve on black (add &bg=transparent for a transparent background). Look at it: is it striking, balanced and centred, with a clear focal point? If not, change the design and render again.
-Check at most a few times, then answer with the final JSON object only (the full JSON, not the short form).
+## Check before you answer
+1. Ring 1 has speed 1, every radius is above 0, and there are at most 50 rings.
+2. For every speed, speed * turns is a whole number (or the curve is meant to stay open and dense; then use a large turns such as 50-200 with a step small enough for the point limit).
+3. step <= 0.02 / max(|speed|) for dense curves, and turns * 6.2832 / step is under 3,000,000. Recompute it with your final numbers.
+4. All colours are bright enough for a black background, and stops run from 0 to 1 in ascending order.
+5. The reply is one valid JSON object and nothing else.
 
 Design one curve inspired by: {THEME}`;
 

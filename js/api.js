@@ -1,6 +1,6 @@
 "use strict";
 
-// The API page (api.html): other pages, scripts and AIs ask for a picture or a check of some params with a URL
+// The API page (api.html): other pages and software ask for a picture or a check of some params with a URL
 //   api.html?verb=render&p=<JSON params>&size=800&bg=transparent
 // and read the answer from the page. Verbs:
 //   render    a PNG of the curve (an <img>; `size` pixels square, 16..2000, default 800; `bg` is "transparent" or a CSS colour,
