@@ -1,9 +1,0 @@
-[
-    {
-        "version": "4.14.0",
-        "changes": [
-            "When an update is ready, a \"What's new\" pop-up now lists the changes before you reload.",
-            "Choose Later to keep drawing; a small reminder bar stays until you reload."
-        ]
-    }
-]

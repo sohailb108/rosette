@@ -3,7 +3,7 @@ pages:
   stage: deploy
   script:
     - mkdir public
-    - cp -r index.html api.html main.js style.css sw.js changes.json manifest.webmanifest js lib icons public/
+    - cp -r index.html api.html main.js style.css sw.js manifest.webmanifest js lib icons public/
   artifacts:
     paths:
       - public

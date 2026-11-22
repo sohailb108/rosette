@@ -1,5 +1,5 @@
 // Offline cache. Bump CACHE_VERSION on every release so installed copies pick up the new files.
-const CACHE_VERSION = "4.14.0";
+const CACHE_VERSION = "4.15.0";
 const CACHE = "rosette-" + CACHE_VERSION;
 const FILES = [
     "./",
@@ -12,6 +12,7 @@ const FILES = [
     "js/about.js",
     "js/ai.js",
     "js/canvas.js",
+    "js/changes.js",
     "js/colors.js",
     "js/controls.js",
     "js/curve.js",
@@ -30,6 +31,7 @@ const FILES = [
     "js/spin.js",
     "js/ui.js",
     "js/video.js",
+    "js/whatsnew.js",
     "js/zoom.js",
     "icons/icon.svg",
     "icons/icon-192.png",
