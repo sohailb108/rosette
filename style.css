@@ -50,7 +50,7 @@ body {
 .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
 .brand h1 { font-size: 18px; font-weight: 650; margin: 0; letter-spacing: -.01em; }
 .logo { width: 28px; height: 28px; color: var(--accent); }
-.version { font-size: 11px; color: var(--muted); border: 1px solid var(--border); border-radius: 99px; padding: 1px 8px; }
+.version { font: inherit; font-size: 11px; background: none; cursor: pointer; color: var(--muted); border: 1px solid var(--border); border-radius: 99px; padding: 1px 8px; }
 .actions { display: flex; align-items: center; gap: 8px; }
 .ico { display: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .app-foot { display: none; }
@@ -305,7 +305,7 @@ input.is-invalid, select.is-invalid { border-color: var(--danger); box-shadow: 0
     .topbar { height: auto; padding: 8px 10px; gap: 6px; flex-wrap: wrap; position: relative; z-index: 5; }
     .version, #cardsToggleAll { display: none; } /* the cards are pages now, not sections to fold */
     .app-foot { display: none; }
-    .menu-version { display: block; padding: 8px 12px 4px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); margin-top: 6px; } /* the version badge is hidden here */
+    .menu-version { display: block; width: 100%; text-align: left; font-family: inherit; background: none; border: 0; cursor: pointer; padding: 8px 12px 4px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); margin-top: 6px; } /* the version badge is hidden here */
     /* the top-bar buttons show icons instead of text, so they stay on one row */
     .topbar .btn:has(> .ico) { display: grid; place-items: center; grid-auto-flow: column; gap: 2px; padding: 7px; }
     .topbar .ico { display: block; }
@@ -684,3 +684,7 @@ dialog.sheet::backdrop { background: rgba(5, 5, 10, .7); backdrop-filter: blur(3
     #updateBar > span { flex: 1 0 100%; }
     #updateBar [data-update] { flex: 1; }
 }
+
+.about-body p { margin: 12px 0; line-height: 1.5; }
+.about-body .about-version { color: var(--muted); font-size: 12px; margin-top: 14px; }
+.about-body a { color: var(--accent); }

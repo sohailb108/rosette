@@ -19,7 +19,7 @@
     <header class="topbar">
         <div class="brand">
             <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2" opacity=".7"/><circle cx="16" cy="16" r="2.5" fill="currentColor"/></svg>
-            <h1>Rosette</h1><span class="version" id="appVersion">v4.10.1</span>
+            <h1>Rosette</h1><button type="button" class="version" id="appVersion" data-action="openAbout" title="About Rosette">v4.11.0</button>
         </div>
         <div class="actions" id="actions">
             <button data-action="draw" class="btn primary" id="drawBtn" title="Draw the curve (Enter). It clears the canvas first, unless Keep previous drawing is on.">Draw</button>
@@ -44,7 +44,7 @@
                 <button data-action="shareLink" class="menu-item" title="Copy a link that opens this page with the current parameters">Copy share link</button>
                 <button data-action="toClipboard" class="menu-item">Copy parameters</button>
                 <button data-action="fromClipboard" class="menu-item">Paste parameters</button>
-                <div class="menu-version" id="menuVersion"></div>
+                <button type="button" class="menu-version" id="menuVersion" data-action="openAbout" title="About Rosette"></button>
             </div>
         </details>
         <button type="button" class="btn icon" id="cardsToggleAll" aria-label="Collapse all sections"></button>
@@ -189,6 +189,19 @@
         </div>
     </dialog>
 
+    <dialog id="aboutSheet" class="sheet" aria-labelledby="aboutTitle">
+        <header class="sheet-head">
+            <h2 id="aboutTitle">About Rosette</h2>
+            <button type="button" class="btn icon" data-action="closeAbout" aria-label="Close">&times;</button>
+        </header>
+        <div class="sheet-body about-body">
+            <p class="about-version" id="aboutVersion"></p>
+            <p>Rosette is a spirograph in 2D and 3D. Up to 50 rings are chained together, each one's centre at the end of the previous one's radius, and the tip of the last one traces the curve. Tilt the rings in space, turn the view by dragging, and see it in perspective.</p>
+            <p>Draw it instantly or animate it, colour it with gradients, save it as a PNG image or a WebM video, keep your favourites in the gallery, or share a link that opens the same curve. Everything runs in your browser: nothing is sent anywhere.</p>
+            <p>Made by Sohail. Questions, ideas or bug reports: <a href="mailto:rosette@sohail.pro">rosette@sohail.pro</a></p>
+        </div>
+    </dialog>
+
     <dialog id="aiSheet" class="sheet" aria-labelledby="aiTitle">
         <header class="sheet-head">
             <h2 id="aiTitle">Design a curve with AI</h2>
@@ -237,6 +250,7 @@
     <script src="js/random.js"></script>
     <script src="js/history.js"></script>
     <script src="js/ai.js"></script>
+    <script src="js/about.js"></script>
     <script src="js/zoom.js"></script>
     <script src="js/preview.js"></script>
     <script src="js/orbit.js"></script>
