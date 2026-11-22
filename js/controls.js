@@ -105,21 +105,28 @@ try { const saved = +localStorage.getItem(SPEED_STEP_KEY); if (SPEED_STEPS.inclu
 const decimalsOf = v => (String(+v).split(".")[1] || "").length;
 
 // Moves a Speed field by `direction` (1 or -1) steps of `size`, rounded so repeated steps do not drift (7.0499999).
-function nudgeField(input, direction, size) {
-    const value = input.value.trim();
+function nudgeField(input, direction, size, limits) {
+    let value = input.value.trim();
+    if (value === "" && input.stepFrom) // a blank field that means "auto": start from what auto is
+        value = String(input.stepFrom());
     if (value === "" || !Number.isFinite(+value))
         return; // nothing sensible to step from: the field shows its own error
     const digits = Math.min(8, Math.max(decimalsOf(size), decimalsOf(value)));
-    input.value = String(+(+value + direction * size).toFixed(digits));
+    let next = +value + direction * size;
+    if (limits) next = Math.min(limits.max ?? Infinity, Math.max(limits.min ?? -Infinity, next)); // scrubbing stays inside what the field accepts
+    input.value = String(+next.toFixed(digits));
     notifyInput(input);
 }
 
 // Drag left or right on a field's label to change its value, like in graphics tools: every SCRUB_PX pixels is one step
 // (Shift: 10x bigger, Alt or Ctrl: 10x smaller, read while dragging). A click without a drag still focuses the field.
 const SCRUB_PX = 8;
-function addScrub(label, input) {
+// cfg.step: the size of one step (a number, or a function for a step the user can change); cfg.min / cfg.max: limits.
+function addScrub(label, input, cfg) {
+    if (!label || label.classList.contains("scrub")) return;
     label.classList.add("scrub");
-    label.title = "Drag left or right to change the value (Shift: faster, Alt: finer)";
+    label.title = (label.title ? label.title + "\n" : "") + "Drag left or right to change the value (Shift: faster, Alt: finer)";
+    const size = () => typeof cfg.step === "function" ? cfg.step() : cfg.step;
     let lastX = 0, carry = 0, moved = false, dragging = false;
     label.addEventListener("pointerdown", e => {
         if (e.button !== 0) return;
@@ -135,7 +142,7 @@ function addScrub(label, input) {
         if (!steps) return;
         carry -= steps * SCRUB_PX;
         moved = true;
-        nudgeField(input, steps, speedStep * (e.shiftKey ? 10 : e.altKey || e.ctrlKey ? 0.1 : 1));
+        nudgeField(input, steps, size() * (e.shiftKey ? 10 : e.altKey || e.ctrlKey ? 0.1 : 1), cfg);
     });
     const end = () => { dragging = false; document.body.classList.remove("scrubbing"); };
     label.addEventListener("pointerup", end);
@@ -144,8 +151,9 @@ function addScrub(label, input) {
     label.addEventListener("click", e => { if (moved) { e.preventDefault(); moved = false; } }); // a drag is not a click on the label
 }
 
-function addSpeedStepper(n) {
-    const input = document.getElementById("txtSpeed" + n);
+// `noun` is for the button tips ("speed"); `stepFrom` (optional) says where a blank field starts from.
+function addStepper(input, noun, stepFrom) {
+    if (stepFrom) input.stepFrom = stepFrom;
     const bar = document.createElement("div");
     bar.className = "stepper";
     input.before(bar);
@@ -157,8 +165,8 @@ function addSpeedStepper(n) {
         b.title = title;
         return b;
     };
-    const minus = make("step-minus", "\u2212", "Lower the speed by the step (Shift: 10x bigger, Alt: 10x smaller). Hold to repeat.");
-    const plus = make("step-plus", "+", "Raise the speed by the step (Shift: 10x bigger, Alt: 10x smaller). Hold to repeat.");
+    const minus = make("step-minus", "\u2212", `Lower the ${noun} by the step (Shift: 10x bigger, Alt: 10x smaller). Hold to repeat.`);
+    const plus = make("step-plus", "+", `Raise the ${noun} by the step (Shift: 10x bigger, Alt: 10x smaller). Hold to repeat.`);
     const size = make("step-size", "", "Step size of the \u2212 and + buttons and the arrow keys: click to change it");
     const showSize = () => { size.textContent = String(speedStep); };
     showSize();
@@ -187,7 +195,7 @@ function addSpeedStepper(n) {
         try { localStorage.setItem(SPEED_STEP_KEY, String(speedStep)); } catch (e) { /* only a preference */ }
         document.querySelectorAll(".step-size").forEach(b => { b.textContent = String(speedStep); });
     });
-    addScrub(document.querySelector(`label[for="txtSpeed${n}"]`), input);
+    addScrub(document.querySelector(`label[for="${input.id}"]`), input, { step: () => speedStep });
     input.addEventListener("keydown", e => {
         if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
         e.preventDefault();
@@ -198,6 +206,19 @@ function addSpeedStepper(n) {
         e.preventDefault();
         nudgeField(input, e.deltaY < 0 ? 1 : -1, speedStep * factor(e));
     }, { passive: false });
+}
+
+// Drag-to-scrub for the other number fields: one step is a tenth of what the field's slider moves by (Shift: the slider's
+// own step, Alt: a hundredth), kept inside the limits the field accepts. Speed and Tilt speed use the step size button instead.
+const SCRUB = {
+    txtRadius: { step: 0.1, min: 0 }, txtRatio: { step: 0.005, min: 0.001 }, txtTiltX: { step: 0.1, min: -180, max: 180 }, txtTiltY: { step: 0.1, min: -180, max: 180 },
+    txtColorAngle: { step: 0.5 }, txtViewX: { step: 0.1 }, txtViewY: { step: 0.1 }, txtPerspective: { step: 0.005, min: 0, max: MAX_PERSPECTIVE },
+    txtSpinSpeed: { step: 0.5 }, txtDotSize: { step: 0.1, min: 0.1 }, txtPointsPerFrame: { step: 1, min: 1 }, txtStep: { step: 0.0001, min: 0.0001 }, txtTurns: { step: 0.1, min: 0.1 },
+};
+function addScrubTo(id) {
+    const input = document.getElementById(id);
+    const cfg = SCRUB[id.replace(/\d+$/, "")]; // a ring's fields end in its number
+    if (input && cfg) addScrub(document.querySelector(`label[for="${id}"]`), input, cfg);
 }
 
 // Rebuilds the ring rows from a list of { r, shape, speed } (1..MAX_RINGS rings).
@@ -248,8 +269,9 @@ function setRings(rings) {
             const speedSlider = addSlider("txtSpeed" + n, RING_SPEED_LIMITS, ringSyncers);
             speedSlider.classList.add("span-row");
             row.querySelector("#speedField" + n).after(speedSlider);
-            addSpeedStepper(n);
+            addStepper(row.querySelector("#txtSpeed" + n), "speed");
         }
+        for (const id of ["txtRadius", "txtRatio", "txtTiltX", "txtTiltY"]) addScrubTo(id + n);
         addShapeButtons("selShape" + n, ringSyncers);
         row.querySelectorAll("[data-reset]").forEach(b => b.addEventListener("click", () => {
             const input = row.querySelector("#" + b.dataset.reset);
@@ -283,6 +305,8 @@ function setRings(rings) {
             fsInput.before(fsRow);
             row.querySelector("#followSpeedField" + n + " .label-row").append(autoBtn);
             fsRow.append(fsInput, fsSlider); // field and slider on one row
+            // blank = auto = the speed of the previous ring: the buttons, arrow keys and drag start from there
+            addStepper(fsInput, "tilt speed", () => n === 2 ? 1 : document.getElementById("txtSpeed" + (n - 1)).value);
             const showAuto = () => {
                 const auto = fsInput.value.trim() === "";
                 autoBtn.setAttribute("aria-pressed", auto);
@@ -374,6 +398,7 @@ function sync() {
 }
 
 for (const id in SLIDER_LIMITS) addSlider(id, SLIDER_LIMITS[id]);
+for (const id in SCRUB) addScrubTo(id); // the fields that are not in a ring row (the ring fields have a number after the name)
 addShapeButtons("selColorMode");
 setRings(DEFAULT_RINGS);
 

@@ -210,7 +210,7 @@ input[type=range].span-row { grid-column: 1 / -1; margin-top: -6px; }
 .switch.span-row { grid-column: 1 / -1; }
 .follow-line { grid-column: 1 / -1; }
 .follow-line .field { margin-top: 2px; }
-.follow-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; } /* the field is half the card, like the other fields; the slider is the other half */
+.follow-row { display: grid; grid-template-columns: 1fr; gap: 8px; align-items: center; } /* the field with its buttons, and the slider under it, like Speed */
 .follow-row input[type=range] { min-width: 0; margin: 0; }
 .auto-btn[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
 input[type=range].is-auto { opacity: .4; }
