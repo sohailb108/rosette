@@ -97,6 +97,7 @@ function readRings(numbers = true) {
 // (1, 0.1, 0.01, 0.001; shared by all rings and remembered). A tiny change of speed changes the shape a lot, so this is
 // the fine control that typing is too slow for. Holding a button repeats; Shift makes a click 10x bigger, Alt or Ctrl 10x
 // smaller. In the field itself the arrow keys and the wheel (while it has focus) do the same.
+const TILT_SNAP = 15; // degrees: what the tilt buttons snap to
 const SPEED_STEPS = [1, 0.1, 0.01, 0.001];
 const SPEED_STEP_KEY = "rosette.speedStep";
 let speedStep = 0.01;
@@ -115,6 +116,18 @@ function nudgeField(input, direction, size, limits) {
     let next = +value + direction * size;
     if (limits) next = Math.min(limits.max ?? Infinity, Math.max(limits.min ?? -Infinity, next)); // scrubbing stays inside what the field accepts
     input.value = String(+next.toFixed(digits));
+    notifyInput(input);
+}
+
+// Moves an angle field to the next multiple of `grid` (17 -> 30 going up, 15 going down; on 30 it goes to 45 or 15).
+function snapField(input, direction, grid, limits) {
+    const value = input.value.trim();
+    if (value === "" || !Number.isFinite(+value))
+        return;
+    const q = +value / grid, eps = 1e-9;
+    let next = (direction > 0 ? Math.floor(q + eps) + 1 : Math.ceil(q - eps) - 1) * grid;
+    if (limits) next = Math.min(limits.max ?? Infinity, Math.max(limits.min ?? -Infinity, next));
+    input.value = String(+next.toFixed(8));
     notifyInput(input);
 }
 
@@ -152,7 +165,8 @@ function addScrub(label, input, cfg) {
 }
 
 // `noun` is for the button tips ("speed"); `stepFrom` (optional) says where a blank field starts from.
-function addStepper(input, noun, stepFrom) {
+// `snap` (optional, degrees): the buttons, arrow keys and wheel move to the next multiple of it instead, within `limits`; there is no step size button.
+function addStepper(input, noun, stepFrom, snap, limits) {
     if (stepFrom) input.stepFrom = stepFrom;
     const bar = document.createElement("div");
     bar.className = "stepper";
@@ -165,14 +179,12 @@ function addStepper(input, noun, stepFrom) {
         b.title = title;
         return b;
     };
-    const minus = make("step-minus", "\u2212", `Lower the ${noun} by the step (Shift: 10x bigger, Alt: 10x smaller). Hold to repeat.`);
-    const plus = make("step-plus", "+", `Raise the ${noun} by the step (Shift: 10x bigger, Alt: 10x smaller). Hold to repeat.`);
-    const size = make("step-size", "", "Step size of the \u2212 and + buttons and the arrow keys: click to change it");
-    const showSize = () => { size.textContent = String(speedStep); };
-    showSize();
-    bar.append(input, minus, plus, size);
-
+    const tipEnd = snap ? ` to the next multiple of ${snap}\u00b0. Hold to repeat.` : " by the step (Shift: 10x bigger, Alt: 10x smaller). Hold to repeat.";
+    const minus = make("step-minus", "\u2212", `Lower the ${noun}${tipEnd}`);
+    const plus = make("step-plus", "+", `Raise the ${noun}${tipEnd}`);
+    bar.append(input, minus, plus);
     const factor = e => e.shiftKey ? 10 : e.altKey || e.ctrlKey ? 0.1 : 1;
+    const step = (direction, scale) => snap ? snapField(input, direction, snap, limits) : nudgeField(input, direction, speedStep * scale);
     for (const [button, direction] of [[minus, -1], [plus, 1]]) {
         let delay = 0, timer = 0;
         const stop = () => { clearTimeout(delay); clearInterval(timer); delay = timer = 0; };
@@ -180,31 +192,37 @@ function addStepper(input, noun, stepFrom) {
             if (e.button !== 0) return;
             e.preventDefault(); // keep the focus where it is, and no text selection while holding
             const scale = factor(e);
-            nudgeField(input, direction, speedStep * scale);
-            delay = setTimeout(() => { timer = setInterval(() => nudgeField(input, direction, speedStep * scale), 70); }, 400);
+            step(direction, scale);
+            delay = setTimeout(() => { timer = setInterval(() => step(direction, scale), 70); }, 400);
         });
         for (const type of ["pointerup", "pointerleave", "pointercancel"])
             button.addEventListener(type, stop);
         button.addEventListener("keydown", e => { // Enter / Space: one step (pointer holds are handled above)
-            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nudgeField(input, direction, speedStep * factor(e)); }
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); step(direction, factor(e)); }
         });
         button.addEventListener("contextmenu", e => e.preventDefault()); // a long press on a phone
     }
-    size.addEventListener("click", () => {
-        speedStep = SPEED_STEPS[(SPEED_STEPS.indexOf(speedStep) + 1) % SPEED_STEPS.length];
-        try { localStorage.setItem(SPEED_STEP_KEY, String(speedStep)); } catch (e) { /* only a preference */ }
-        document.querySelectorAll(".step-size").forEach(b => { b.textContent = String(speedStep); });
-    });
-    addScrub(document.querySelector(`label[for="${input.id}"]`), input, { step: () => speedStep });
+    if (!snap) { // the speed fields share one step size, kept between visits
+        const size = make("step-size", "", "Step size of the \u2212 and + buttons and the arrow keys: click to change it");
+        const showSize = () => { size.textContent = String(speedStep); };
+        showSize();
+        bar.append(size);
+        size.addEventListener("click", () => {
+            speedStep = SPEED_STEPS[(SPEED_STEPS.indexOf(speedStep) + 1) % SPEED_STEPS.length];
+            try { localStorage.setItem(SPEED_STEP_KEY, String(speedStep)); } catch (e) { /* only a preference */ }
+            document.querySelectorAll(".step-size").forEach(b => { b.textContent = String(speedStep); });
+        });
+        addScrub(document.querySelector(`label[for="${input.id}"]`), input, { step: () => speedStep });
+    }
     input.addEventListener("keydown", e => {
         if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
         e.preventDefault();
-        nudgeField(input, e.key === "ArrowUp" ? 1 : -1, speedStep * factor(e));
+        step(e.key === "ArrowUp" ? 1 : -1, factor(e));
     });
     input.addEventListener("wheel", e => {
         if (document.activeElement !== input) return; // the page keeps scrolling unless the field is being edited
         e.preventDefault();
-        nudgeField(input, e.deltaY < 0 ? 1 : -1, speedStep * factor(e));
+        step(e.deltaY < 0 ? 1 : -1, factor(e));
     }, { passive: false });
 }
 
@@ -271,6 +289,7 @@ function setRings(rings) {
             row.querySelector("#speedField" + n).after(speedSlider);
             addStepper(row.querySelector("#txtSpeed" + n), "speed");
         }
+        for (const id of ["txtTiltX", "txtTiltY"]) addStepper(row.querySelector("#" + id + n), "tilt", null, TILT_SNAP, SCRUB[id]);
         for (const id of ["txtRadius", "txtRatio", "txtTiltX", "txtTiltY"]) addScrubTo(id + n);
         addShapeButtons("selShape" + n, ringSyncers);
         row.querySelectorAll("[data-reset]").forEach(b => b.addEventListener("click", () => {
