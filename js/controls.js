@@ -97,13 +97,20 @@ function readRings(numbers = true) {
 // (1, 0.1, 0.01, 0.001; shared by all rings and remembered). A tiny change of speed changes the shape a lot, so this is
 // the fine control that typing is too slow for. Holding a button repeats; Shift makes a click 10x bigger, Alt or Ctrl 10x
 // smaller. In the field itself the arrow keys and the wheel (while it has focus) do the same.
-const TILT_SNAP = 15; // degrees: what the tilt buttons snap to
 const SPEED_STEPS = [1, 0.1, 0.01, 0.001];
 const SPEED_STEP_KEY = "rosette.speedStep";
 let speedStep = 0.01;
 try { const saved = +localStorage.getItem(SPEED_STEP_KEY); if (SPEED_STEPS.includes(saved)) speedStep = saved; } catch (e) { /* storage may be blocked */ }
 
 const decimalsOf = v => (String(+v).split(".")[1] || "").length;
+
+// Keeps `next` inside the limits a field accepts, but never pulls a value that was typed outside them back in: the range
+// always includes the value it started from, so stepping a typed 270 moves to 255 or 285 rather than jumping to 180.
+function clampStep(next, from, limits) {
+    const lo = limits.min === undefined ? -Infinity : Math.min(limits.min, from);
+    const hi = limits.max === undefined ? Infinity : Math.max(limits.max, from);
+    return Math.min(hi, Math.max(lo, next));
+}
 
 // Moves a Speed field by `direction` (1 or -1) steps of `size`, rounded so repeated steps do not drift (7.0499999).
 function nudgeField(input, direction, size, limits) {
@@ -114,10 +121,12 @@ function nudgeField(input, direction, size, limits) {
         return; // nothing sensible to step from: the field shows its own error
     const digits = Math.min(8, Math.max(decimalsOf(size), decimalsOf(value)));
     let next = +value + direction * size;
-    if (limits) next = Math.min(limits.max ?? Infinity, Math.max(limits.min ?? -Infinity, next)); // scrubbing stays inside what the field accepts
+    if (limits) next = clampStep(next, +value, limits); // scrubbing stays inside what the field accepts
     input.value = String(+next.toFixed(digits));
     notifyInput(input);
 }
+
+const TILT_SNAP = 15; // degrees: what the tilt buttons snap to
 
 // Moves an angle field to the next multiple of `grid` (17 -> 30 going up, 15 going down; on 30 it goes to 45 or 15).
 function snapField(input, direction, grid, limits) {
@@ -126,7 +135,7 @@ function snapField(input, direction, grid, limits) {
         return;
     const q = +value / grid, eps = 1e-9;
     let next = (direction > 0 ? Math.floor(q + eps) + 1 : Math.ceil(q - eps) - 1) * grid;
-    if (limits) next = Math.min(limits.max ?? Infinity, Math.max(limits.min ?? -Infinity, next));
+    if (limits) next = clampStep(next, +value, limits);
     input.value = String(+next.toFixed(8));
     notifyInput(input);
 }
@@ -144,6 +153,7 @@ function addScrub(label, input, cfg) {
     label.addEventListener("pointerdown", e => {
         if (e.button !== 0) return;
         dragging = true; moved = false; lastX = e.clientX; carry = 0;
+        document.body.classList.add("scrubbing");
         try { label.setPointerCapture(e.pointerId); } catch (err) { /* no such pointer: not a real drag */ }
         e.preventDefault();
     });
@@ -160,7 +170,7 @@ function addScrub(label, input, cfg) {
     const end = () => { dragging = false; document.body.classList.remove("scrubbing"); };
     label.addEventListener("pointerup", end);
     label.addEventListener("pointercancel", end);
-    label.addEventListener("pointerdown", () => document.body.classList.add("scrubbing"));
+    label.addEventListener("lostpointercapture", end);
     label.addEventListener("click", e => { if (moved) { e.preventDefault(); moved = false; } }); // a drag is not a click on the label
 }
 
@@ -191,6 +201,7 @@ function addStepper(input, noun, stepFrom, snap, limits) {
         button.addEventListener("pointerdown", e => {
             if (e.button !== 0) return;
             e.preventDefault(); // keep the focus where it is, and no text selection while holding
+            stop(); // a second finger must not leave the first hold running
             const scale = factor(e);
             step(direction, scale);
             delay = setTimeout(() => { timer = setInterval(() => step(direction, scale), 70); }, 400);
